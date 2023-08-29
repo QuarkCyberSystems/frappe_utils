@@ -10,7 +10,7 @@ from pypika.dialects import MySQLQueryBuilder
 # """
 
 
-def has_validate_perms(
+def has_valid_perms(
     qb=None,
     exclude=[],
     user=None,
