@@ -1,0 +1,25 @@
+image: docker:20.10.16
+
+stages:
+  - test
+
+test_quality:
+  image: python:3-alpine
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  before_script:
+    # Install os dependencies
+    - apk add -U git nodejs gcc musl-dev
+
+    # Setup python environment
+    - |
+      python3 -m venv env
+      . ./env/bin/activate
+      pip install -e .[ci]
+  script:
+    # Test code format and lint
+    - ./env/bin/pre-commit run --color=always --all-files
+  tags:
+    - castlecraft
+    - docker

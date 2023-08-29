@@ -1,8 +1,0 @@
-# frappe -- https://github.com/frappe/frappe is installed via 'bench init'
-
-
-# frappe_perm_parser
-
-
-# module_n
-# dep==version

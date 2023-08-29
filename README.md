@@ -3,11 +3,13 @@
 utility tools and more around frappe framework
 
 ## Table of Contents
-* [Frappe Permission Parser](##frappe_perm_parser)
+
+- [Frappe Permission Parser](##frappe_perm_parser)
 
 ## frappe_perm_parser
 
 For cases where a custom query is created and permissions need to be validated use `has_valid_perms` function to validate doctype access.
+
 ```py
     has_valid_perms(
         qb,                     # Query builder or pure SQL query
@@ -18,7 +20,7 @@ For cases where a custom query is created and permissions need to be validated u
     )
 ```
 
-### Exmaples
+### Examples
 
 - Frappe Query Builder
 
@@ -27,7 +29,7 @@ import frappe
 from frappe.query_builder.functions import Count
 from frappe_utils.frappe_perm_parser.frappe_perm_parser import has_valid_perms
 
-WebPageView = frappe.qb.DocType("Web Page View") 
+WebPageView = frappe.qb.DocType("Web Page View")
 count_all = Count('*').as_("count")
 
 builder = frappe.qb.from_(WebPageView).select(WebPageView.path, count_all)
@@ -37,8 +39,8 @@ has_valid_perms(builder) # Throws frappe permission error or returns true.
 return builder.run()
 ```
 
-
 - Frappe DB SQL
+
 ```py
 import frappe
 from frappe_utils.frappe_perm_parser.frappe_perm_parser import has_valid_perms
@@ -57,4 +59,5 @@ return frappe.db.sql(query)
 ```
 
 ## License
+
 This repository has been released under the [MIT License](LICENSE).

@@ -1,6 +1,6 @@
-import frappe
 from frappe.database.query import Permission
 from frappe.database.utils import get_doctype_name
+
 
 def get_doctype_from_builder(query):
     doctype_names = set()
@@ -11,10 +11,12 @@ def get_doctype_from_builder(query):
         if doctype_name:
             doctype_names.add(doctype_name)
 
-        # We may need a throw depending on cases where a invalid input was provided or we encounter an edge case
+        # We may need a throw depending on cases where a
+        # invalid input was provided or we encounter an edge case
         # else:
         #       handle edge-case..
     return doctype_names
+
 
 # Returns set of all tables referenced in query builder
 
@@ -34,6 +36,7 @@ def extract_tables(query):
 
     return tables
 
+
 # Appends a custom condition to frappe query builder for each table referenced
 # TODO: Needs more update around conditions WIP
 
@@ -52,7 +55,8 @@ def add_custom_condition(query, table_names=None, condition={}):
                 if table_name not in table_names:
                     query["and"] = query.get("and", [])
                     query["and"].append(
-                        {f"{table_name}.{condition.key}": condition.value})
+                        {f"{table_name}.{condition.key}": condition.value}
+                    )
                     table_names.add(table_name)
             elif isinstance(value, (dict, list)):
                 add_custom_condition(value, table_names)
