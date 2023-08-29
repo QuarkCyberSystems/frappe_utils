@@ -6,10 +6,17 @@ from frappe_utils.frappe_perm_parser.frappe_orm_helper.frappe_query_builder_help
 from pypika.dialects import MySQLQueryBuilder
 
 # """
-#     Validates frappe permissions for provided query builder query
 # """
+"""
+    Validates frappe permissions for provided query builder query
+	Returns True if the user has permission `ptype` for refremced tables in query.	
 
-
+	:param qb: Query builder instance or pure SQL query.
+	:param exclude: Doctype names that should bypass validation.
+	:param user: [optional] Check for given user. Default: current user.
+	:param ptype: Permission type (`read`, `write`, `create`, `submit`, `cancel`, `amend`). Default: `read`.
+	:param raise_exception: Raises `frappe.PermissionError` if user isn't permitted and `throw` is truthy
+"""
 def has_valid_perms(
     qb=None,
     exclude=[],
