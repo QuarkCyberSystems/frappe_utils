@@ -1,6 +1,7 @@
 import frappe
 from frappe.database.query import Permission
 
+
 def get_doctype_from_builder(query):
     doctype_names = set()
     table_names = Permission.get_tables_from_query(query.get_sql())
