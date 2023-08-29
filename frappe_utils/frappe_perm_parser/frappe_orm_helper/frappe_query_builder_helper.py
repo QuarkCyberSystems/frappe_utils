@@ -1,25 +1,9 @@
 import frappe
-from sql_metadata import Parser
+from frappe.database.query import Permission
 
-# returns list of doctypes from provided pure query
-def get_doctype_from_builder(query="", exclude=[]):
-    # Parses sql query and provides respective metadata
-    # https://github.com/macbre/sql-metadata
-
-    tableNames = Parser(query).tables
-    doctypes = set()
-
-    for tab_name in tableNames:
-        # fetch doctype meta for respectable table
-        meta = frappe.get_meta(tab_name)
-        doctypes.add(meta.name)
-
-    # returns outer join for doctypes from query and excluded ones.
-    return [x for x in doctypes if x not in exclude]
-
-# Returns set of doctype names from provided list of table names
-def get_linked_doctypes(table_names = []):
+def get_doctype_from_builder(query):
     doctype_names = set()
+    table_names = Permission.get_tables_from_query(query.get_sql())
 
     for table_name in table_names:
         meta = frappe.get_meta(table_name)
@@ -28,5 +12,46 @@ def get_linked_doctypes(table_names = []):
 
         # We may need a throw depending on cases where a invalid input was provided or we encounter an edge case
         # else:
-        #       handle something..
+        #       handle edge-case..
     return doctype_names
+
+# Returns set of all tables referenced in query builder
+
+
+def extract_tables(query):
+    tables = set()
+
+    if isinstance(query, list):
+        for item in query:
+            tables.update(extract_tables(item))
+    elif isinstance(query, dict):
+        for key, value in query.items():
+            if key == "table":
+                tables.add(value)
+            elif isinstance(value, (dict, list)):
+                tables.update(extract_tables(value))
+
+    return tables
+
+# Appends a custom condition to frappe query builder for each table referenced
+# TODO: Needs more update around conditions WIP
+
+
+def add_custom_condition(query, table_names=None, condition={}):
+    if table_names is None:
+        table_names = set()
+
+    if isinstance(query, list):
+        for item in query:
+            add_custom_condition(item, table_names)
+    elif isinstance(query, dict):
+        for key, value in query.items():
+            if key == "table":
+                table_name = value
+                if table_name not in table_names:
+                    query["and"] = query.get("and", [])
+                    query["and"].append(
+                        {f"{table_name}.{condition.key}": condition.value})
+                    table_names.add(table_name)
+            elif isinstance(value, (dict, list)):
+                add_custom_condition(value, table_names)

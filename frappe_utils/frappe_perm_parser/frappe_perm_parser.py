@@ -1,13 +1,15 @@
 
 import frappe
 from frappe import _
-from frappe_utils.frappe_perm_parser.frappe_orm_helper.frappe_sql_helper import get_doctype_from_query 
+from frappe_utils.frappe_perm_parser.frappe_orm_helper.frappe_sql_helper import get_doctype_from_query
 from frappe_utils.frappe_perm_parser.frappe_orm_helper.frappe_query_builder_helper import get_doctype_from_builder
-
+from pypika.dialects import MySQLQueryBuilder
 
 # """
 #     Validates frappe permissions for provided query builder query
 # """
+
+
 def has_validate_perms(
     qb=None,
     exclude=[],
@@ -18,14 +20,17 @@ def has_validate_perms(
     has_permissions = False
     doctypes = []
 
-    if isinstance(qb, frappe.qb.QueryBuilder):
+    if isinstance(qb, MySQLQueryBuilder):
         doctypes = get_doctype_from_builder(qb)
+    elif isinstance(qb, str):
+        doctypes = get_doctype_from_query(qb)
     else:
-        doctypes = get_doctype_from_query(qb.get_sql())
+        frappe.throw(
+            _("Invalid query, please provide either a builder query or pure SQL as string."))
 
     if len(doctypes) == 0:
         frappe.throw(
-            _("Invalid query, no table reference detected to validate."))
+            _("Invalid query, no table reference detected."))
 
     # Remove excluded ones with Outer join.
     doctypes = [x for x in doctypes if x not in exclude]
@@ -50,7 +55,7 @@ def has_validate_perms(
 #     Append required filters for query builder as per provided custom permisisons on doctype
 # """
 
+
 def append_query_filters(qb=None):
 
     return True
-
