@@ -2,7 +2,7 @@
 
 
 # frappe_perm_parser
-sql-metadata=2.8.0
+
 
 # module_n
 # dep==version
