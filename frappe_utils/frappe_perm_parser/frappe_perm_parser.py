@@ -43,7 +43,7 @@ def has_valid_perms(
             doctype=doc,
             user=user,
             ptype=ptype,
-            raise_exception=raise_exception
+            throw=raise_exception
         )
 
         if not has_permissions:
