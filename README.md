@@ -12,11 +12,12 @@ For cases where a custom query is created and permissions need to be validated u
 
 ```py
     has_valid_perms(
-        qb,                     # Query builder or pure SQL query
-        exclude=[],             # Doctype names that should be bypass validation
-        user=None,              # Specify user or session user will be used
-        ptype="read",           # Permission type (Default = "read")
-        raise_exception=False   # Throws frappe.permission error with standard message if true
+        qb,                             # Query builder or pure SQL query
+        exclude=[],                     # Doctype names that should be bypass validation
+        user=None,                      # Specify user or session user will be used
+        ptype="read",                   # Permission type (Default = "read")
+        raise_exception=False           # Throws frappe.permission error with standard message if true
+        append_query_validations=True   # Appends query validation for field level and global permissions
     )
 ```
 
@@ -26,15 +27,13 @@ For cases where a custom query is created and permissions need to be validated u
 
 ```py
 import frappe
-from frappe.query_builder.functions import Count
 from frappe_utils.frappe_perm_parser.frappe_perm_parser import has_valid_perms
 
-WebPageView = frappe.qb.DocType("Web Page View")
-count_all = Count('*').as_("count")
+WebPageView = frappe.qb.DocType("Note")
 
-builder = frappe.qb.from_(WebPageView).select(WebPageView.path, count_all)
+builder = frappe.qb.from_(WebPageView).select("*")
 
-has_valid_perms(builder) # Throws frappe permission error or returns true.
+builder = has_valid_perms(builder) # Throws frappe permission error or returns query with appended filters.
 
 return builder.run()
 ```
@@ -53,7 +52,7 @@ query = f"""
     WHERE `creation` BETWEEN {some_date} AND {some_later_date}
     """
 
-has_valid_perms(query) # Throws frappe permission error or returns true.
+query = has_valid_perms(query) # Throws frappe permission error or returns true.
 
 return frappe.db.sql(query)
 ```

@@ -1,22 +1,5 @@
-from frappe.database.query import Permission
-from frappe.database.utils import get_doctype_name
-
-
-def get_doctype_from_builder(query):
-    doctype_names = set()
-    table_names = Permission.get_tables_from_query(query.get_sql())
-
-    for table_name in table_names:
-        doctype_name = get_doctype_name(table_name)
-        if doctype_name:
-            doctype_names.add(doctype_name)
-
-        # We may need a throw depending on cases where a
-        # invalid input was provided or we encounter an edge case
-        # else:
-        #       handle edge-case..
-    return doctype_names
-
+import frappe
+from frappe.desk.form.linked_with import get_linked_doctypes
 
 # Returns set of all tables referenced in query builder
 
@@ -41,7 +24,7 @@ def extract_tables(query):
 # TODO: Needs more update around conditions WIP
 
 
-def add_custom_condition(query, table_names=None, condition={}):
+def add_custom_condition(query, table_names=None, param={}):
     if table_names is None:
         table_names = set()
 
@@ -55,8 +38,33 @@ def add_custom_condition(query, table_names=None, condition={}):
                 if table_name not in table_names:
                     query["and"] = query.get("and", [])
                     query["and"].append(
-                        {f"{table_name}.{condition.key}": condition.value}
+                        {
+                            f"{table_name}.{param.get('key')}": param.get(
+                                "value"
+                            )  # noqa: E501
+                        }
                     )
                     table_names.add(table_name)
             elif isinstance(value, (dict, list)):
                 add_custom_condition(value, table_names)
+
+
+def append_query_condition(qb, doctype, condition={}):
+    doc = frappe.qb.DocType(doctype)
+
+    return qb.where(
+        getattr(doc, f"{condition.get('fieldname')}").isin(
+            condition.get("value")
+        )  # flake8: skip
+    )
+
+
+def get_linked_doc_references(doctype, include_doctype=[]):
+    # Remove doctype reference which dont have a table reference
+    linked_doctypes = get_linked_doctypes(doctype, True)
+
+    return (
+        {k: v for k, v in linked_doctypes.items() if k in include_doctype}
+        if len(include_doctype) > 0
+        else get_linked_doctypes(doctype)
+    )
