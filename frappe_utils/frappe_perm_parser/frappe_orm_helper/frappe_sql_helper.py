@@ -1,30 +1,90 @@
-import frappe
-from frappe.database.query import Permission
+from enum import Enum
 
-# returns list of doctypes from provided pure query
+import sqlparse
+
+from frappe.core.doctype.user_permission.user_permission import (  # noqa: E501 isort: skip
+    get_user_permissions,
+)
 
 
-def get_doctype_from_query(query=None):
-    table_names = Permission.get_tables_from_query(query.get_sql())
-
-    # returns outer join for doctypes from query and excluded ones.
-    return get_linked_doctypes(table_names)
+class PermHash(Enum):
+    specific = 0
+    all = 1
+    self = 2
 
 
 # Returns set of doctype names from provided list of table names
 
 
-def get_linked_doctypes(table_names=[]):
-    doctype_names = set()
+def get_linked_doctypes(query=""):
+    table_names = set()
+    parsed = sqlparse.parse(query)
 
-    for table_name in table_names:
-        meta = frappe.get_meta(table_name)
-        if meta:
-            doctype_names.add(meta.name)
+    for stmt in parsed:
+        for token in stmt.tokens:
+            if isinstance(token, sqlparse.sql.IdentifierList):
+                for identifier in token.get_identifiers():
+                    table_names.add(identifier.get_real_name())
+
+            elif isinstance(token, sqlparse.sql.Identifier):
+                table_names.add(token.get_real_name())
 
         # We may need a throw depending on cases where a
         # invalid input was provided or we encounter an edge case
 
         # else:
         #       handle something..
-    return doctype_names
+    return [table.replace("tab", "") for table in table_names]
+
+
+# Returns a hash of user permissions as per restricted doc`{ "table_name" : ["doc_1","doc_2"]}` # noqa: E501
+
+
+def get_user_permissions_as_hash(user, doctypes=[]):
+    result = {PermHash.all: {}, PermHash.specific: {}, PermHash.self: {}}
+
+    user_permissions = get_user_permissions(user)
+
+    for key, value in user_permissions.items():
+        for perm_items in value:
+            applicable_for = perm_items.get("applicable_for")
+
+            if applicable_for is None:
+                if key in result[PermHash.all]:
+                    result[PermHash.all][key].append(
+                        perm_items.get("doc")
+                    )  # noqa: E501
+                else:
+                    result[PermHash.all][key] = [perm_items.get("doc")]
+
+            elif key == applicable_for:
+                if key in result[PermHash.self]:
+                    result[PermHash.self][key].append(
+                        perm_items.get("doc")
+                    )  # noqa: E501
+                else:
+                    result[PermHash.self][key] = [perm_items.get("doc")]
+
+            elif applicable_for in doctypes:
+                if key in result[PermHash.specific]:
+                    result[PermHash.specific][key].append(perm_items)  # noqa: E501
+                else:
+                    result[PermHash.specific][key] = [perm_items]
+
+    # Update hash to have consistent OR condition for self permissions
+    for key, value in result[PermHash.self].items():
+        if key in result[PermHash.all] and isinstance(value, list):
+            for item in value:
+                if item not in result[PermHash.all][key]:
+                    result[PermHash.all][key].append(item)
+            result[PermHash.self][key] = [
+                item for item in value if item not in result[PermHash.all][key]
+            ]
+
+    # Clean hash
+    for key, value in result.items():
+        result[key] = {
+            key: value for key, value in result[key].items() if value
+        }  # noqa: E501
+
+    return result
