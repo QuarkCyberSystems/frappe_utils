@@ -63,6 +63,9 @@ def get_linked_doc_references(doctype, include_doctype=[]):
     # Remove doctype reference which dont have a table reference
     linked_doctypes = get_linked_doctypes(doctype, True)
 
+    # Append self as a reference.
+    linked_doctypes[doctype] = {"fieldname": ["name"]}
+
     return (
         {k: v for k, v in linked_doctypes.items() if k in include_doctype}
         if len(include_doctype) > 0
