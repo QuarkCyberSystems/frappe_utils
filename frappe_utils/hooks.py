@@ -33,8 +33,8 @@ fixtures = [
                     "User Permission-custom_cancel",
                     "User Permission-custom_amend",
                     "User Permission-custom_section_break_0",
-                ]
+                ],
             ]
-        ]
+        ],
     }
 ]
