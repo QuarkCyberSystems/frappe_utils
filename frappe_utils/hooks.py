@@ -7,3 +7,34 @@ app_description = "utility tools and more around frappe framework"
 app_email = "prafful@castlecraft.in"
 app_license = "MIT"
 app_version = __version__
+
+
+doctype_js = {
+    "User Permission": "public/js/user_permission.js",
+}
+
+fixtures = [
+    {
+        "dt": "Custom Field",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "User Permission-custom_section_break",
+                    "User Permission-custom_granular_permission",
+                    "User Permission-custom_select",
+                    "User Permission-custom_read",
+                    "User Permission-custom_write",
+                    "User Permission-custom_create",
+                    "User Permission-custom_delete",
+                    "User Permission-custom_column_break",
+                    "User Permission-custom_submit",
+                    "User Permission-custom_cancel",
+                    "User Permission-custom_amend",
+                    "User Permission-custom_section_break_0",
+                ]
+            ]
+        ]
+    }
+]
