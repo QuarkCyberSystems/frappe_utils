@@ -44,7 +44,7 @@ class QueryBuilderStrategy:
                         {
                             "fieldname": doctype_references[
                                 perms.get("applicable_for")
-                            ].fieldname,
+                            ].get("fieldname"),
                             "value": [perms.get("doc")],
                         },
                     )
