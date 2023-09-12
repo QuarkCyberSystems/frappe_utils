@@ -53,7 +53,14 @@ def append_query_condition(qb, doctype, condition={}):
     doc = frappe.qb.DocType(doctype)
 
     return qb.where(
-        getattr(doc, f"{condition.get('fieldname')}").isin(
+        getattr(
+            doc,
+            f"""{
+                condition.get('fieldname')
+                if isinstance(condition.get('fieldname'), str)
+                else condition.get('fieldname')[0]
+            }""",
+        ).isin(
             condition.get("value")
         )  # flake8: skip
     )
