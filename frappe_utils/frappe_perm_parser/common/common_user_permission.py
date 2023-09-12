@@ -15,7 +15,9 @@ def get_user_permissions(user=None):
     if not user or user in ("Administrator", "Guest"):
         return {}
 
-    cached_user_permissions = frappe.cache().hget("user_permissions", user)
+    cached_user_permissions = frappe.cache().hget(
+        "custom_user_permissions", user
+    )  # noqa 501
 
     if cached_user_permissions is not None:
         return cached_user_permissions
@@ -53,15 +55,15 @@ def get_user_permissions(user=None):
                 "applicable_for",
                 "is_default",
                 "hide_descendants",
-                "custom_granular_permission",
-                "custom_select",
-                "custom_read",
-                "custom_write",
-                "custom_create",
-                "custom_delete",
-                "custom_submit",
-                "custom_cancel",
-                "custom_amend",
+                "custom_granular_permission_check",
+                "custom_granular_permission_select",
+                "custom_granular_permission_read",
+                "custom_granular_permission_write",
+                "custom_granular_permission_create",
+                "custom_granular_permission_delete",
+                "custom_granular_permission_submit",
+                "custom_granular_permission_cancel",
+                "custom_granular_permission_amend",
             ],
             filters=dict(user=user),
         ):
@@ -77,7 +79,7 @@ def get_user_permissions(user=None):
                     add_doc_to_perm(perm, doc, False)
 
         out = frappe._dict(out)
-        frappe.cache().hset("user_permissions", user, out)
+        frappe.cache().hset("custom_user_permissions", user, out)
     except frappe.db.SQLError as e:
         if frappe.db.is_table_missing(e):
             # called from patch
