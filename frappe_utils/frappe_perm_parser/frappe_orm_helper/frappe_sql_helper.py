@@ -13,6 +13,24 @@ class PermHash(Enum):
     self = 2
 
 
+# Returns a hashmap of all linked field for a doc
+# {  [Doctype name]: 'linked_key' }
+#
+# Example (Invoice_Doc)
+#  {
+#   "Warehouse": 'warehouse',
+#   "Customer": 'customer',
+# }
+def get_linked_fields_and_doctypes_hash(doc):
+    linked_fields = {}
+
+    for field in doc.meta.fields:
+        if field.fieldtype == "Link":
+            linked_fields[field.options] = field.fieldname
+
+    return linked_fields
+
+
 # Returns set of doctype names from provided list of table names
 
 
