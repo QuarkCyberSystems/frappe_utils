@@ -1,13 +1,8 @@
 import frappe
 
 
-@frappe.whitelist()
 def get_user_permissions(user=None):
     """Get all users permissions for the user as a dict of doctype"""
-    # if this is called from client-side,
-    # user can access only his/her user permissions
-    if frappe.request and frappe.local.form_dict.cmd == "get_user_permissions":
-        user = frappe.session.user
 
     if not user:
         user = frappe.session.user
@@ -16,8 +11,8 @@ def get_user_permissions(user=None):
         return {}
 
     cached_user_permissions = frappe.cache().hget(
-        "custom_user_permissions", user
-    )  # noqa 501
+        "custom_granular_permission_user_permissions", user
+    )
 
     if cached_user_permissions is not None:
         return cached_user_permissions
@@ -79,7 +74,9 @@ def get_user_permissions(user=None):
                     add_doc_to_perm(perm, doc, False)
 
         out = frappe._dict(out)
-        frappe.cache().hset("custom_user_permissions", user, out)
+        frappe.cache().hset(
+            "custom_granular_permission_user_permissions", user, out
+        )  # noqa: E501
     except frappe.db.SQLError as e:
         if frappe.db.is_table_missing(e):
             # called from patch
