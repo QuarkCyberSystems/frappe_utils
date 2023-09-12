@@ -16,5 +16,8 @@ function setDefaultPermissions(frm) {
     frm.set_value('custom_submit', 0);
     frm.set_value('custom_cancel', 0);
     frm.set_value('custom_amend', 0);
+  } else {
+    frm.set_value('custom_select', 1);
+    frm.set_value('custom_read', 1);
   }
 }
