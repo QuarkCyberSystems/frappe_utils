@@ -8,6 +8,13 @@ app_email = "prafful@castlecraft.in"
 app_license = "MIT"
 app_version = __version__
 
+doc_events = {
+    "*": {
+        # will run after any DocType record is inserted into database
+        "before_validate": "frappe_utils.granular_permission.granular_permission_policy.validate"  # noqa: E501
+    },
+}
+
 
 doctype_js = {
     "User Permission": "public/js/user_permission.js",
