@@ -12,17 +12,16 @@ from frappe_utils.granular_permission.granular_permission_validator import (  # 
 )
 
 
-def validate(self, doc, method=None):
+def validate(doc, method=None):
     # Check `get_user_permissions_as_hash` from frappe_sql_helper if
     #        it serves any purpose, It provides a bifercated hash of
     #        what access a user has.
     #        Ideally user permissions from frappe itself should be fine
-
     user_permissions = get_user_permissions(frappe.session.user)
 
-    validator = GranularPermissionValidator(user_permissions[self.doctype])
+    validator = GranularPermissionValidator(user_permissions)
 
-    if not validator.has_custom_granular_permission():
+    if not validator.has_custom_granular_permission(doc):
         return True
 
     # Check the operation and append the ptype accordingly.

@@ -12,8 +12,11 @@ class GranularPermissionValidator:
     def __init__(self, custom_granular_permissions):
         self.custom_granular_permissions = custom_granular_permissions
 
-    def has_custom_granular_permission(self):
-        for perm in self.custom_granular_permissions:
+    def has_custom_granular_permission(self, doc):
+        if not self.custom_granular_permissions.get(doc.doctype):
+            return True
+
+        for perm in self.custom_granular_permissions[doc.doctype]:
             if perm.custom_granular_permission_check:
                 return True
 
@@ -24,10 +27,12 @@ class GranularPermissionValidator:
 
         for key, value in links.items():
             if self.has_ptype_permission(doc, key, value, ptype):
-                return True
+                pass
             else:
                 frappe.throw(
-                    "user has no access for {ptype} on {key} -- {value} !!!!"
+                    ("User has no access for {} on {} -- {} !!!!").format(
+                        ptype, key, value
+                    )
                 )  # noqa: E501
 
     def get_linked_field_doctype_hash(self, doc):
@@ -36,7 +41,7 @@ class GranularPermissionValidator:
     def has_ptype_permission(
         self, doc, linked_doctype_name, linked_doctype_field, ptype
     ):
-        perm = self.custom_granular_permissions[linked_doctype_name]
+        perm = self.custom_granular_permissions.get(linked_doctype_name)
         is_valid = False
 
         if not perm:
@@ -48,7 +53,9 @@ class GranularPermissionValidator:
             # or
             # value.applicable_for == None
             if doc.get(linked_doctype_field) == value.get("doc"):
-                is_valid = GranularPermissionCase().has_ptype(ptype, doc)
+                is_valid = GranularPermissionCase().has_ptype(
+                    ptype=ptype, doc=value
+                )  # noqa: 501
                 break
 
         return is_valid
