@@ -29,15 +29,14 @@ class GranularPermissionValidator:
         links = get_linked_fields_and_doctypes_hash(self.doc)
 
         for key, value in links.items():
-            if self.has_ptype_permission(key, value, ptype):
-                pass
-            else:
+            if not self.has_ptype_permission(key, value, ptype):
                 frappe.throw(
                     _(
                         "Requesting user has no granular {0} permission for Doctype {1}."  # noqa: E501
                     ).format(ptype, key),
                     frappe.PermissionError,
                 )  # noqa: E501
+        return True
 
     def get_linked_field_doctype_hash(self, doc):
         return get_linked_fields_and_doctypes_hash(doc)
