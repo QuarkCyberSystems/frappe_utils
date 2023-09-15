@@ -1,12 +1,14 @@
 import unittest
 import frappe
-import frappe_utils
+from frappe_utils.frappe_perm_parser.frappe_perm_parser import has_valid_perms
 
 # List to store the records to be deleted
 records_to_delete = {
     "Customer": [],
     "Warehouse": [],
     "Invoice": [],
+    "User": [],
+    "User Permission": [],
 }
 
 # List to store the doctype to be delted
@@ -186,12 +188,47 @@ def create_entries_in_custom_invoice():
         records_to_delete["Invoice"].append(invoice_doc.name)
 
 
+def create_user():
+    frappe.set_user("Administrator")
+    user_doc = frappe.get_doc(
+        {
+            "doctype": "User",
+            "first_name": "New user",
+            "email": "newuser@gmail.com",
+            "roles": [{"role": "System Manager"}],
+        }
+    )
+    user_doc.insert()
+    records_to_delete["User"].append(user_doc.email)
+
+
+def create_user_permission():
+    frappe.set_user("Administrator")
+
+    for doc_name in records_to_delete["User"]:
+        user = frappe.get_doc("User", {"email": doc_name})
+    customer = frappe.get_last_doc("Custom Customer")
+
+    user_permission_doc = frappe.get_doc(
+        {
+            "doctype": "User Permission",
+            "user": user,
+            "allow": "Custom Customer",
+            "for_value": customer,
+        }
+    )
+    user_permission_doc.insert()
+    records_to_delete["User Permission"].append(user_permission_doc.user)
+
+
 class TestQueryBuilderPerms(unittest.TestCase):
-    def setUp(self):
+    def test_set_up(self):
         set_up_doctype()
         create_entries_in_custom_customer()
         create_entries_in_custom_warehouse()
         create_entries_in_custom_invoice()
+        create_user()
+        create_user_permission()
         # add user1 as our test user
         # add test data
         # Example
@@ -208,9 +245,25 @@ class TestQueryBuilderPerms(unittest.TestCase):
         # similarly check for at least 3 cases
         pass
 
-    def tearDown(self):
+    def test_single_doc_permission(self):
+        frappe.set_user(records_to_delete["User"][0])
+
+        WebPageView = frappe.qb.DocType("Custom Customer")
+        builder = frappe.qb.from_(WebPageView).select("*")
+        builder = has_valid_perms(builder)
+        builder.run()
+        pass
+
+    def test_tear_down(self):
         # DB Cleaning goes here....
         frappe.set_user("Administrator")
+
+        # Remove User Permission
+        for doc_name in records_to_delete["User Permission"]:
+            user_permission = frappe.get_doc("User Permission", {"user": doc_name})
+            user_permission.delete()
+        records_to_delete["User Permission"].clear()
+
         # Remove test records for `Custom Invoice` doctype
         for doc_name in records_to_delete["Invoice"]:
             frappe.delete_doc("Custom Invoice", doc_name)
@@ -231,14 +284,17 @@ class TestQueryBuilderPerms(unittest.TestCase):
             frappe.delete_doc("DocType", doc_name)
         doctype_to_delete.clear()
 
-    def test_single_doc_permission(self):
+        # Remove User
+        for doc_name in records_to_delete["User"]:
+            frappe.delete_doc("User", doc_name)
+        records_to_delete["User"].clear()
         pass
 
-    def test_multi_doc_permissions(self):
-        pass
+    # def test_multi_doc_permissions(self):
+    #     pass
 
-    def test_query_builder_with_join(self):
-        pass
+    # def test_query_builder_with_join(self):
+    #     pass
 
-    def test_query_builder_with_groups(self):
-        pass
+    # def test_query_builder_with_groups(self):
+    #     pass
