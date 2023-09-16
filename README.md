@@ -4,7 +4,8 @@ utility tools and more around frappe framework
 
 ## Table of Contents
 
-- [Frappe Permission Parser](##frappe_perm_parser)
+- [Frappe Permission Parser](#frappe_perm_parser)
+- [Single App Migration](#single-app-migration)
 
 ## frappe_perm_parser
 
@@ -56,6 +57,17 @@ query = has_valid_perms(query) # Throws frappe permission error or returns true.
 
 return frappe.db.sql(query)
 ```
+
+## Single App Migration
+
+```shell
+bench --site {site} migrate-app {app}
+```
+
+Note:
+
+- replace `{site}` and `{app}` with appropriate values.
+- `{app}/__init__.py` should have a flag `is_set_to_migrate` for app to be migrated.
 
 ## License
 
