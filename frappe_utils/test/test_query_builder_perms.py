@@ -2,21 +2,18 @@ import unittest
 import frappe
 from frappe_utils.frappe_perm_parser.frappe_perm_parser import has_valid_perms
 
-# List to store the records to be deleted
-records_to_delete = {
-    "Customer": [],
-    "Warehouse": [],
-    "Invoice": [],
-    "User": [],
+# List to store the records and doctypes to be deleted
+# Sequence is IMPORTANT
+tear_down_data = {
     "User Permission": [],
+    "Custom Invoice": [],
+    "Custom Customer": [],
+    "Custom Warehouse": [],
+    "User": [],
 }
-
-# List to store the doctype to be delted
-doctype_to_delete = []
 
 
 def set_up_doctype():
-    frappe.set_user("Administrator")
     # Customer doctype
     customer_doctype = frappe.get_doc(
         {
@@ -52,7 +49,6 @@ def set_up_doctype():
     )
     customer_doctype.name = "Custom Customer"
     customer_doctype.insert()
-    doctype_to_delete.append(customer_doctype.name)
 
     # Warehouse doctype
     warehouse_doctype = frappe.get_doc(
@@ -89,7 +85,6 @@ def set_up_doctype():
     )
     warehouse_doctype.name = "Custom Warehouse"
     warehouse_doctype.insert()
-    doctype_to_delete.append(warehouse_doctype.name)
 
     # Invoice doctype
     invoice_doctype = frappe.get_doc(
@@ -138,12 +133,9 @@ def set_up_doctype():
     )
     invoice_doctype.name = "Custom Invoice"
     invoice_doctype.insert()
-    doctype_to_delete.append(invoice_doctype.name)
 
 
 def create_entries_in_custom_customer():
-    frappe.set_user("Administrator")
-
     number_of_doc = 2
     for i in range(number_of_doc):
         customer_doc = frappe.get_doc(
@@ -153,12 +145,10 @@ def create_entries_in_custom_customer():
             }
         )
         customer_doc.insert()
-        records_to_delete["Customer"].append(customer_doc.name)
+        tear_down_data["Custom Customer"].append(customer_doc.name)
 
 
 def create_entries_in_custom_warehouse():
-    frappe.set_user("Administrator")
-
     number_of_doc = 2
     for i in range(number_of_doc):
         warehouse_doc = frappe.get_doc(
@@ -168,12 +158,10 @@ def create_entries_in_custom_warehouse():
             }
         )
         warehouse_doc.insert()
-        records_to_delete["Warehouse"].append(warehouse_doc.name)
+        tear_down_data["Custom Warehouse"].append(warehouse_doc.name)
 
 
 def create_entries_in_custom_invoice():
-    frappe.set_user("Administrator")
-
     number_of_doc = 2
     for i in range(number_of_doc):
         invoice_doc = frappe.get_doc(
@@ -185,27 +173,26 @@ def create_entries_in_custom_invoice():
             }
         )
         invoice_doc.insert()
-        records_to_delete["Invoice"].append(invoice_doc.name)
+        tear_down_data["Custom Invoice"].append(invoice_doc.name)
 
 
-def create_user():
-    frappe.set_user("Administrator")
+def create_user(name=None, email=None):
     user_doc = frappe.get_doc(
         {
             "doctype": "User",
-            "first_name": "New user",
-            "email": "newuser@gmail.com",
+            "first_name": name,
+            "email": email,
             "roles": [{"role": "System Manager"}],
         }
     )
     user_doc.insert()
-    records_to_delete["User"].append(user_doc.email)
+    if user_doc.first_name != "Anonymous":
+        # Do not delete the Dummy User
+        tear_down_data["User"].append(user_doc.email)
 
 
 def create_user_permission():
-    frappe.set_user("Administrator")
-
-    for doc_name in records_to_delete["User"]:
+    for doc_name in tear_down_data["User"]:
         user = frappe.get_doc("User", {"email": doc_name})
     customer = frappe.get_last_doc("Custom Customer")
 
@@ -218,16 +205,22 @@ def create_user_permission():
         }
     )
     user_permission_doc.insert()
-    records_to_delete["User Permission"].append(user_permission_doc.user)
+    tear_down_data["User Permission"].append(user_permission_doc.user)
 
 
 class TestQueryBuilderPerms(unittest.TestCase):
+    frappe.set_user("Administrator")
+    if not frappe.get_doc("User", "anonymous@gmail.com"):
+        # Create a Dummy User with System Manager rights
+        # if not present already and forget it
+        create_user("Anonymous", "anonymous@gmail.com")
+
     def test_set_up(self):
         set_up_doctype()
         create_entries_in_custom_customer()
         create_entries_in_custom_warehouse()
         create_entries_in_custom_invoice()
-        create_user()
+        create_user("New User", "newuser@gmail.com")
         create_user_permission()
         # add user1 as our test user
         # add test data
@@ -246,49 +239,31 @@ class TestQueryBuilderPerms(unittest.TestCase):
         pass
 
     def test_single_doc_permission(self):
-        frappe.set_user(records_to_delete["User"][0])
+        frappe.set_user(tear_down_data["User"][0])
 
         WebPageView = frappe.qb.DocType("Custom Customer")
         builder = frappe.qb.from_(WebPageView).select("*")
         builder = has_valid_perms(builder)
         builder.run()
-        pass
 
     def test_tear_down(self):
         # DB Cleaning goes here....
         frappe.set_user("Administrator")
-
         # Remove User Permission
-        for doc_name in records_to_delete["User Permission"]:
+        for doc_name in tear_down_data["User Permission"]:
             user_permission = frappe.get_doc("User Permission", {"user": doc_name})
             user_permission.delete()
-        records_to_delete["User Permission"].clear()
+        tear_down_data["User Permission"].clear()
 
-        # Remove test records for `Custom Invoice` doctype
-        for doc_name in records_to_delete["Invoice"]:
-            frappe.delete_doc("Custom Invoice", doc_name)
-        records_to_delete["Invoice"].clear()
-
-        # Remove test records for `Custom Customer` doctype
-        for doc_name in records_to_delete["Customer"]:
-            frappe.delete_doc("Custom Customer", doc_name)
-        records_to_delete["Customer"].clear()
-
-        # Remove test records for `Custom Warehouse` doctype
-        for doc_name in records_to_delete["Warehouse"]:
-            frappe.delete_doc("Custom Warehouse", doc_name)
-        records_to_delete["Warehouse"].clear()
-
-        # Remove all doctype
-        for doc_name in doctype_to_delete:
-            frappe.delete_doc("DocType", doc_name)
-        doctype_to_delete.clear()
-
-        # Remove User
-        for doc_name in records_to_delete["User"]:
-            frappe.delete_doc("User", doc_name)
-        records_to_delete["User"].clear()
-        pass
+        # Remove all other doctypes
+        for key, array in tear_down_data.items():
+            for element in array:
+                frappe.delete_doc(key, element)
+                # This condition is very important otherwise
+                # Frappe doctypes will be deleted and will have to reinstall
+            if key != "User Permission" and key != "User":
+                frappe.delete_doc("DocType", key)
+                tear_down_data[key].clear()
 
     # def test_multi_doc_permissions(self):
     #     pass
