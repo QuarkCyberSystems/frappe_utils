@@ -1,25 +1,72 @@
 {
   "actions": [],
   "allow_rename": 1,
+  "autoname": "field:provider_name",
   "creation": "2023-09-15 19:48:39.569949",
   "default_view": "List",
   "doctype": "DocType",
   "editable_grid": 1,
   "engine": "InnoDB",
-  "field_order": ["provider_name"],
+  "field_order": [
+    "provider_name",
+    "method",
+    "header",
+    "response_map",
+    "column_break_fmha5",
+    "url",
+    "value",
+    "section_break_kaeeb"
+  ],
   "fields": [
     {
       "fieldname": "provider_name",
       "fieldtype": "Data",
-      "label": "Name"
+      "label": "Name",
+      "unique": 1
+    },
+    {
+      "fieldname": "method",
+      "fieldtype": "Select",
+      "label": "Method",
+      "options": "GET\nPOST\nPUT"
+    },
+    {
+      "fieldname": "response_map",
+      "fieldtype": "Data",
+      "label": "Response Map"
+    },
+    {
+      "fieldname": "column_break_fmha5",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "url",
+      "fieldtype": "Data",
+      "label": "URL"
+    },
+    {
+      "fieldname": "section_break_kaeeb",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "header",
+      "fieldtype": "Select",
+      "label": "Header",
+      "options": "Token\nCookie"
+    },
+    {
+      "fieldname": "value",
+      "fieldtype": "Data",
+      "label": "Value"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-09-15 19:48:39.569949",
+  "modified": "2023-09-19 17:26:03.087316",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
+  "naming_rule": "Expression (old style)",
   "owner": "Administrator",
   "permissions": [
     {
