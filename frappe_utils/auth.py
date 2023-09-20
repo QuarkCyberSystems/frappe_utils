@@ -2,7 +2,7 @@ from functools import reduce
 
 import frappe
 
-from frappe_utils.custom_auth_case import CustomAuthCase
+from frappe_utils.custom_auth_case import CustomAuthHttpCase
 
 
 def validate():
@@ -19,7 +19,7 @@ def validate():
 
             headers = {provider.header: provider.value}
 
-            payload = CustomAuthCase().get_token_response(
+            payload = CustomAuthHttpCase().get_token_response(
                 method=provider.method, url=provider.url, headers=headers
             )
 
