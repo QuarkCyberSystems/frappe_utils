@@ -20,7 +20,7 @@ def has_valid_perms(
 ):
     """
     Validates frappe permissions for provided query builder query
-    Returns query if the user has permission `ptype` for refremced
+    Returns query if the user has permission `ptype` for referenced
     tables in query.
 
     :param qb: Query builder instance or pure SQL query.
@@ -28,7 +28,7 @@ def has_valid_perms(
     :param user: [optional] Check for given user. Default: current user.
     :param ptype: Permission type (read, write, create, submit, cancel, amend). Default: read.
     :param raise_exception: Raises `frappe.PermissionError` if user isn't permitted and `throw` is truthy
-    :param append_query_validations: Appends field level and gloval permission validation to parent query
+    :param append_query_validations: Appends field level and global permission validation to parent query
     """  # noqa: E501
 
     doctypes = []
@@ -69,7 +69,7 @@ def append_query_filters(qb=None, doctypes=[], user=None):
         field_level_control:
             Doc level permissions such as user A has access to customer X, Y, Z
             User A has access to country India for all linked docs
-        global_levle_control:
+        global_level_control:
             User has permissions only to view docs he created
     """
 
