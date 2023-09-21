@@ -12,6 +12,8 @@ tear_down_data = {
     "User": [],
 }
 
+number_of_doc = 2
+
 
 def set_up_doctype():
     # Customer doctype
@@ -135,48 +137,36 @@ def set_up_doctype():
     invoice_doctype.insert()
 
 
-def create_entries_in_custom_customer():
-    number_of_doc = 2
+def create_entries_in_custom_doctypes(custom_doctype):
     for i in range(number_of_doc):
-        customer_doc = frappe.get_doc(
+        new_doc = frappe.get_doc(
             {
-                "doctype": "Custom Customer",
-                "name1": f"customer {i+1}",
+                "doctype": f"Custom {custom_doctype}",
+                "name1": f"{custom_doctype} {i+1}",
             }
         )
-        customer_doc.insert()
-        tear_down_data["Custom Customer"].append(customer_doc.name)
-
-
-def create_entries_in_custom_warehouse():
-    number_of_doc = 2
-    for i in range(number_of_doc):
-        warehouse_doc = frappe.get_doc(
-            {
-                "doctype": "Custom Warehouse",
-                "name1": f"warehouse {i+1}",
-            }
-        )
-        warehouse_doc.insert()
-        tear_down_data["Custom Warehouse"].append(warehouse_doc.name)
+        new_doc.insert()
+        tear_down_data[("Custom " + custom_doctype)].append(new_doc.name)
 
 
 def create_entries_in_custom_invoice():
-    number_of_doc = 2
-    for i in range(number_of_doc):
+    for count in range(1, (number_of_doc * number_of_doc * number_of_doc) // 2 + 1):
+        j = ((count - 1) // number_of_doc) % number_of_doc
+        k = (count - 1) % number_of_doc
+
         invoice_doc = frappe.get_doc(
             {
                 "doctype": "Custom Invoice",
-                "name1": f"invoice {i+1}",
-                "customer": f"customer {i+1}",
-                "warehouse": f"warehouse {i+1}",
+                "name1": f"invoice {count}",
+                "customer": f"customer {j+1}",
+                "warehouse": f"warehouse {k+1}",
             }
         )
         invoice_doc.insert()
         tear_down_data["Custom Invoice"].append(invoice_doc.name)
 
 
-def create_user(name=None, email=None):
+def create_user(name, email):
     user_doc = frappe.get_doc(
         {
             "doctype": "User",
@@ -191,21 +181,39 @@ def create_user(name=None, email=None):
         tear_down_data["User"].append(user_doc.email)
 
 
-def create_user_permission():
-    for doc_name in tear_down_data["User"]:
-        user = frappe.get_doc("User", {"email": doc_name})
-    customer = frappe.get_last_doc("Custom Customer")
+def delete_entry(doctype, value):
+    frappe.get_doc(doctype, value).delete()
+    if doctype == "Doctype":
+        tear_down_data[doctype].clear
+    else:
+        x = value["user"] if value["user"] else value
+        tear_down_data[doctype].remove(x)
+
+
+def create_user_permission(doctype, value):
+    # for doc_name in tear_down_data["User"]:
+    user = frappe.get_doc("User", {"email": tear_down_data["User"][0]})
+    # customer = frappe.get_last_doc("Custom Customer")
 
     user_permission_doc = frappe.get_doc(
         {
             "doctype": "User Permission",
             "user": user,
-            "allow": "Custom Customer",
-            "for_value": customer,
+            "allow": doctype,
+            "for_value": value,
         }
     )
     user_permission_doc.insert()
     tear_down_data["User Permission"].append(user_permission_doc.user)
+
+
+def test_single_doc_permission(doctype):
+    frappe.set_user(tear_down_data["User"][0])
+
+    WebPageView = frappe.qb.DocType(doctype)
+    builder = frappe.qb.from_(WebPageView).select("*")
+    builder = has_valid_perms(builder)
+    builder.run()
 
 
 class TestQueryBuilderPerms(unittest.TestCase):
@@ -217,34 +225,34 @@ class TestQueryBuilderPerms(unittest.TestCase):
 
     def test_set_up(self):
         set_up_doctype()
-        create_entries_in_custom_customer()
-        create_entries_in_custom_warehouse()
+        create_entries_in_custom_doctypes("Customer")
+        create_entries_in_custom_doctypes("Warehouse")
         create_entries_in_custom_invoice()
         create_user("New User", "newuser@gmail.com")
-        create_user_permission()
-        # add user1 as our test user
-        # add test data
-        # Example
-        #   add customer (cust-1, cust-2, cust-3)
-        #   add warehouse (war-1, war-2, war-3)
-        #   add invoice multiple invoices with combination of cust + warehouse
 
-        # Add User Permissions for our use1
-        # add perimssion he has access to cust1 for invoice
-        # make a query builder (check readme or here - https://gitlab.com/castlecraft/frappe_utils#examples) # noqa: E501
-        # run above query via `has_valid_perms` and make sure only correct
-        # invoices are visible
+        for customer in tear_down_data["Custom Customer"]:
+            create_user_permission("Custom Customer", customer)
+            test_single_doc_permission("Custom Invoice")
+            delete_entry(
+                "User Permission",
+                {
+                    "user": tear_down_data["User"][0],
+                    "allow": "Custom Customer",
+                    "for_value": customer,
+                },
+            )
 
-        # similarly check for at least 3 cases
-        pass
-
-    def test_single_doc_permission(self):
-        frappe.set_user(tear_down_data["User"][0])
-
-        WebPageView = frappe.qb.DocType("Custom Customer")
-        builder = frappe.qb.from_(WebPageView).select("*")
-        builder = has_valid_perms(builder)
-        builder.run()
+        for warehouse in tear_down_data["Custom Warehouse"]:
+            create_user_permission("Custom Warehouse", warehouse)
+            test_single_doc_permission("Custom Invoice")
+            delete_entry(
+                "User Permission",
+                {
+                    "user": tear_down_data["User"][0],
+                    "allow": "Custom Warehouse",
+                    "for_value": warehouse,
+                },
+            )
 
     def test_tear_down(self):
         # DB Cleaning goes here....
