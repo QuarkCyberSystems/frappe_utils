@@ -14,8 +14,7 @@
     "response_map",
     "column_break_fmha5",
     "url",
-    "value",
-    "section_break_kaeeb"
+    "value"
   ],
   "fields": [
     {
@@ -42,11 +41,9 @@
     {
       "fieldname": "url",
       "fieldtype": "Data",
-      "label": "URL"
-    },
-    {
-      "fieldname": "section_break_kaeeb",
-      "fieldtype": "Section Break"
+      "in_list_view": 1,
+      "label": "URL",
+      "reqd": 1
     },
     {
       "fieldname": "header",
@@ -57,12 +54,14 @@
     {
       "fieldname": "value",
       "fieldtype": "Data",
-      "label": "Value"
+      "in_list_view": 1,
+      "label": "Value",
+      "reqd": 1
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-09-19 17:26:03.087316",
+  "modified": "2023-09-21 15:51:02.548559",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
