@@ -4,6 +4,7 @@ import frappe
 
 from frappe_utils.custom_auth_case import CustomAuthHttpCase
 
+
 @frappe.whitelist()
 def validate():
     """

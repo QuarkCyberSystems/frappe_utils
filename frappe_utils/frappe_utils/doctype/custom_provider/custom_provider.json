@@ -1,113 +1,120 @@
 {
- "actions": [],
- "allow_rename": 1,
- "autoname": "field:provider_name",
- "creation": "2023-09-15 19:48:39.569949",
- "default_view": "List",
- "doctype": "DocType",
- "editable_grid": 1,
- "engine": "InnoDB",
- "field_order": [
-  "provider_name",
-  "method",
-  "header",
-  "email_map",
-  "column_break_fmha5",
-  "url",
-  "value",
-  "oauth_client",
-  "create_user_flag",
-  "section_break_9iqri",
-  "roles"
- ],
- "fields": [
-  {
-   "fieldname": "provider_name",
-   "fieldtype": "Data",
-   "label": "Name",
-   "unique": 1
-  },
-  {
-   "fieldname": "method",
-   "fieldtype": "Select",
-   "label": "Method",
-   "options": "GET\nPOST\nPUT"
-  },
-  {
-   "fieldname": "column_break_fmha5",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "url",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "URL",
-   "reqd": 1
-  },
-  {
-   "fieldname": "header",
-   "fieldtype": "Select",
-   "label": "Header",
-   "options": "Token\nCookie"
-  },
-  {
-   "fieldname": "value",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Value",
-   "reqd": 1
-  },
-  {
-   "fieldname": "email_map",
-   "fieldtype": "Data",
-   "label": "Email Map"
-  },
-  {
-   "fieldname": "oauth_client",
-   "fieldtype": "Link",
-   "label": "OAuth Client",
-   "options": "OAuth Client"
-  },
-  {
-   "fieldname": "roles",
-   "fieldtype": "Table",
-   "label": "Roles",
-   "options": "Has Role"
-  },
-  {
-   "fieldname": "section_break_9iqri",
-   "fieldtype": "Section Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "create_user_flag",
-   "fieldtype": "Check",
-   "label": "Create User Flag"
-  }
- ],
- "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2023-09-25 16:32:24.648607",
- "modified_by": "Administrator",
- "module": "Frappe Utils",
- "name": "Custom Provider",
- "naming_rule": "Expression (old style)",
- "owner": "Administrator",
- "permissions": [
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
-  }
- ],
- "sort_field": "modified",
- "sort_order": "DESC",
- "states": []
+  "actions": [],
+  "allow_rename": 1,
+  "autoname": "field:provider_name",
+  "creation": "2023-09-15 19:48:39.569949",
+  "default_view": "List",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "provider_name",
+    "method",
+    "header",
+    "email_map",
+    "column_break_fmha5",
+    "url",
+    "value",
+    "oauth_client",
+    "enable",
+    "create_user_flag",
+    "section_break_9iqri",
+    "roles"
+  ],
+  "fields": [
+    {
+      "fieldname": "provider_name",
+      "fieldtype": "Data",
+      "label": "Name",
+      "unique": 1
+    },
+    {
+      "fieldname": "method",
+      "fieldtype": "Select",
+      "label": "Method",
+      "options": "GET\nPOST\nPUT"
+    },
+    {
+      "fieldname": "column_break_fmha5",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "url",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "URL",
+      "reqd": 1
+    },
+    {
+      "fieldname": "header",
+      "fieldtype": "Select",
+      "label": "Header",
+      "options": "Token\nCookie"
+    },
+    {
+      "fieldname": "value",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Value",
+      "reqd": 1
+    },
+    {
+      "fieldname": "email_map",
+      "fieldtype": "Data",
+      "label": "Email Map"
+    },
+    {
+      "fieldname": "oauth_client",
+      "fieldtype": "Link",
+      "label": "OAuth Client",
+      "options": "OAuth Client"
+    },
+    {
+      "fieldname": "roles",
+      "fieldtype": "Table",
+      "label": "Roles",
+      "options": "Has Role"
+    },
+    {
+      "fieldname": "section_break_9iqri",
+      "fieldtype": "Section Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "create_user_flag",
+      "fieldtype": "Check",
+      "label": "Create User Flag"
+    },
+    {
+      "default": "1",
+      "fieldname": "enable",
+      "fieldtype": "Check",
+      "label": "Enable"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2023-09-25 17:05:08.355089",
+  "modified_by": "Administrator",
+  "module": "Frappe Utils",
+  "name": "Custom Provider",
+  "naming_rule": "Expression (old style)",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
 }
