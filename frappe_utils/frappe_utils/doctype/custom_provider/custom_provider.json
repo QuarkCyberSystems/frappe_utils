@@ -11,10 +11,15 @@
     "provider_name",
     "method",
     "header",
-    "response_map",
+    "email_map",
     "column_break_fmha5",
     "url",
-    "value"
+    "value",
+    "oauth_client",
+    "enable",
+    "create_user_flag",
+    "section_break_9iqri",
+    "roles"
   ],
   "fields": [
     {
@@ -28,11 +33,6 @@
       "fieldtype": "Select",
       "label": "Method",
       "options": "GET\nPOST\nPUT"
-    },
-    {
-      "fieldname": "response_map",
-      "fieldtype": "Data",
-      "label": "Response Map"
     },
     {
       "fieldname": "column_break_fmha5",
@@ -57,11 +57,45 @@
       "in_list_view": 1,
       "label": "Value",
       "reqd": 1
+    },
+    {
+      "fieldname": "email_map",
+      "fieldtype": "Data",
+      "label": "Email Map"
+    },
+    {
+      "fieldname": "oauth_client",
+      "fieldtype": "Link",
+      "label": "OAuth Client",
+      "options": "OAuth Client"
+    },
+    {
+      "depends_on": "eval: doc.create_user_flag==1;",
+      "fieldname": "roles",
+      "fieldtype": "Table",
+      "label": "Roles",
+      "options": "Has Role"
+    },
+    {
+      "fieldname": "section_break_9iqri",
+      "fieldtype": "Section Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "create_user_flag",
+      "fieldtype": "Check",
+      "label": "Create User Flag"
+    },
+    {
+      "default": "1",
+      "fieldname": "enable",
+      "fieldtype": "Check",
+      "label": "Enable"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-09-21 15:51:02.548559",
+  "modified": "2023-09-25 20:12:35.860091",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
