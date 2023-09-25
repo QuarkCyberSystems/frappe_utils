@@ -70,6 +70,7 @@
       "options": "OAuth Client"
     },
     {
+      "depends_on": "eval: doc.create_user_flag==1;",
       "fieldname": "roles",
       "fieldtype": "Table",
       "label": "Roles",
@@ -94,7 +95,7 @@
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-09-25 17:05:08.355089",
+  "modified": "2023-09-25 20:12:35.860091",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
