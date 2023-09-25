@@ -47,5 +47,3 @@ fixtures = [
         ],
     }
 ]
-
-auth_hooks = ["frappe_utils.auth.validate"]
