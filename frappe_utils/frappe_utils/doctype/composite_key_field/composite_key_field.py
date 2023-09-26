@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class CompositeKeyFields(Document):
+class CompositeKeyField(Document):
     pass

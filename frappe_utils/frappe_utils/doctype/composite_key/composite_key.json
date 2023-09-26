@@ -41,20 +41,20 @@
       "label": "Key Separator"
     },
     {
+      "fieldname": "section_break_glbrf",
+      "fieldtype": "Section Break"
+    },
+    {
       "depends_on": "eval: doc.for_doctype",
       "fieldname": "composite_fields",
       "fieldtype": "Table",
       "label": "Composite Fields",
-      "options": "Composite Key Fields"
-    },
-    {
-      "fieldname": "section_break_glbrf",
-      "fieldtype": "Section Break"
+      "options": "Composite Key Field"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-09-26 20:37:00.526633",
+  "modified": "2023-09-26 20:51:58.267424",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Composite Key",
