@@ -4,8 +4,34 @@ utility tools and more around frappe framework
 
 ## Table of Contents
 
+- [Paginated Child Tables](#paginated-child-tables)
 - [Frappe Permission Parser](#frappe_perm_parser)
 - [Single App Migration](#single-app-migration)
+
+## Paginated Child Tables
+
+For listing `Email Group` linked to a `Newsletter` **castlecraft** you can query it as belows
+
+**_API_**
+
+```
+https://<YOUR_FRAPPE_SITE>/api/method/frappe_utils.common.crud.get_paginated_list?
+    doctype=Newsletter Email Group
+    fields=["*"]
+    filters=[
+        [
+            "parent","=","castlecraft"
+        ]
+    ]
+```
+
+**_CURL_**
+
+```
+curl 'https://<YOUR_FRAPPE_SITE>/api/method/frappe_utils.common.crud.get_paginated_list?doctype=Newsletter%20Email%20Group&fields=%5B%22*%22%5D&filters=%5B%5B%22parent%22%2C%22%3D%22%2C%22castlecraft%22%5D%5D'
+```
+
+All filters used in [frappe listing API](https://frappeframework.com/docs/user/en/api/rest) can be used here.
 
 ## frappe_perm_parser
 
