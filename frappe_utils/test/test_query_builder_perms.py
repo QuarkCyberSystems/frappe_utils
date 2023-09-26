@@ -190,21 +190,34 @@ def delete_entry(doctype, value):
         tear_down_data[doctype].remove(x)
 
 
-def create_user_permission(doctype, value):
+def create_user_permission(doctype, value, applicable_for=None):
     # for doc_name in tear_down_data["User"]:
+    frappe.set_user("Administrator")
     user = frappe.get_doc("User", {"email": tear_down_data["User"][0]})
     # customer = frappe.get_last_doc("Custom Customer")
 
     user_permission_doc = frappe.get_doc(
         {
             "doctype": "User Permission",
-            "user": user,
+            "user": user.name,
             "allow": doctype,
             "for_value": value,
+            "applicable_for": applicable_for,
         }
     )
     user_permission_doc.insert()
-    tear_down_data["User Permission"].append(user_permission_doc.user)
+    frappe.db.commit()
+    tear_down_data["User Permission"].append(user_permission_doc.as_dict())
+
+    # Filtering tear_down_data["User Permission"].
+    tear_down_data["User Permission"] = [
+        {
+            "user": permission["user"],
+            "for_value": permission["for_value"],
+            "allow": permission["allow"],
+        }
+        for permission in tear_down_data["User Permission"]
+    ]
 
 
 def test_single_doc_permission(doctype):
@@ -218,48 +231,55 @@ def test_single_doc_permission(doctype):
 
 class TestQueryBuilderPerms(unittest.TestCase):
     frappe.set_user("Administrator")
-    if not frappe.get_doc("User", "anonymous@gmail.com"):
-        # Create a Dummy User with System Manager rights
-        # if not present already and forget it
-        create_user("Anonymous", "anonymous@gmail.com")
+    # if not frappe.get_doc("User", "anonymous@gmail.com"):
+    #     # Create a Dummy User with System Manager rights
+    #     # if not present already and forget it
+    #     create_user("Anonymous", "anonymous@gmail.com")
 
-    def test_set_up(self):
+    def setUp(self):
         set_up_doctype()
         create_entries_in_custom_doctypes("Customer")
         create_entries_in_custom_doctypes("Warehouse")
         create_entries_in_custom_invoice()
         create_user("New User", "newuser@gmail.com")
 
-        for customer in tear_down_data["Custom Customer"]:
-            create_user_permission("Custom Customer", customer)
-            test_single_doc_permission("Custom Invoice")
-            delete_entry(
-                "User Permission",
-                {
-                    "user": tear_down_data["User"][0],
-                    "allow": "Custom Customer",
-                    "for_value": customer,
-                },
-            )
+        # for customer in tear_down_data["Custom Customer"]:
+        #     create_user_permission("Custom Customer", customer)
+        #     test_single_doc_permission("Custom Invoice")
+        #     delete_entry(
+        #         "User Permission",
+        #         {
+        #             "user": tear_down_data["User"][0],
+        #             "allow": "Custom Customer",
+        #             "for_value": customer,
+        #         },
+        #     )
 
-        for warehouse in tear_down_data["Custom Warehouse"]:
-            create_user_permission("Custom Warehouse", warehouse)
-            test_single_doc_permission("Custom Invoice")
-            delete_entry(
-                "User Permission",
-                {
-                    "user": tear_down_data["User"][0],
-                    "allow": "Custom Warehouse",
-                    "for_value": warehouse,
-                },
-            )
+        # for warehouse in tear_down_data["Custom Warehouse"]:
+        #     create_user_permission("Custom Warehouse", warehouse)
+        #     test_single_doc_permission("Custom Invoice")
+        #     delete_entry(
+        #         "User Permission",
+        #         {
+        #             "user": tear_down_data["User"][0],
+        #             "allow": "Custom Warehouse",
+        #             "for_value": warehouse,
+        #         },
+        #     )
 
-    def test_tear_down(self):
+    def tearDown(self):
         # DB Cleaning goes here....
         frappe.set_user("Administrator")
         # Remove User Permission
-        for doc_name in tear_down_data["User Permission"]:
-            user_permission = frappe.get_doc("User Permission", {"user": doc_name})
+        for permission in tear_down_data["User Permission"]:
+            user_permission = frappe.get_doc(
+                "User Permission",
+                {
+                    "user": permission["user"],
+                    "allow": permission["allow"],
+                    "for_value": permission["for_value"],
+                },
+            )
             user_permission.delete()
         tear_down_data["User Permission"].clear()
 
@@ -273,8 +293,83 @@ class TestQueryBuilderPerms(unittest.TestCase):
                 frappe.delete_doc("DocType", key)
                 tear_down_data[key].clear()
 
-    # def test_multi_doc_permissions(self):
-    #     pass
+    def test_multi_doc_permissions(self):
+        # Setting up user permission.
+        create_user_permission(
+            "Custom Customer", "Customer 1", "Custom Customer"
+        )  # Self doctype type permission
+        create_user_permission(
+            "Custom Customer", "Customer 2"
+        )  # All doctype permission
+        create_user_permission(
+            "Custom Warehouse", "warehouse 2", "Custom Invoice"
+        )  # specific doctype permission
+        create_user_permission("Custom Invoice", "invoice 4")  # All doctype permission
+
+        # Testing till no user permission left in tear_down_data["User Permission"] list.
+        while len(tear_down_data["User Permission"]) != 0:
+            frappe.set_user(tear_down_data["User"][0])
+            customer = frappe.qb.DocType("Custom Customer")
+            warehouse = frappe.qb.DocType("Custom Warehouse")
+            invoice = frappe.qb.DocType("Custom Invoice")
+
+            query_for_customer = frappe.qb.from_(customer).select("name")
+            query_for_warehouse = frappe.qb.from_(warehouse).select("name")
+            query_for_invoice = frappe.qb.from_(invoice).select("name")
+
+            customer_from_get_list = frappe.get_list("Custom Customer")
+            warehouse_from_get_list = frappe.get_list("Custom Warehouse")
+            invoice_from_get_list = frappe.get_list("Custom Invoice")
+
+            # Checking for customer.
+            result = has_valid_perms(
+                qb=query_for_customer, user=tear_down_data["User"][0]
+            )
+            items_from_valid_perms = result.run(as_dict=True)
+            self.assertCountEqual(
+                customer_from_get_list,
+                items_from_valid_perms,
+                f"\n\n Items recived from has_valid_perms(): {items_from_valid_perms} \n Items recieved from get_list(): {customer_from_get_list} \n User Permission: {tear_down_data['User Permission']}",
+            )
+
+            # Checking for Warehouse.
+            result = has_valid_perms(
+                qb=query_for_warehouse, user=tear_down_data["User"][0]
+            )
+            items_from_valid_perms = result.run(as_dict=True)
+            self.assertCountEqual(
+                warehouse_from_get_list,
+                items_from_valid_perms,
+                f"\n Items recived from has_valid_perms(): {items_from_valid_perms} \n Items recieved from get_list(): {warehouse_from_get_list} \n User Permission: {tear_down_data['User Permission']}",
+            )
+
+            # Checking for Invoice.
+            result = has_valid_perms(
+                qb=query_for_invoice, user=tear_down_data["User"][0]
+            )
+            items_from_valid_perms = result.run(as_dict=True)
+            self.assertCountEqual(
+                invoice_from_get_list,
+                items_from_valid_perms,
+                f"\n Items recived from has_valid_perms(): {items_from_valid_perms} \n Items recieved from get_list(): {invoice_from_get_list} \n User Permission: {tear_down_data['User Permission']}",
+            )
+
+            # Remove last added user permission
+            frappe.get_doc(
+                "User Permission",
+                {
+                    "user": tear_down_data["User"][0],
+                    "allow": tear_down_data["User Permission"][
+                        len(tear_down_data["User Permission"]) - 1
+                    ][
+                        "allow"
+                    ],  # remove last added permission
+                    "for_value": tear_down_data["User Permission"][
+                        len(tear_down_data["User Permission"]) - 1
+                    ]["for_value"],
+                },
+            ).delete()
+            tear_down_data["User Permission"].pop()
 
     # def test_query_builder_with_join(self):
     #     pass
