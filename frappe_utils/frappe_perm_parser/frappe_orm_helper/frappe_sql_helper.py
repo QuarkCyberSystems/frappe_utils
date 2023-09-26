@@ -38,6 +38,7 @@ def get_linked_doctypes(query=""):
     table_names = set()
     parsed = sqlparse.parse(query)
 
+    # TODO: We need a way to filter out field names dynamically.
     for stmt in parsed:
         for token in stmt.tokens:
             if isinstance(token, sqlparse.sql.IdentifierList):
@@ -52,7 +53,9 @@ def get_linked_doctypes(query=""):
 
         # else:
         #       handle something..
-    return [table.replace("tab", "") for table in table_names]
+
+    # Parse non frappe table names or field names
+    return [item[3:] for item in table_names if item.startswith("tab")]
 
 
 # Returns a hash of user permissions as per restricted doc`{ "table_name" : ["doc_1","doc_2"]}` # noqa: E501
