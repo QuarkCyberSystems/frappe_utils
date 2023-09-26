@@ -14,6 +14,7 @@ doc_events = {
         "before_validate": "frappe_utils.granular_permission.granular_permission_policy.validate",  # noqa: E501
         "on_trash": "frappe_utils.granular_permission.granular_permission_policy.on_trash",  # noqa: E501
         "on_cancel": "frappe_utils.granular_permission.granular_permission_policy.on_cancel",  # noqa: E501
+        "before_insert": "frappe_utils.before_insert.before_insert",
     },
 }
 
