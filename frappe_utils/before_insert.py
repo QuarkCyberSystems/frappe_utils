@@ -1,7 +1,12 @@
 import frappe
 
+from frappe_utils.common.pre_hook_validate import should_skip
+
 
 def before_insert(self, method=None):
+    if should_skip():
+        return True
+
     generate_composite_key(self)
 
 
