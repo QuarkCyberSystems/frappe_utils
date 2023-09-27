@@ -1,5 +1,7 @@
 import unittest
+
 import frappe
+
 from frappe_utils.frappe_perm_parser.frappe_perm_parser import has_valid_perms
 
 # List to store the records and doctypes to be deleted
@@ -150,7 +152,9 @@ def create_entries_in_custom_doctypes(custom_doctype):
 
 
 def create_entries_in_custom_invoice():
-    for count in range(1, (number_of_doc * number_of_doc * number_of_doc) // 2 + 1):
+    for count in range(
+        1, (number_of_doc * number_of_doc * number_of_doc) // 2 + 1
+    ):  # noqa
         j = ((count - 1) // number_of_doc) % number_of_doc
         k = (count - 1) % number_of_doc
 
@@ -191,10 +195,8 @@ def delete_entry(doctype, value):
 
 
 def create_user_permission(doctype, value, applicable_for=None):
-    # for doc_name in tear_down_data["User"]:
     frappe.set_user("Administrator")
     user = frappe.get_doc("User", {"email": tear_down_data["User"][0]})
-    # customer = frappe.get_last_doc("Custom Customer")
 
     user_permission_doc = frappe.get_doc(
         {
@@ -215,26 +217,19 @@ def create_user_permission(doctype, value, applicable_for=None):
             "user": permission["user"],
             "for_value": permission["for_value"],
             "allow": permission["allow"],
+            "applicable_for": permission["applicable_for"],
         }
         for permission in tear_down_data["User Permission"]
     ]
 
 
-def test_single_doc_permission(doctype):
-    frappe.set_user(tear_down_data["User"][0])
-
-    WebPageView = frappe.qb.DocType(doctype)
-    builder = frappe.qb.from_(WebPageView).select("*")
-    builder = has_valid_perms(builder)
-    builder.run()
-
-
 class TestQueryBuilderPerms(unittest.TestCase):
     frappe.set_user("Administrator")
-    # if not frappe.get_doc("User", "anonymous@gmail.com"):
-    #     # Create a Dummy User with System Manager rights
-    #     # if not present already and forget it
-    #     create_user("Anonymous", "anonymous@gmail.com")
+    exists = frappe.db.exists("User", "anonymous@gmail.com")
+    if not exists:
+        # Create a Dummy User with System Manager rights
+        # if not present already and forget it
+        create_user("Anonymous", "anonymous@gmail.com")
 
     def setUp(self):
         set_up_doctype()
@@ -242,30 +237,6 @@ class TestQueryBuilderPerms(unittest.TestCase):
         create_entries_in_custom_doctypes("Warehouse")
         create_entries_in_custom_invoice()
         create_user("New User", "newuser@gmail.com")
-
-        # for customer in tear_down_data["Custom Customer"]:
-        #     create_user_permission("Custom Customer", customer)
-        #     test_single_doc_permission("Custom Invoice")
-        #     delete_entry(
-        #         "User Permission",
-        #         {
-        #             "user": tear_down_data["User"][0],
-        #             "allow": "Custom Customer",
-        #             "for_value": customer,
-        #         },
-        #     )
-
-        # for warehouse in tear_down_data["Custom Warehouse"]:
-        #     create_user_permission("Custom Warehouse", warehouse)
-        #     test_single_doc_permission("Custom Invoice")
-        #     delete_entry(
-        #         "User Permission",
-        #         {
-        #             "user": tear_down_data["User"][0],
-        #             "allow": "Custom Warehouse",
-        #             "for_value": warehouse,
-        #         },
-        #     )
 
     def tearDown(self):
         # DB Cleaning goes here....
@@ -304,9 +275,11 @@ class TestQueryBuilderPerms(unittest.TestCase):
         create_user_permission(
             "Custom Warehouse", "warehouse 2", "Custom Invoice"
         )  # specific doctype permission
-        create_user_permission("Custom Invoice", "invoice 4")  # All doctype permission
+        create_user_permission(
+            "Custom Invoice", "invoice 4"
+        )  # All doctype permission #noqa
 
-        # Testing till no user permission left in tear_down_data["User Permission"] list.
+        # Testing till no permission left in tear_down_data["User Permission"]
         while len(tear_down_data["User Permission"]) != 0:
             frappe.set_user(tear_down_data["User"][0])
             customer = frappe.qb.DocType("Custom Customer")
@@ -329,7 +302,7 @@ class TestQueryBuilderPerms(unittest.TestCase):
             self.assertCountEqual(
                 customer_from_get_list,
                 items_from_valid_perms,
-                f"\n\n Items recived from has_valid_perms(): {items_from_valid_perms} \n Items recieved from get_list(): {customer_from_get_list} \n User Permission: {tear_down_data['User Permission']}",
+                f"\n\n Items received from has_valid_perms(): {items_from_valid_perms} \n Items received from get_list(): {customer_from_get_list} \n User Permission: {tear_down_data['User Permission']}",  # noqa
             )
 
             # Checking for Warehouse.
@@ -340,7 +313,7 @@ class TestQueryBuilderPerms(unittest.TestCase):
             self.assertCountEqual(
                 warehouse_from_get_list,
                 items_from_valid_perms,
-                f"\n Items recived from has_valid_perms(): {items_from_valid_perms} \n Items recieved from get_list(): {warehouse_from_get_list} \n User Permission: {tear_down_data['User Permission']}",
+                f"\n Items received from has_valid_perms(): {items_from_valid_perms} \n Items received from get_list(): {warehouse_from_get_list} \n User Permission: {tear_down_data['User Permission']}",  # noqa
             )
 
             # Checking for Invoice.
@@ -351,7 +324,7 @@ class TestQueryBuilderPerms(unittest.TestCase):
             self.assertCountEqual(
                 invoice_from_get_list,
                 items_from_valid_perms,
-                f"\n Items recived from has_valid_perms(): {items_from_valid_perms} \n Items recieved from get_list(): {invoice_from_get_list} \n User Permission: {tear_down_data['User Permission']}",
+                f"\n Items received from has_valid_perms(): {items_from_valid_perms} \n Items received from get_list(): {invoice_from_get_list} \n User Permission: {tear_down_data['User Permission']}",  # noqa
             )
 
             # Remove last added user permission
