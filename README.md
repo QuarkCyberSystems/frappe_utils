@@ -5,6 +5,7 @@ utility tools and more around frappe framework
 ## Table of Contents
 
 - [Paginated Child Tables](#paginated-child-tables)
+- [Granular Permissions](#granular-permissions)
 - [Frappe Permission Parser](#frappe_perm_parser)
 - [Single App Migration](#single-app-migration)
 
@@ -34,6 +35,12 @@ curl 'https://<YOUR_FRAPPE_SITE>/api/method/frappe_utils.common.crud.get_paginat
 ```
 
 All filters used in [frappe listing API](https://frappeframework.com/docs/user/en/api/rest) can be used here.
+
+## Granular Permissions
+
+For having single document based granular control over linked doctypes **Granular Permissions** can be used, functionality is directly appended to frappe **User Permissions**
+
+check [Granular Permissions Example](https://gitlab.com/castlecraft/frappe_utils/-/issues/9) for details.
 
 ## frappe_perm_parser
 
