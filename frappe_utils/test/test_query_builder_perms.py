@@ -1,5 +1,7 @@
 import unittest
+
 import frappe
+
 from frappe_utils.frappe_perm_parser.frappe_perm_parser import has_valid_perms
 
 # List to store the records and doctypes to be deleted
