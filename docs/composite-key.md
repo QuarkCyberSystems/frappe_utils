@@ -9,5 +9,5 @@ Create custom composite keys for different DocType
 
 ## Example
 
-1. ![Composite Key](https://gitlab.com/castlecraft/frappe_utils/-/blob/main/docs/images/define-composite-key.png?ref_type=heads)
-2. ![Generated Composite Key](https://gitlab.com/castlecraft/frappe_utils/-/blob/main/docs/images/generated-composite-key.png?ref_type=heads)
+1. ![Composite Key](images/define-composite-key.png)
+2. ![Generated Composite Key](images/generated-composite-key.png)
