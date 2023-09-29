@@ -18,39 +18,51 @@ frappe.composite_key = {
             }
           },
         );
-        const dataFields = fields
-          .filter(df => df.fieldtype === 'Data')
+
+        const allowedCompositeKeyFields = [
+          'Data',
+          'Long Text',
+          'Long Text',
+          'Small Text',
+          'Text',
+        ];
+        const compositeKeyFields = fields
+          .filter(df => allowedCompositeKeyFields.includes(df.fieldtype))
           .map(d => {
             return { label: `${d.label} (${d.fieldtype})`, value: d.fieldname };
           });
 
-        const compositeKeyFields = fields.map(d => {
+        const compositeFields = fields.map(d => {
           return { label: `${d.label} (${d.fieldtype})`, value: d.fieldname };
         });
 
         // add standard meta fields for composite keys
         frappe.model.std_fields.forEach(field => {
           if (field.fieldname === 'name') {
-            compositeKeyFields.unshift({
+            compositeFields.unshift({
               label: 'Name (Doc Name)',
               value: 'name',
             });
           } else {
-            compositeKeyFields.push({
+            compositeFields.push({
               label: `${field.label} (${field.fieldtype})`,
               value: field.fieldname,
             });
           }
         });
 
-        frm.set_df_property('composite_key_field', 'options', dataFields);
+        frm.set_df_property(
+          'composite_key_field',
+          'options',
+          compositeKeyFields,
+        );
 
         frm
           .get_field('composite_fields')
           .grid.update_docfield_property(
             'field_name',
             'options',
-            compositeKeyFields,
+            compositeFields,
           );
       });
     }
