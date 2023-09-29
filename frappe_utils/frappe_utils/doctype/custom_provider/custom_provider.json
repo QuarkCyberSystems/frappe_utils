@@ -9,16 +9,20 @@
   "engine": "InnoDB",
   "field_order": [
     "provider_name",
+    "column_break_yfygf",
+    "enable",
+    "section_break_pz6zg",
     "method",
     "header",
     "email_map",
+    "user_name",
     "column_break_fmha5",
     "url",
     "value",
-    "oauth_client",
-    "enable",
-    "create_user_flag",
     "section_break_9iqri",
+    "oauth_client",
+    "column_break_onl1x",
+    "create_user_flag",
     "roles"
   ],
   "fields": [
@@ -26,13 +30,15 @@
       "fieldname": "provider_name",
       "fieldtype": "Data",
       "label": "Name",
+      "reqd": 1,
       "unique": 1
     },
     {
       "fieldname": "method",
       "fieldtype": "Select",
       "label": "Method",
-      "options": "GET\nPOST\nPUT"
+      "options": "GET\nPOST\nPUT",
+      "reqd": 1
     },
     {
       "fieldname": "column_break_fmha5",
@@ -42,26 +48,28 @@
       "fieldname": "url",
       "fieldtype": "Data",
       "in_list_view": 1,
-      "label": "URL",
+      "label": "Endpoint",
       "reqd": 1
     },
     {
       "fieldname": "header",
       "fieldtype": "Select",
-      "label": "Header",
-      "options": "Token\nCookie"
+      "label": "Header Token Type",
+      "options": "Token\nCookie",
+      "reqd": 1
     },
     {
       "fieldname": "value",
       "fieldtype": "Data",
       "in_list_view": 1,
-      "label": "Value",
+      "label": "Header Token Key",
       "reqd": 1
     },
     {
       "fieldname": "email_map",
       "fieldtype": "Data",
-      "label": "Email Map"
+      "label": "Response Email Map",
+      "reqd": 1
     },
     {
       "fieldname": "oauth_client",
@@ -73,7 +81,7 @@
       "depends_on": "eval: doc.create_user_flag==1;",
       "fieldname": "roles",
       "fieldtype": "Table",
-      "label": "Roles",
+      "label": "New User Roles",
       "options": "Has Role"
     },
     {
@@ -84,18 +92,36 @@
       "default": "0",
       "fieldname": "create_user_flag",
       "fieldtype": "Check",
-      "label": "Create User Flag"
+      "label": "Create New User"
     },
     {
       "default": "1",
       "fieldname": "enable",
       "fieldtype": "Check",
       "label": "Enable"
+    },
+    {
+      "depends_on": "eval: doc.create_user_flag==1;",
+      "fieldname": "user_name",
+      "fieldtype": "Data",
+      "label": "New User Name"
+    },
+    {
+      "fieldname": "column_break_onl1x",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "section_break_pz6zg",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "column_break_yfygf",
+      "fieldtype": "Column Break"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-09-25 20:12:35.860091",
+  "modified": "2023-09-28 18:38:11.902436",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",

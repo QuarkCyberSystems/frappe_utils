@@ -5,7 +5,7 @@ import frappe
 from frappe_utils.custom_auth_case import CustomAuthHttpCase
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def validate():
     """
     Additional validation to execute along with frappe request
@@ -38,22 +38,57 @@ def validate():
                 cookies=cookies,
             )
 
-            mapped_payload = None
+            user_email = None
             mapping_keys = (
-                provider.response_map.split(".")
-                if provider.response_map
+                provider.email_map.split(".")
+                if provider.email_map
                 else None  # noqa: 501
             )
             if mapping_keys:
-                mapped_payload = reduce(
+                user_email = reduce(
                     lambda data, key: data[key] if key in data else None,
                     mapping_keys,
                     payload,
                 )
 
+                user_doc = frappe.db.exists("User", user_email)
+                # if !user and create user then create user
+                if not user_doc and provider.create_user_flag:
+                    user_doc = frappe.get_doc(
+                        {
+                            "doctype": "User",
+                            "email": user_email,
+                            "send_welcome_email": 0,
+                        }
+                    )
+
+                    user_doc.first_name = (
+                        provider.user_name
+                        if provider.user_name
+                        else user_email  # noqa: 501
+                    )
+                    for role in provider.roles:
+                        user_doc.append("roles", {"role": role.role})
+
+                    user_doc.insert(ignore_permissions=True)
+
+                # create oauth_bearer_token
+                token_doc = frappe.new_doc("OAuth Bearer Token")
+                token_doc.user = user_doc
+                token_doc.client = provider.oauth_client
+                token_doc.access_token = frappe.generate_hash(length=30)
+                token_doc.refresh_token = frappe.generate_hash(length=30)
+                token_doc.expires_in = 3600
+                token_doc.scopes = "openid all"
+                token_doc.insert(ignore_permissions=True)
+                return {
+                    "access_token": token_doc.access_token,
+                    "refresh_token": token_doc.refresh_token,
+                }
+
             frappe.log_error(
                 title="frappe_utils_auth_response",
-                message=mapped_payload if mapped_payload else payload,
+                message=user_email if user_email else payload,
             )
         except Exception:
             frappe.log_error(
@@ -61,3 +96,7 @@ def validate():
             )  # noqa: 501
 
     pass
+
+
+def get_user(email):
+    return frappe.db.exists("User", email)
