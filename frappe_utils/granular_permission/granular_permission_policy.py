@@ -3,7 +3,7 @@ from frappe_utils.granular_permission.granular_permission_validator import (  # 
 )
 import frappe
 
-from frappe_utils.common.pre_hook_validate import should_skip
+from frappe_utils.common.pre_hook_validate import should_skip_hook
 
 # Validate with granular permission from `User Permission`
 # based on hook action.
@@ -11,7 +11,7 @@ from frappe_utils.common.pre_hook_validate import should_skip
 
 
 def validate(doc, method=None):
-    if should_skip():
+    if should_skip_hook():
         return True
 
     if method is None:
@@ -55,7 +55,7 @@ def validate_amend(validator: GranularPermissionValidator):
 
 
 def on_trash(doc, method=None):
-    if should_skip():
+    if should_skip_hook():
         return True
 
     if method is None:
@@ -71,7 +71,7 @@ def on_trash(doc, method=None):
 
 
 def on_cancel(doc, method=None):
-    if should_skip():
+    if should_skip_hook():
         return True
 
     if method is None:
