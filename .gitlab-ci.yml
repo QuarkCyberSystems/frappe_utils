@@ -95,10 +95,10 @@ test_e2e:
     # Setting up site
     - |
       echo "Setting up site"
-      bench new-site site.localhost --mariadb-root-password 123 --admin-password admin --no-mariadb-socket
-      bench --site site.localhost install-app frappe_utils
+      bench new-site localhost --mariadb-root-password 123 --admin-password admin --no-mariadb-socket
+      bench --site localhost install-app frappe_utils
       bench set-config -g developer_mode 1
-      bench --site site.localhost set-config allow_tests true
+      bench --site localhost set-config allow_tests true
 
     - |
       cd /workspace/frappe-bench
@@ -106,6 +106,6 @@ test_e2e:
     # Start bench
     - |
       bench start &
-      wait-for-it -t 300 site.localhost:8000
-      bench --site site.localhost run-tests --module frappe_utils.test.test_query_builder_perms
+      wait-for-it -t 60 localhost:8000
+      bench --site localhost run-tests --module frappe_utils.test.test_query_builder_perms
       kill %1
