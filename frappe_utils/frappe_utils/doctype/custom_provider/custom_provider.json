@@ -15,14 +15,15 @@
     "method",
     "header",
     "email_map",
-    "user_name",
     "column_break_fmha5",
     "url",
     "value",
-    "section_break_9iqri",
     "oauth_client",
-    "column_break_onl1x",
+    "section_break_9iqri",
     "create_user_flag",
+    "column_break_onl1x",
+    "name_map",
+    "section_break_zxwrr",
     "roles"
   ],
   "fields": [
@@ -101,12 +102,6 @@
       "label": "Enable"
     },
     {
-      "depends_on": "eval: doc.create_user_flag==1;",
-      "fieldname": "user_name",
-      "fieldtype": "Data",
-      "label": "New User Name"
-    },
-    {
       "fieldname": "column_break_onl1x",
       "fieldtype": "Column Break"
     },
@@ -117,11 +112,21 @@
     {
       "fieldname": "column_break_yfygf",
       "fieldtype": "Column Break"
+    },
+    {
+      "depends_on": "eval: doc.create_user_flag==1;",
+      "fieldname": "name_map",
+      "fieldtype": "Data",
+      "label": "New User Name Map"
+    },
+    {
+      "fieldname": "section_break_zxwrr",
+      "fieldtype": "Section Break"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-09-28 18:38:11.902436",
+  "modified": "2023-09-29 19:31:00.911794",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
