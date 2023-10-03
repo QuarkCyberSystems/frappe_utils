@@ -1,13 +1,12 @@
-from frappe_utils.common.pre_hook_validate import should_skip_hook
+from frappe_utils.common.decorators import exclude_doc_event_hooks
 
 from frappe_utils.granular_permission.granular_permission_policy import (  # noqa: 501 isort:skip
     validate,
 )
 
 
+@exclude_doc_event_hooks()
 def before_validate(doc, method=None):
-    if should_skip_hook():
-        return True
 
     if method is None:
         return True
