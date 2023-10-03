@@ -19,6 +19,10 @@ def validate():
             )  # noqa: 501
             cookies, headers = {}, {}
             if provider.enable:
+                header_referer = frappe.get_request_header("Referer", "")
+                if header_referer != provider.referer:
+                    frappe.throw("Invalid Referer " + header_referer)
+
                 if provider.header == "Cookie":
                     cookies = {
                         provider.value: frappe.request.cookies.get(
@@ -30,7 +34,6 @@ def validate():
                         provider.value, ""
                     )  # noqa: 501
                     headers = {provider.value: token_header}
-
                 payload = CustomAuthHttpCase().get_token_response(
                     method=provider.method,
                     url=provider.url,
@@ -41,7 +44,6 @@ def validate():
                     payload=payload, param=provider.email_map
                 )  # noqa: 501
                 user_name = get_data(payload=payload, param=provider.name_map)
-
                 if user_email:
                     user_doc = frappe.db.exists("User", user_email)
                     # if !user and create user then create user

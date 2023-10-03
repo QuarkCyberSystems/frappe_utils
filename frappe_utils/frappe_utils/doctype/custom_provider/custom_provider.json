@@ -15,6 +15,7 @@
     "method",
     "header",
     "email_map",
+    "referer",
     "column_break_fmha5",
     "url",
     "value",
@@ -123,11 +124,17 @@
     {
       "fieldname": "section_break_zxwrr",
       "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "referer",
+      "fieldtype": "Data",
+      "label": "Referer",
+      "reqd": 1
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-10-03 15:18:24.196257",
+  "modified": "2023-10-03 17:08:36.461946",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
