@@ -1,14 +1,5 @@
 import frappe
 
-from frappe_utils.common.pre_hook_validate import should_skip_hook
-
-
-def before_insert(self, method=None):
-    if should_skip_hook():
-        return True
-
-    generate_composite_key(self)
-
 
 def generate_composite_key(self):
     if self.doctype != "Composite Key" and frappe.db.exists(
