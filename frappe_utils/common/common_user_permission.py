@@ -24,9 +24,9 @@ def get_user_permissions(user=None):
         # group rules for each type
         # for example if allow is "Customer", then build all allowed customers
         # in a list
-
         # pop is_default as its getting value from add_doc_to_perm params
-        perm.pop("is_default")
+        if perm.get("is_default"):
+            perm.pop("is_default")
 
         if not out.get(perm.allow):
             out[perm.allow] = []
