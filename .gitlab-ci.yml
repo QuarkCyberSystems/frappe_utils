@@ -90,7 +90,7 @@ test_e2e:
     - |
       echo "Installing Frappe Utils app"
       cd /workspace/frappe-bench
-      bench get-app --branch main https://gitlab.com/castlecraft/frappe_utils
+      bench get-app --branch $CI_MERGE_REQUEST_TARGET_BRANCH_NAME https://gitlab.com/castlecraft/frappe_utils
 
     # Setting up site
     - |
