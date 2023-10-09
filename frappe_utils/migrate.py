@@ -91,10 +91,6 @@ class PartialSiteMigration(SiteMigration):
         """Run Migrate operation for app on site specified.
         This method initializes and destroys connections to the site database.
         """
-        if site:
-            frappe.init(site=site)
-            frappe.connect()
-
         if not self.required_services_running():
             raise SystemExit(1)
 
@@ -105,4 +101,3 @@ class PartialSiteMigration(SiteMigration):
             self.post_schema_updates_for_app(app=app)
         finally:
             self.tearDown()
-            frappe.destroy()
