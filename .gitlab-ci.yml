@@ -90,13 +90,14 @@ test_e2e:
     - |
       echo "Installing Frappe Utils app"
       cd /workspace/frappe-bench
-      bench get-app --branch $CI_MERGE_REQUEST_TARGET_BRANCH_NAME https://gitlab.com/castlecraft/frappe_utils
+      bench get-app --branch $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME https://gitlab.com/castlecraft/frappe_utils
 
     # Setting up site
     - |
       echo "Setting up site"
       bench new-site localhost --mariadb-root-password 123 --admin-password admin --no-mariadb-socket
       bench --site localhost install-app frappe_utils
+      bench --site localhost migrate
       bench set-config -g developer_mode 1
       bench --site localhost set-config allow_tests true
 
