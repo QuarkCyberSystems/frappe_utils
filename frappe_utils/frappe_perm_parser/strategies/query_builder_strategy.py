@@ -64,7 +64,7 @@ class QueryBuilderStrategy:
                     # For cases where a doctype has self as well
                     # as all permissions they should be excluded
                     # when doc reference is a part of all.
-                    if not user_permission_hash[PermHash.self][doc]:
+                    if not user_permission_hash[PermHash.all].get(doc):
                         qb = append_query_condition(
                             qb,
                             doc,
