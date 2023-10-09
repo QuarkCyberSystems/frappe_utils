@@ -24,12 +24,18 @@ class QueryBuilderStrategy:
                 doctype_references = get_linked_doc_references(key, doctypes)
 
                 for doc, values in doctype_references.items():
+                    # For cases where a doctype has self as well as
+                    # all permissions they should be excluded when
+                    # doc reference is a part of all.
+                    self_perm = user_permission_hash[PermHash.self].get(doc)
+                    final_value = value if not self_perm else value + self_perm
+
                     qb = append_query_condition(
                         qb,
                         doc,
                         {
                             "fieldname": values.get("fieldname")[0],
-                            "value": value,
+                            "value": final_value,
                         },  # noqa: E501
                     )
 
@@ -55,16 +61,22 @@ class QueryBuilderStrategy:
 
             for doc in doctypes:
                 if doc in user_permission_hash[PermHash.self]:
-                    qb = append_query_condition(
-                        qb,
-                        doc,
-                        {
-                            "fieldname": "name",
-                            "value": user_permission_hash[PermHash.self].get(
-                                doc
-                            ),  # noqa: E501
-                        },
-                    )
+                    # For cases where a doctype has self as well
+                    # as all permissions they should be excluded
+                    # when doc reference is a part of all.
+                    if not user_permission_hash[PermHash.all].get(doc):
+                        qb = append_query_condition(
+                            qb,
+                            doc,
+                            {
+                                "fieldname": "name",
+                                "value": user_permission_hash[
+                                    PermHash.self
+                                ].get(  # noqa: E501
+                                    doc
+                                ),  # noqa: E501
+                            },
+                        )
 
         return qb
 

@@ -92,16 +92,6 @@ def get_user_permissions_as_hash(user, doctypes=[]):
                 else:
                     result[PermHash.specific][key] = [perm_items]
 
-    # Update hash to have consistent OR condition for self permissions
-    for key, value in result[PermHash.self].items():
-        if key in result[PermHash.all] and isinstance(value, list):
-            for item in value:
-                if item not in result[PermHash.all][key]:
-                    result[PermHash.all][key].append(item)
-            result[PermHash.self][key] = [
-                item for item in value if item not in result[PermHash.all][key]
-            ]
-
     # Clean hash
     for key, value in result.items():
         result[key] = {
