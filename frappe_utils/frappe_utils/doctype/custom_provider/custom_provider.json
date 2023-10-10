@@ -20,6 +20,7 @@
     "url",
     "value",
     "oauth_client",
+    "bypass_tls_validate",
     "section_break_9iqri",
     "create_user_flag",
     "column_break_onl1x",
@@ -130,11 +131,17 @@
       "fieldtype": "Data",
       "label": "Referer",
       "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "bypass_tls_validate",
+      "fieldtype": "Check",
+      "label": "Bypass TLS Validate"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-10-03 17:08:36.461946",
+  "modified": "2023-10-10 13:34:01.591522",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
