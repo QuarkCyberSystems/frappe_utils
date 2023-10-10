@@ -5,7 +5,6 @@ from frappe_utils.process_response import process_response
 
 class CustomAuthHttpCase:
     def get_token_response(self, method, url, headers, cookies, verify=False):
-        print("verify: ", verify)
         return getattr(self, method.lower())(url, headers, cookies, verify)
 
     def get(self, url, headers, cookies, verify=False):
@@ -22,6 +21,8 @@ class CustomAuthHttpCase:
 
     def put(self, url, headers, cookies, verify=False):
         response = process_response(
-            requests.put(url=url, headers=headers, cookies=cookies, verify=verify)
+            requests.put(
+                url=url, headers=headers, cookies=cookies, verify=verify
+            )  # noqa: E501
         )
         return response
