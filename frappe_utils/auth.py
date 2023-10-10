@@ -52,22 +52,21 @@ def validate_custom_provider(provider):
 
     # Map user email from response with provider mapping
     user_email = map_user_email_from_response(provider, response)
-
     # Check if email from response exists on frappe
     user_exists = frappe.db.exists("User", user_email)
 
     # Create user if configured
-    if not user_exists and provider.create_user_flag:
-        create_new_user(provider, response, user_email)
-    else:
-        frappe.throw(
+    if not user_exists:
+        if provider.create_user_flag:
+            create_new_user(provider, response, user_email)
+        else:
+            frappe.throw(
+                """
+                No user found for provided email,
+                please add user or enable new user creation.
             """
-            No user found for provided email,
-            please add user or enable new user creation.
-        """
-        )
+            )
 
-    # Generate frappe token
     return generate_user_token(user_email, provider.oauth_client)
 
 
