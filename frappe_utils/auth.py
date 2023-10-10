@@ -68,6 +68,7 @@ def validate_custom_provider(provider):
             )
 
     generate_user_token(user_email, provider.oauth_client)
+    frappe.db.commit()
 
 
 def validate_referer(provider):
@@ -171,7 +172,6 @@ def generate_user_token(User, oauth_client):
             "expires_in": token_doc.expires_in,
         }
     )
-
     return
 
 
