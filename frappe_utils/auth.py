@@ -67,7 +67,7 @@ def validate_custom_provider(provider):
             """
             )
 
-    return generate_user_token(user_email, provider.oauth_client)
+    generate_user_token(user_email, provider.oauth_client)
 
 
 def validate_referer(provider):
@@ -164,11 +164,15 @@ def generate_user_token(User, oauth_client):
     token_doc.scopes = "openid all"
     token_doc.insert(ignore_permissions=True)
 
-    return token_doc
-    # return {
-    #     "access_token": token_doc.access_token,
-    #     "refresh_token": token_doc.refresh_token,
-    # }
+    frappe.local.response = frappe._dict(
+        {
+            "access_token": token_doc.access_token,
+            "refresh_token": token_doc.refresh_token,
+            "expires_in": token_doc.expires_in,
+        }
+    )
+
+    return
 
 
 def get_data(payload, param):
