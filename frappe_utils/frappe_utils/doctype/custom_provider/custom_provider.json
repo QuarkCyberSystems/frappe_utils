@@ -1,160 +1,167 @@
 {
-  "actions": [],
-  "allow_rename": 1,
-  "autoname": "field:provider_name",
-  "creation": "2023-09-15 19:48:39.569949",
-  "default_view": "List",
-  "doctype": "DocType",
-  "editable_grid": 1,
-  "engine": "InnoDB",
-  "field_order": [
-    "provider_name",
-    "column_break_yfygf",
-    "enable",
-    "section_break_pz6zg",
-    "method",
-    "header",
-    "email_map",
-    "referer",
-    "column_break_fmha5",
-    "url",
-    "value",
-    "oauth_client",
-    "section_break_9iqri",
-    "create_user_flag",
-    "column_break_onl1x",
-    "name_map",
-    "section_break_zxwrr",
-    "roles"
-  ],
-  "fields": [
-    {
-      "fieldname": "provider_name",
-      "fieldtype": "Data",
-      "label": "Name",
-      "reqd": 1,
-      "unique": 1
-    },
-    {
-      "fieldname": "method",
-      "fieldtype": "Select",
-      "label": "Method",
-      "options": "GET\nPOST\nPUT",
-      "reqd": 1
-    },
-    {
-      "fieldname": "column_break_fmha5",
-      "fieldtype": "Column Break"
-    },
-    {
-      "fieldname": "url",
-      "fieldtype": "Data",
-      "in_list_view": 1,
-      "label": "Endpoint",
-      "reqd": 1
-    },
-    {
-      "fieldname": "header",
-      "fieldtype": "Select",
-      "label": "Header Token Type",
-      "options": "Token\nCookie",
-      "reqd": 1
-    },
-    {
-      "fieldname": "value",
-      "fieldtype": "Data",
-      "in_list_view": 1,
-      "label": "Header Token Key",
-      "reqd": 1
-    },
-    {
-      "fieldname": "email_map",
-      "fieldtype": "Data",
-      "label": "Response Email Map",
-      "reqd": 1
-    },
-    {
-      "fieldname": "oauth_client",
-      "fieldtype": "Link",
-      "label": "OAuth Client",
-      "options": "OAuth Client",
-      "reqd": 1
-    },
-    {
-      "depends_on": "eval: doc.create_user_flag==1;",
-      "fieldname": "roles",
-      "fieldtype": "Table",
-      "label": "New User Roles",
-      "options": "Has Role"
-    },
-    {
-      "fieldname": "section_break_9iqri",
-      "fieldtype": "Section Break"
-    },
-    {
-      "default": "0",
-      "fieldname": "create_user_flag",
-      "fieldtype": "Check",
-      "label": "Create New User"
-    },
-    {
-      "default": "1",
-      "fieldname": "enable",
-      "fieldtype": "Check",
-      "label": "Enable"
-    },
-    {
-      "fieldname": "column_break_onl1x",
-      "fieldtype": "Column Break"
-    },
-    {
-      "fieldname": "section_break_pz6zg",
-      "fieldtype": "Section Break"
-    },
-    {
-      "fieldname": "column_break_yfygf",
-      "fieldtype": "Column Break"
-    },
-    {
-      "depends_on": "eval: doc.create_user_flag==1;",
-      "fieldname": "name_map",
-      "fieldtype": "Data",
-      "label": "New User Name Map"
-    },
-    {
-      "fieldname": "section_break_zxwrr",
-      "fieldtype": "Section Break"
-    },
-    {
-      "fieldname": "referer",
-      "fieldtype": "Data",
-      "label": "Referer",
-      "reqd": 1
-    }
-  ],
-  "index_web_pages_for_search": 1,
-  "links": [],
-  "modified": "2023-10-03 17:08:36.461946",
-  "modified_by": "Administrator",
-  "module": "Frappe Utils",
-  "name": "Custom Provider",
-  "naming_rule": "Expression (old style)",
-  "owner": "Administrator",
-  "permissions": [
-    {
-      "create": 1,
-      "delete": 1,
-      "email": 1,
-      "export": 1,
-      "print": 1,
-      "read": 1,
-      "report": 1,
-      "role": "System Manager",
-      "share": 1,
-      "write": 1
-    }
-  ],
-  "sort_field": "modified",
-  "sort_order": "DESC",
-  "states": []
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:provider_name",
+ "creation": "2023-09-15 19:48:39.569949",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "provider_name",
+  "column_break_yfygf",
+  "enable",
+  "section_break_pz6zg",
+  "method",
+  "header",
+  "email_map",
+  "referer",
+  "column_break_fmha5",
+  "url",
+  "value",
+  "oauth_client",
+  "bypass_tls_validate",
+  "section_break_9iqri",
+  "create_user_flag",
+  "column_break_onl1x",
+  "name_map",
+  "section_break_zxwrr",
+  "roles"
+ ],
+ "fields": [
+  {
+   "fieldname": "provider_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "method",
+   "fieldtype": "Select",
+   "label": "Method",
+   "options": "GET\nPOST\nPUT",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_fmha5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "url",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Endpoint",
+   "reqd": 1
+  },
+  {
+   "fieldname": "header",
+   "fieldtype": "Select",
+   "label": "Header Token Type",
+   "options": "Token\nCookie",
+   "reqd": 1
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Header Token Key",
+   "reqd": 1
+  },
+  {
+   "fieldname": "email_map",
+   "fieldtype": "Data",
+   "label": "Response Email Map",
+   "reqd": 1
+  },
+  {
+   "fieldname": "oauth_client",
+   "fieldtype": "Link",
+   "label": "OAuth Client",
+   "options": "OAuth Client",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval: doc.create_user_flag==1;",
+   "fieldname": "roles",
+   "fieldtype": "Table",
+   "label": "New User Roles",
+   "options": "Has Role"
+  },
+  {
+   "fieldname": "section_break_9iqri",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "create_user_flag",
+   "fieldtype": "Check",
+   "label": "Create New User"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable",
+   "fieldtype": "Check",
+   "label": "Enable"
+  },
+  {
+   "fieldname": "column_break_onl1x",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_pz6zg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_yfygf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval: doc.create_user_flag==1;",
+   "fieldname": "name_map",
+   "fieldtype": "Data",
+   "label": "New User Name Map"
+  },
+  {
+   "fieldname": "section_break_zxwrr",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "referer",
+   "fieldtype": "Data",
+   "label": "Referer",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "bypass_tls_validate",
+   "fieldtype": "Check",
+   "label": "Bypass TLS Validate"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2023-10-10 13:34:01.591522",
+ "modified_by": "Administrator",
+ "module": "Frappe Utils",
+ "name": "Custom Provider",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
 }
