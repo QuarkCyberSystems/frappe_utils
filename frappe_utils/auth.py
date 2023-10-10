@@ -1,4 +1,6 @@
 import frappe
+from frappe import _
+from frappe.oauth import generate_json_error_response
 
 from frappe_utils.custom_auth_case import CustomAuthHttpCase
 
@@ -20,14 +22,14 @@ def validate():
         if provider.enable:
             return validate_custom_provider(provider)
         else:
-            frappe.throw("Frappe provider disabled")
+            throw_invalid_request(_("Frappe provider disabled."))
 
     else:
-        frappe.throw(
-            """
-            No expected header found, please add appropriate value
-            for 'X-FRAPPE-CUSTOM-HEADER'
-        """
+        throw_invalid_request(
+            _(
+                "No expected header found, please add appropriate value"
+                "for 'X-FRAPPE-CUSTOM-HEADER'"
+            )
         )
 
 
@@ -60,11 +62,11 @@ def validate_custom_provider(provider):
         if provider.create_user_flag:
             create_new_user(provider, response, user_email)
         else:
-            frappe.throw(
-                """
-                No user found for provided email,
-                please add user or enable new user creation.
-            """
+            throw_invalid_request(
+                _(
+                    "No user found for provided email,"
+                    "please add user or enable new user creation."
+                )
             )
 
     generate_user_token(user_email, provider.oauth_client)
@@ -76,7 +78,9 @@ def validate_referer(provider):
 
     # Validate referer
     if request_referer != provider.referer:
-        frappe.throw("Found invalid referer: " + request_referer)
+        throw_invalid_request(
+            _("Found invalid referer: ${0}").format(request_referer)
+        )  # noqa: 501
 
     return True
 
@@ -90,10 +94,11 @@ def map_user_email_from_response(provider, response):
             title="frappe_utils_auth_response_failed_email_parsing",
             message=e,
         )
-        frappe.throw(
-            """
-            Failed to parse email, please check mapping for email response.
-        """
+        throw_invalid_request(
+            _(
+                "Failed to parse email, "
+                "please check mapping for email response."  # noqa: 501
+            )
         )
 
 
@@ -147,10 +152,11 @@ def create_new_user(provider, response, user_email):
         frappe.log_error(
             title="frappe_utils_auth_response_failed_name_parsing", message=e
         )
-        frappe.throw(
-            """
-            Failed to parse name, please check mapping for name response.
-        """
+        throw_invalid_request(
+            _(
+                "Failed to parse name, "
+                "please check mapping for name response."  # noqa: 501
+            )
         )
 
 
@@ -168,8 +174,9 @@ def generate_user_token(User, oauth_client):
     frappe.local.response = frappe._dict(
         {
             "access_token": token_doc.access_token,
-            "refresh_token": token_doc.refresh_token,
+            "token_type": "Bearer",
             "expires_in": token_doc.expires_in,
+            "refresh_token": token_doc.refresh_token,
         }
     )
     return
@@ -184,3 +191,15 @@ def get_data(payload, param):
         return result
     else:
         return None
+
+
+def throw_invalid_request(
+    description="", status_code=400, error="invalid_request"
+):  # noqa: 501
+    generate_json_error_response(
+        {
+            "description": description,
+            "status_code": status_code,
+            "error": error,
+        }  # noqa: 501
+    )
