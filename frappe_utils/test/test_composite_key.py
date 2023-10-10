@@ -6,8 +6,8 @@ import frappe
 # Sequence is IMPORTANT
 tear_down_data = {
     "User Permission": [],
-    "Custom Customer": [],
     "Composite Key": [],
+    "Custom Customer": [],
     "User": [],
 }
 
@@ -141,11 +141,44 @@ class TestCompositeKey(unittest.TestCase):
 
     def setUp(self):
         set_up_doctype()
-
-    def test_composite_key(self):
         create_composite_key(
             "Custom Customer",
             "-",
             "composite_key",
             ["last_name", "first_name", "age", "gender"],
         )
+        create_entries_in_custom_customer()
+
+    def tearDown(self):
+        # DB Cleaning goes here....
+        frappe.set_user("Administrator")
+
+        # Remove all other doctypes
+        for key, array in tear_down_data.items():
+            for element in array:
+                frappe.delete_doc(key, element)
+                # This condition is very important otherwise
+                # Frappe doctypes will be deleted and will have to reinstall
+            if key != "Composite Key" and key != "User" and key != "User Permission":
+                frappe.delete_doc("DocType", key)
+                tear_down_data[key].clear()
+
+    def test_composite_key_on_save(self):
+        customer_doc = frappe.get_doc("Custom Customer", "John")
+        composite_key_doc = frappe.get_doc("Composite Key", customer_doc.doctype)
+        composite_key_value = customer_doc.composite_key
+
+        # Hard coding composite key for testing
+        hard_coded_composite_key_value = None
+        composite_key_fields = []
+        key_seperator = composite_key_doc.key_separator
+
+        for row in composite_key_doc.composite_fields:
+            composite_key_fields.append(
+                str(customer_doc.get(row.field_name))
+            )  # noqa: E501
+
+        hard_coded_composite_key_value = key_seperator.join(composite_key_fields)
+
+        # Comparing composite keys
+        self.assertEqual(composite_key_value, hard_coded_composite_key_value)
