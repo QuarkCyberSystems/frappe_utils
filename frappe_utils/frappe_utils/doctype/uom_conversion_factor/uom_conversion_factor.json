@@ -1,0 +1,73 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "autoname": "MAT-UOM-CNV-.#####",
+  "creation": "2023-10-10 12:57:30.639140",
+  "default_view": "List",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": ["category", "section_break_hcfde", "from", "to", "value"],
+  "fields": [
+    {
+      "fieldname": "category",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Category",
+      "options": "UOM Category",
+      "reqd": 1
+    },
+    {
+      "fieldname": "section_break_hcfde",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "from",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "From",
+      "options": "UOM",
+      "reqd": 1
+    },
+    {
+      "fieldname": "to",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "To",
+      "options": "UOM",
+      "reqd": 1
+    },
+    {
+      "fieldname": "value",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Value",
+      "reqd": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2023-10-10 13:00:50.325091",
+  "modified_by": "Administrator",
+  "module": "Frappe Utils",
+  "name": "UOM Conversion Factor",
+  "naming_rule": "Expression (old style)",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}
