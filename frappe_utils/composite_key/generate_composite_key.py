@@ -28,6 +28,6 @@ def get_validated_composite_field(self, row):
         or (
             self.get(row.field_name) == 0
             or type(self.get(row.field_name)) == int  # noqa: E501
-        )  # noqa: 501
+        )
         else ""
     )
