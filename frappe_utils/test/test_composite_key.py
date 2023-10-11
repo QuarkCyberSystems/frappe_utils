@@ -1,6 +1,6 @@
 import unittest
-import frappe
 
+import frappe
 
 # List to store the records and doctypes to be deleted
 # Sequence is IMPORTANT
@@ -9,6 +9,7 @@ tear_down_data = {
     "Composite Key": [],
     "Custom Customer": [],
     "User": [],
+    "DocType": [],
 }
 
 
@@ -71,6 +72,7 @@ def set_up_doctype():
     )
     customer_doctype.name = "Custom Customer"
     customer_doctype.insert()
+    tear_down_data["DocType"].append(customer_doctype.name)
 
 
 def create_entries_in_custom_customer():
@@ -157,19 +159,15 @@ class TestCompositeKey(unittest.TestCase):
         for key, array in tear_down_data.items():
             for element in array:
                 frappe.delete_doc(key, element)
-                # This condition is very important otherwise
-                # Frappe doctypes will be deleted and will have to reinstall
-            if key != "Composite Key" and key != "User" and key != "User Permission":
-                frappe.delete_doc("DocType", key)
-                tear_down_data[key].clear()
 
     def test_composite_key_on_save(self):
         customer_doc = frappe.get_doc("Custom Customer", "John")
-        composite_key_doc = frappe.get_doc("Composite Key", customer_doc.doctype)
+        composite_key_doc = frappe.get_doc(
+            "Composite Key", customer_doc.doctype  # noqa: E501
+        )
         composite_key_value = customer_doc.composite_key
 
-        # Hard coding composite key for testing
-        hard_coded_composite_key_value = None
+        # Hard coding composite key value for testing
         composite_key_fields = []
         key_seperator = composite_key_doc.key_separator
 
@@ -178,7 +176,9 @@ class TestCompositeKey(unittest.TestCase):
                 str(customer_doc.get(row.field_name))
             )  # noqa: E501
 
-        hard_coded_composite_key_value = key_seperator.join(composite_key_fields)
+        value = key_seperator.join(composite_key_fields)
 
-        # Comparing composite keys
-        self.assertEqual(composite_key_value, hard_coded_composite_key_value)
+        # Comparing composite key values
+        self.assertEqual(
+            composite_key_value, value, f"composite key should be '{value}'"
+        )
