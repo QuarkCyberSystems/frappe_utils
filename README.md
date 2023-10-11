@@ -26,6 +26,7 @@ bench --site YOUR_SITE migrate
 - [Granular Permissions](docs/granular-permissions.md)
 - [Frappe Permission Parser](docs/frappe-perm-parser.md)
 - [Single App Migration](docs/single-app-migration.md)
+- [Sync Masters](docs/sync-masters.md)
 - [Custom Auth Provider (SSO)](docs/custom-auth-provider.md)
 - [Composite Key](docs/composite-key.md)
 
