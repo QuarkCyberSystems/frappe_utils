@@ -9,8 +9,8 @@ def generate_composite_key(self):
 
         # Create composite key with empty values for missing fields
         composite_key_value = doc.key_separator.join(
-            str(self.get(row.field_name)) if self.get(row.field_name) else ""
-            for row in doc.composite_fields
+            get_validated_composite_field(self, row)
+            for row in doc.composite_fields  # noqa: E501
         )
 
         # Trim trailing separator if present
@@ -19,3 +19,15 @@ def generate_composite_key(self):
                 : -len(doc.key_separator)
             ]  # noqa: 501
         setattr(self, doc.composite_key_field, composite_key_value)
+
+
+def get_validated_composite_field(self, row):
+    return (
+        str(self.get(row.field_name))
+        if (self.get(row.field_name))
+        or (
+            self.get(row.field_name) == 0
+            or type(self.get(row.field_name)) == int  # noqa: E501
+        )
+        else ""
+    )

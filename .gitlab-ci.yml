@@ -108,5 +108,5 @@ test_e2e:
     - |
       bench start &
       wait-for-it -t 60 localhost:8000
-      bench --site localhost run-tests --module frappe_utils.test.test_query_builder_perms
+      bench --site localhost run-tests --app frappe_utils
       kill %1
