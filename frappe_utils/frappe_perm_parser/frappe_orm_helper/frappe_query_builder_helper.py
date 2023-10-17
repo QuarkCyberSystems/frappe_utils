@@ -52,18 +52,16 @@ def add_custom_condition(query, table_names=None, param={}):
 def append_query_condition(qb, doctype, condition={}):
     doc = frappe.qb.DocType(doctype)
 
-    return qb.where(
-        getattr(
-            doc,
-            f"""{
+    return getattr(
+        doc,
+        f"""{
                 condition.get('fieldname')
                 if isinstance(condition.get('fieldname'), str)
                 else condition.get('fieldname')[0]
             }""",
-        ).isin(
-            condition.get("value")
-        )  # flake8: skip
-    )
+    ).isin(
+        condition.get("value")
+    )  # flake8: skip
 
 
 def get_linked_doc_references(doctype, include_doctype=[]):
