@@ -1,6 +1,7 @@
 import unittest
 
 import frappe
+from frappe.query_builder.functions import Count
 
 from frappe_utils.frappe_perm_parser.frappe_perm_parser import has_valid_perms
 
@@ -12,6 +13,7 @@ tear_down_data = {
     "Custom Customer": [],
     "Custom Warehouse": [],
     "User": [],
+    "DocType": [],
 }
 
 number_of_doc = 2
@@ -53,6 +55,7 @@ def set_up_doctype():
     )
     customer_doctype.name = "Custom Customer"
     customer_doctype.insert()
+    tear_down_data["DocType"].append(customer_doctype.name)
 
     # Warehouse doctype
     warehouse_doctype = frappe.get_doc(
@@ -89,6 +92,7 @@ def set_up_doctype():
     )
     warehouse_doctype.name = "Custom Warehouse"
     warehouse_doctype.insert()
+    tear_down_data["DocType"].append(warehouse_doctype.name)
 
     # Invoice doctype
     invoice_doctype = frappe.get_doc(
@@ -137,6 +141,7 @@ def set_up_doctype():
     )
     invoice_doctype.name = "Custom Invoice"
     invoice_doctype.insert()
+    tear_down_data["DocType"].append(invoice_doctype.name)
 
 
 def create_entries_in_custom_doctypes(custom_doctype):
@@ -258,11 +263,6 @@ class TestQueryBuilderPerms(unittest.TestCase):
         for key, array in tear_down_data.items():
             for element in array:
                 frappe.delete_doc(key, element)
-                # This condition is very important otherwise
-                # Frappe doctypes will be deleted and will have to reinstall
-            if key != "User Permission" and key != "User":
-                frappe.delete_doc("DocType", key)
-                tear_down_data[key].clear()
 
     def test_multi_doc_permissions(self):
         # Setting up user permission.
@@ -347,5 +347,79 @@ class TestQueryBuilderPerms(unittest.TestCase):
     # def test_query_builder_with_join(self):
     #     pass
 
-    # def test_query_builder_with_groups(self):
-    #     pass
+    def test_query_builder_with_groups(self):
+        create_user_permission(
+            "Custom Customer", "Customer 1", "Custom Invoice"
+        )  # specific doctype permission
+        create_user_permission(
+            "Custom Customer", "Customer 2"
+        )  # All doctype permission
+        create_user_permission(
+            "Custom Invoice", "invoice 4", "Custom Invoice"
+        )  # self doctype permission
+
+        # Testing till no permission left in tear_down_data["User Permission"]
+        while len(tear_down_data["User Permission"]) != 0:
+            frappe.set_user(tear_down_data["User"][0])
+            invoice = frappe.qb.DocType("Custom Invoice")
+
+            query_for_grouped_customers = (
+                frappe.qb.from_(invoice)
+                .select("customer", Count("customer").as_("TOTAL"))
+                .groupby("customer")
+            )
+            query_for_grouped_warehouses = (
+                frappe.qb.from_(invoice)
+                .select("warehouse", Count("warehouse").as_("TOTAL"))
+                .groupby("warehouse")
+            )
+
+            grouped_customers = frappe.get_list(
+                "Custom Invoice",
+                fields=["customer", "Count(customer) as TOTAL"],
+                group_by="customer",
+            )
+            grouped_warehouses = frappe.get_list(
+                "Custom Invoice",
+                fields=["warehouse", "Count(warehouse) as TOTAL"],
+                group_by="warehouse",
+            )
+
+            # Grouping Customer in invoice.
+            result = has_valid_perms(
+                qb=query_for_grouped_customers, user=tear_down_data["User"][0]
+            )
+            items_from_valid_perms = result.run(as_dict=True)
+            self.assertCountEqual(
+                grouped_customers,
+                items_from_valid_perms,
+                f"\n Items received from has_valid_perms(): {items_from_valid_perms} \n Items received from get_list(): {grouped_customers} \n User Permission: {tear_down_data['User Permission']}",  # noqa
+            )
+
+            # Grouping Warehouse in invoice.
+            result = has_valid_perms(
+                qb=query_for_grouped_warehouses, user=tear_down_data["User"][0]
+            )
+            items_from_valid_perms = result.run(as_dict=True)
+            self.assertCountEqual(
+                grouped_warehouses,
+                items_from_valid_perms,
+                f"\n Items received from has_valid_perms(): {items_from_valid_perms} \n Items received from get_list(): {grouped_warehouses} \n User Permission: {tear_down_data['User Permission']}",  # noqa
+            )
+
+            # Remove last added user permission
+            frappe.get_doc(
+                "User Permission",
+                {
+                    "user": tear_down_data["User"][0],
+                    "allow": tear_down_data["User Permission"][
+                        len(tear_down_data["User Permission"]) - 1
+                    ][
+                        "allow"
+                    ],  # remove last added permission
+                    "for_value": tear_down_data["User Permission"][
+                        len(tear_down_data["User Permission"]) - 1
+                    ]["for_value"],
+                },
+            ).delete()
+            tear_down_data["User Permission"].pop()
