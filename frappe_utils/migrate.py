@@ -1,7 +1,4 @@
 import frappe
-from frappe.core.doctype.language.language import sync_languages
-from frappe.core.doctype.scheduled_job_type.scheduled_job_type import sync_jobs
-from frappe.deferred_insert import save_to_db as flush_deferred_inserts
 from frappe.migrate import SiteMigration, atomic
 from frappe.modules.utils import sync_customizations
 from frappe.utils.dashboard import sync_dashboards
@@ -74,17 +71,20 @@ class PartialSiteMigration(SiteMigration):
         * Sync Installed Applications Version History
         * Execute `after_migrate` hooks
         """  # noqa: E501
-        sync_jobs()
         sync_fixtures(app=app)
         sync_dashboards(app=app)
         sync_customizations(app=app)
-        sync_languages()
-        flush_deferred_inserts()
 
         frappe.get_single("Portal Settings").sync_menu()
         frappe.get_single("Installed Applications").update_versions()
 
         for fn in frappe.get_hooks("after_migrate", app_name=app):
+            frappe.get_attr(fn)()
+
+    @atomic
+    def pre_schema_updates_for_app(self, app):
+        """Executes `before_migrate` hooks"""
+        for fn in frappe.get_hooks("before_migrate", app_name=app):
             frappe.get_attr(fn)()
 
     def run_app(self, site: str, app: str):
@@ -96,7 +96,7 @@ class PartialSiteMigration(SiteMigration):
 
         self.setUp()
         try:
-            self.pre_schema_updates()
+            self.pre_schema_updates_for_app(app=app)
             self.run_schema_updates_for_app(app=app)
             self.post_schema_updates_for_app(app=app)
         finally:

@@ -6,6 +6,9 @@ import click
 import frappe
 from frappe import get_module
 from frappe.commands import pass_context
+from frappe.core.doctype.language.language import sync_languages
+from frappe.core.doctype.scheduled_job_type.scheduled_job_type import sync_jobs
+from frappe.deferred_insert import save_to_db as flush_deferred_inserts
 from frappe.exceptions import SiteNotSpecifiedError
 from frappe.modules.import_file import import_file_by_path
 
@@ -42,6 +45,11 @@ def migrate_app(
         if site:
             frappe.init(site=site)
             frappe.connect()
+
+            # Run once per site
+            sync_jobs()
+            sync_languages()
+            flush_deferred_inserts()
 
         click.secho(f"Migrating {site}", fg="green")
         for app in apps:

@@ -101,6 +101,11 @@ test_e2e:
       bench set-config -g developer_mode 1
       bench --site localhost set-config allow_tests true
 
+    # Test migrate-app
+    - |
+      echo "Migrate apps"
+      bench --site localhost migrate-app --force frappe_utils
+
     - |
       cd /workspace/frappe-bench
   script:
