@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class AssignPermissionRuleLink(Document):
+class UserPermissionRuleLink(Document):
     pass

@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 
 /* global frappe */
-frappe.ui.form.on('Assign Permission Rule', {
+frappe.ui.form.on('User Permission Rule', {
   setup: function (frm) {
     setPermissionRuleFilters(frm);
   },

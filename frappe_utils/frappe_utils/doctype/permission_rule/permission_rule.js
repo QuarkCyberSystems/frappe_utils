@@ -46,7 +46,7 @@ frappe.ui.form.on('Permission Rule', {
 function addCustomButtons(frm) {
   frm.add_custom_button('Assign to User', () => {
     frappe
-      .new_doc('Assign Permission Rule', {
+      .new_doc('User Permission Rule', {
         for_doctype: frm.doc.for_doctype,
       })
       .then(() => {
@@ -61,9 +61,9 @@ function addCustomButtons(frm) {
   });
 
   frm.add_custom_button('View Assigned Permissions', () => {
-    frappe.set_route('list', 'Assign Permission Rule', {
+    frappe.set_route('list', 'User Permission Rule', {
       for_doctype: frm.doc.for_doctype,
-      'Assign Permission Rule Link.permission_rule': frm.doc.name,
+      'User Permission Rule Link.permission_rule': frm.doc.name,
     });
   });
 }

@@ -22,7 +22,7 @@
   "modified": "2023-10-19 13:36:28.628682",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
-  "name": "Assign Permission Rule Link",
+  "name": "User Permission Rule Link",
   "owner": "Administrator",
   "permissions": [],
   "sort_field": "modified",

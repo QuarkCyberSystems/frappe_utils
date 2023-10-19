@@ -5,7 +5,7 @@ import frappe
 from frappe.model.document import Document
 
 
-class AssignPermissionRule(Document):
+class UserPermissionRule(Document):
     def before_save(self):
         create_user_permission(self)
 

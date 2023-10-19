@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestAssignPermissionRule(FrappeTestCase):
+class TestUserPermissionRule(FrappeTestCase):
     pass
