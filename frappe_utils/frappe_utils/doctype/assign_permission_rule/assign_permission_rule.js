@@ -6,8 +6,9 @@ frappe.ui.form.on('Assign Permission Rule', {
   setup: function (frm) {
     setPermissionRuleFilters(frm);
   },
+
   for_doctype: function (frm) {
-    frm.doc.permission_rules = [];
+    frm.clear_table('permission_rules');
     frm.add_child('permission_rules');
     setPermissionRuleFilters(frm);
     frm.refresh_fields();

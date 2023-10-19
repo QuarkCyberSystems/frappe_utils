@@ -6,7 +6,7 @@ from frappe.model.document import Document
 
 
 class AssignPermissionRule(Document):
-    def before_insert(self):
+    def before_save(self):
         create_user_permission(self)
 
     def after_delete(self):
