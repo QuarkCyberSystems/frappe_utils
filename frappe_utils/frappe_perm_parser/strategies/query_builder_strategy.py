@@ -85,8 +85,10 @@ class QueryBuilderStrategy:
                                 },
                             )
                         )
-
-        return qb.where(functools.reduce(lambda x, y: x | y, conditions))
+        if conditions:
+            return qb.where(functools.reduce(lambda x, y: x | y, conditions))
+        else:
+            return qb
 
     def append_global_level_control(self, qb=None, doctypes=[], user=None):
 
