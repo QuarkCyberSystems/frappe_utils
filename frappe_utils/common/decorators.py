@@ -26,6 +26,27 @@ def __generate_request_cache_key(args: tuple, kwargs: dict):
     return hash((args, frozenset(kwargs.items())))
 
 
+def should_cache(config):
+    if config:
+        disable_cache = config.get("frappe_utils_disable_cache")
+    else:
+        return True
+
+    if disable_cache:
+        return False
+    return True
+
+
+def get_config(val):
+    if isinstance(val, tuple):
+        config = val[-1]
+        if isinstance(config, dict) and "frappe_utils_disable_cache" in config:
+            return config, True
+
+    config = None
+    return config, False
+
+
 def utils_redis_cache(
     ttl: int | None = 3600, user: str | bool | None = None
 ) -> Callable:
@@ -47,30 +68,6 @@ def utils_redis_cache(
 
         @wraps(func)
         def redis_cache_wrapper(*args, **kwargs):
-            config = {"disable_cache": False}  # default value
-            val = None
-            result = func(*args, **kwargs)
-
-            # Check if result is a tuple
-            if isinstance(result, tuple):
-                # Extracting config
-                for item in result:
-                    if isinstance(item, dict) and "disable_cache" in item:
-                        config = item
-
-                length = len(result)
-                if length == 2:
-                    val = result[0]
-                else:
-                    # Get a subsequence of 'result' excluding the last element
-                    val = result[: length - 1]
-            else:
-                val = result
-
-            disable_cache = config.get("disable_cache")
-            if disable_cache:
-                return val
-
             func_call_key = func_key + str(
                 __generate_request_cache_key(args, kwargs)
             )  # noqa: E501
@@ -79,9 +76,21 @@ def utils_redis_cache(
             else:
                 val = func(*args, **kwargs)
                 ttl = getattr(func, "ttl", 3600)
-                frappe.cache().set_value(
-                    func_call_key, val, expires_in_sec=ttl, user=user
-                )
+                config, config_in_val = get_config(val)
+
+                if config_in_val:
+                    # Removing config from value.
+                    val = val[:-1]
+                    # If tuple contain only one element then don't return tuple
+                    if len(val) == 1:
+                        val = val[0]
+
+                if should_cache(config):
+                    frappe.cache().set_value(
+                        func_call_key, val, expires_in_sec=ttl, user=user
+                    )
+                    return val
+
                 return val
 
         return redis_cache_wrapper
