@@ -89,7 +89,13 @@ class QueryBuilderStrategy:
 
         combined_condition = (
             functools.reduce(lambda x, y: x and y, self_conditions)
-        ) | (functools.reduce(lambda x, y: x and y, self_conditions))
+            if self_conditions
+            else True
+        ) | (
+            functools.reduce(lambda x, y: x and y, conditions)  # noqa: 501
+            if conditions
+            else True
+        )
 
         if self_conditions:
             return qb.where(combined_condition)
