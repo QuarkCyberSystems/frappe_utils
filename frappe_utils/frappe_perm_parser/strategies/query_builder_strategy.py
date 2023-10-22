@@ -18,6 +18,7 @@ class QueryBuilderStrategy:
     def append_field_level_control(self, qb, doctypes=[], user=None):
         user_permission_hash = get_user_permissions_as_hash(user, doctypes)
         conditions = []
+        self_conditions = []
 
         if len(user_permission_hash[PermHash.all]) > 0:
             for key, value in user_permission_hash[PermHash.all].items():
@@ -71,7 +72,7 @@ class QueryBuilderStrategy:
                     # as all permissions they should be excluded
                     # when doc reference is a part of all.
                     if not user_permission_hash[PermHash.all].get(doc):
-                        conditions.append(
+                        self_conditions.append(
                             append_query_condition(
                                 qb,
                                 doc,
@@ -85,8 +86,13 @@ class QueryBuilderStrategy:
                                 },
                             )
                         )
-        if conditions:
-            return qb.where(functools.reduce(lambda x, y: x | y, conditions))
+
+        combined_condition = (
+            functools.reduce(lambda x, y: x and y, self_conditions)
+        ) | (functools.reduce(lambda x, y: x and y, self_conditions))
+
+        if self_conditions:
+            return qb.where(combined_condition)
         else:
             return qb
 
