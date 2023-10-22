@@ -2,6 +2,7 @@ from functools import wraps
 from typing import Callable
 
 import frappe
+from frappe.utils.caching import __generate_request_cache_key
 
 from frappe_utils.common.pre_hook_validate import should_skip_hook
 
@@ -19,22 +20,8 @@ def exclude_doc_event_hooks(in_migrate=True):
     return decorator
 
 
-def __generate_request_cache_key(args: tuple, kwargs: dict):
-    """Generate a key for the cache."""
-    if not kwargs:
-        return hash(args)
-    return hash((args, frozenset(kwargs.items())))
-
-
 def should_cache(config):
-    if config:
-        disable_cache = config.get("frappe_utils_disable_cache")
-    else:
-        return True
-
-    if disable_cache:
-        return False
-    return True
+    return not config.get("frappe_utils_disable_cache") if config else True
 
 
 def get_config(val):
