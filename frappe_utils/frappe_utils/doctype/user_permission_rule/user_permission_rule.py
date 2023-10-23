@@ -7,16 +7,13 @@ from frappe.model.document import Document
 
 class UserPermissionRule(Document):
     def before_save(self):
-        create_user_permissions_on_link_addition(self)
-
-    def on_update(self):
-        delete_user_permissions_on_link_removal(self)
+        create_user_permissions(self)
 
     def after_delete(self):
-        delete_all_linked_user_permissions(self)
+        delete_linked_user_permissions(self)
 
 
-def create_user_permissions_on_link_addition(self):
+def create_user_permissions(self):
     for rule in self.permission_rules:
         perm_rule = frappe.get_cached_doc(
             "Permission Rule", rule.permission_rule
@@ -26,21 +23,24 @@ def create_user_permissions_on_link_addition(self):
             user_perm = get_user_permission_values(self, perm_rule_links)
 
             user_perm_exists = frappe.db.exists(user_perm)
-            if user_perm_exists:
-                user_perm_doc = frappe.get_cached_doc(
-                    "User Permission", user_perm_exists
-                )
+
+            if user_perm_exists and not is_user_perm_added_in_links(
+                self.links, user_perm_exists
+            ):
+                user_perm_doc_exists = delete_user_permission(user_perm_exists)
             else:
-                user_perm_doc = frappe.get_doc(user_perm).insert(
-                    ignore_permissions=True
-                )
+                user_perm_doc_exists = user_perm_exists
+
+            user_perm_doc = (
+                frappe.get_cached_doc("User Permission", user_perm_doc_exists)
+                if user_perm_doc_exists
+                else frappe.get_doc(
+                    {**user_perm, "custom_has_permission_rule": True}
+                ).insert(ignore_permissions=True)
+            )
 
             # skip duplicate links
-            if not any(
-                link.link_name == user_perm_doc.name
-                for link in self.links
-                if self.links
-            ):
+            if not is_user_perm_added_in_links(self.links, user_perm_doc.name):
                 self.append(
                     "links",
                     {
@@ -50,58 +50,8 @@ def create_user_permissions_on_link_addition(self):
                 )
 
 
-def delete_user_permissions_on_link_removal(self):
-    before_save_doc = self.get_doc_before_save()
-
-    # return if new doc
-    if not before_save_doc:
-        return
-
-    # get latest permission rules from child
-    new_perm_rules = [
-        new_rule.permission_rule for new_rule in self.permission_rules
-    ]  # noqa: 501
-
-    # filter out old permission rules
-    deleted_links = [
-        old_rule.permission_rule
-        for old_rule in before_save_doc.permission_rules
-        if old_rule.permission_rule not in new_perm_rules
-    ]
-
-    for permission_rule_name in deleted_links:
-        perm_rule = frappe.get_cached_doc(
-            "Permission Rule", permission_rule_name
-        )  # noqa: 501
-
-        # delete removed permission rules from reference table
-        # and save doc again
-        for perm_rule_links in perm_rule.permission_rule_links:
-            user_perm = get_user_permission_values(self, perm_rule_links)
-            user_perm_exists = frappe.db.exists(user_perm)
-            row = next(
-                (
-                    link
-                    for link in self.links
-                    if link.link_name == user_perm_exists  # noqa: 501
-                ),
-                None,
-            )
-            self.remove(row)
-
-        # fix child table index
-        for index, row in enumerate(self.links):
-            row.idx = index
-
-        self.save()
-        self.reload()
-
-        # delete removed permission rules from User Permission doctype
-        for perm_rule_links in perm_rule.permission_rule_links:
-            user_perm = get_user_permission_values(self, perm_rule_links)
-            user_perm_exists = frappe.db.exists(user_perm)
-            if user_perm_exists:
-                delete_user_permission(user_perm_exists)
+def is_user_perm_added_in_links(links, user_perm_name):
+    return any(link.link_name == user_perm_name for link in links if links)
 
 
 def get_user_permission_values(self, permission_rule):
@@ -115,16 +65,23 @@ def get_user_permission_values(self, permission_rule):
     }
 
 
-def delete_all_linked_user_permissions(self):
+def delete_linked_user_permissions(self):
     for perm in self.links:
         delete_user_permission(perm.link_name)
 
 
 def delete_user_permission(user_permission_name):
+    """
+    Delete User Permission
+    If error occurs then return it's name
+    """
     try:
         frappe.delete_doc("User Permission", user_permission_name)
+        return None
+
     except frappe.LinkExistsError:
         # hide error popup from frontend
         # removes Link error from message log
         frappe.clear_last_message()
-        pass
+
+        return user_permission_name

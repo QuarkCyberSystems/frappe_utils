@@ -16,11 +16,14 @@ doc_events = {
         "on_cancel": "frappe_utils.doc_events_hooks.on_cancel.on_cancel",  # noqa: E501
         "before_save": "frappe_utils.doc_events_hooks.before_save.before_save",
     },
+    "User Permission": {
+        "before_validate": "frappe_utils.overrides.user_permission.user_permission.before_validate"  # noqa: 501
+    },
 }
 
 
 doctype_js = {
-    "User Permission": "public/js/user_permission.js",
+    "User Permission": "overrides/user_permission/user_permission.js",
 }
 
 fixtures = [
@@ -43,6 +46,7 @@ fixtures = [
                     "User Permission-custom_granular_permission_cancel",
                     "User Permission-custom_granular_permission_amend",
                     "User Permission-custom_section_break_0",
+                    "User Permission-custom_has_permission_rule",
                 ],
             ]
         ],
