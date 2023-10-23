@@ -17,13 +17,13 @@ doc_events = {
         "before_save": "frappe_utils.doc_events_hooks.before_save.before_save",
     },
     "User Permission": {
-        "before_validate": "frappe_utils.overrides.user_permission.user_permission.before_validate"  # noqa: 501
+        "before_validate": "frappe_utils.doc_events_hooks.user_permission.before_validate"  # noqa: 501
     },
 }
 
 
 doctype_js = {
-    "User Permission": "overrides/user_permission/user_permission.js",
+    "User Permission": "public/js/user_permission.js",
 }
 
 fixtures = [
