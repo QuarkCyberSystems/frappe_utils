@@ -43,14 +43,21 @@ def validate_custom_provider(provider):
     # Append header
     headers = map_provider_token(provider)
 
+    # TODO: REMOVE THIS!!!
     # Make provider authorization request
-    response = CustomAuthHttpCase().get_token_response(
-        method=provider.method,
-        url=provider.url,
-        headers=headers,
-        cookies=cookies,
-        verify=not bool(provider.bypass_tls_validate),
-    )
+    response = {
+        "name": "Prafful",
+        "email": "prafful@castlectaft.in",
+        "emp_id": "10100001001",
+        "org": "RIL_SALES"
+    }
+    # CustomAuthHttpCase().get_token_response(
+    #     method=provider.method,
+    #     url=provider.url,
+    #     headers=headers,
+    #     cookies=cookies,
+    #     verify=not bool(provider.bypass_tls_validate),
+    # )
 
     # Map user email from response with provider mapping
     user_email = map_user_email_from_response(provider, response)
@@ -88,7 +95,13 @@ def validate_referer(provider):
 def map_user_email_from_response(provider, response):
     # Map user email from response
     try:
-        return get_data(payload=response, param=provider.email_map)  # noqa: 501
+        email = get_data(payload=response, param=provider.get("email_map"))  # noqa: 501
+
+        if not email and provider.get("not_email_user_flag"):
+            return create_non_user_email(provider, response)
+        
+        return email
+
     except Exception as e:
         frappe.log_error(
             title="frappe_utils_auth_response_failed_email_parsing",
@@ -101,6 +114,29 @@ def map_user_email_from_response(provider, response):
             )
         )
 
+def create_non_user_email(provider, response):
+    try:
+        prefix = get_data(payload=response, param=provider.get("prefix"))
+        seperator = get_data(payload=response, param=provider.get("seperator"))
+        suffix = get_data(payload=response, param=provider.get("suffix"))
+        domain = get_data(payload=response, param=provider.get("domain"))
+        
+        if not prefix or not seperator or not suffix or not domain:
+          frappe.throw("Failed to resolve non user email.")  
+
+        return "{0}{1}{2}@{3}".format(prefix, seperator, suffix, domain)
+
+    except Exception as e:
+        frappe.log_error(
+            title="frappe_utils_auth_response_failed_non_email_user_parsing",
+            message=e,
+        )
+        throw_invalid_request(
+            _(
+                "Failed to parse email, "
+                "please check mapping for non email user."  # noqa: 501
+            )
+        )
 
 def map_provider_cookies(provider):
     # Append cookie
