@@ -18,9 +18,5 @@ def before_save(self, method=None):
 def before_save_doctype(self, method=None):
     if method is None:
         return True
-
-    autoname = self.get("autoname")
-    if not autoname:
-        return True
-
+    
     check_doc_naming_series(self)
