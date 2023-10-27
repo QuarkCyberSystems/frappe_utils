@@ -16,6 +16,9 @@ doc_events = {
         "on_cancel": "frappe_utils.doc_events_hooks.on_cancel.on_cancel",  # noqa: E501
         "before_save": "frappe_utils.doc_events_hooks.before_save.before_save",
     },
+    "DocType": {
+        "before_save": "frappe_utils.doc_events_hooks.before_save.before_save_doctype"
+    },
 }
 
 
