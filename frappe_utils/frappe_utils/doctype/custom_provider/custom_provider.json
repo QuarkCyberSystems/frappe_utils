@@ -22,8 +22,16 @@
     "oauth_client",
     "bypass_tls_validate",
     "section_break_9iqri",
+    "non_email_user_flag",
+    "section_break_8cxer",
+    "prefix",
+    "domain",
+    "column_break_7cz7u",
+    "separator",
+    "column_break_uw14i",
+    "sufix",
+    "section_break_qpimm",
     "create_user_flag",
-    "column_break_onl1x",
     "name_map",
     "section_break_zxwrr",
     "roles"
@@ -105,10 +113,6 @@
       "label": "Enable"
     },
     {
-      "fieldname": "column_break_onl1x",
-      "fieldtype": "Column Break"
-    },
-    {
       "fieldname": "section_break_pz6zg",
       "fieldtype": "Section Break"
     },
@@ -137,11 +141,58 @@
       "fieldname": "bypass_tls_validate",
       "fieldtype": "Check",
       "label": "Bypass TLS Validate"
+    },
+    {
+      "default": "0",
+      "fieldname": "non_email_user_flag",
+      "fieldtype": "Check",
+      "label": "Enable Non Email User"
+    },
+    {
+      "depends_on": "eval: doc.non_email_user_flag==1;",
+      "fieldname": "prefix",
+      "fieldtype": "Data",
+      "label": "Prefix"
+    },
+    {
+      "depends_on": "eval: doc.non_email_user_flag==1;",
+      "fieldname": "sufix",
+      "fieldtype": "Data",
+      "label": "Sufix"
+    },
+    {
+      "depends_on": "eval: doc.non_email_user_flag==1;",
+      "fieldname": "domain",
+      "fieldtype": "Link",
+      "label": "Domain",
+      "options": "Domain"
+    },
+    {
+      "fieldname": "column_break_7cz7u",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "column_break_uw14i",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "section_break_8cxer",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "section_break_qpimm",
+      "fieldtype": "Section Break"
+    },
+    {
+      "depends_on": "eval: doc.non_email_user_flag==1;",
+      "fieldname": "separator",
+      "fieldtype": "Data",
+      "label": "Separator"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-10-10 13:34:01.591522",
+  "modified": "2023-10-27 19:25:37.688903",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
