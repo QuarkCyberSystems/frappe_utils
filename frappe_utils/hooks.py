@@ -17,7 +17,7 @@ doc_events = {
         "before_save": "frappe_utils.doc_events_hooks.before_save.before_save",
     },
     "DocType": {
-        "before_save": "frappe_utils.doc_events_hooks.before_save.before_save_doctype"
+        "before_save": "frappe_utils.doc_events_hooks.before_save.before_save_doctype"  # noqa: E501
     },
 }
 
