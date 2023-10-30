@@ -20,12 +20,16 @@ def validate():
         )  # noqa: 501
 
         if provider.enable:
-            return validate_custom_provider(provider)
+            # Validate Referer
+            if validate_referer(provider):
+                return execute_custom_provider(provider)
+
+            return
         else:
-            throw_invalid_request(_("Frappe provider disabled."))
+            return throw_invalid_request(_("Frappe provider disabled."))
 
     else:
-        throw_invalid_request(
+        return throw_invalid_request(
             _(
                 "No expected header found, please add appropriate value"
                 "for 'X-FRAPPE-CUSTOM-HEADER'"
@@ -33,51 +37,52 @@ def validate():
         )
 
 
-def validate_custom_provider(provider):
-    # Validate Referer
-    validate_referer(provider)
-
+def execute_custom_provider(provider):
     # Append Cookies
     cookies = map_provider_cookies(provider)
 
     # Append header
     headers = map_provider_token(provider)
 
-    # TODO: REMOVE THIS!!!
     # Make provider authorization request
-    response = {
-        "name": "Prafful",
-        "email": "prafful@castlectaft.in",
-        "emp_id": "10100001001",
-        "org": "RIL_SALES"
-    }
-    # CustomAuthHttpCase().get_token_response(
-    #     method=provider.method,
-    #     url=provider.url,
-    #     headers=headers,
-    #     cookies=cookies,
-    #     verify=not bool(provider.bypass_tls_validate),
-    # )
+    response = CustomAuthHttpCase().get_token_response(
+        method=provider.method,
+        url=provider.url,
+        headers=headers,
+        cookies=cookies,
+        verify=not bool(provider.bypass_tls_validate),
+    )
 
     # Map user email from response with provider mapping
-    user_email = map_user_email_from_response(provider, response)
+    user = map_user_email_from_response(provider, response)
+
+    if not user:
+        return throw_invalid_request(
+            _(
+                "Failed to parse email, "
+                "please check mapping for email response."  # noqa: 501
+            )
+        )
+
     # Check if email from response exists on frappe
-    user_exists = frappe.db.exists("User", user_email)
+    user_exists = frappe.db.exists("User", user)
 
     # Create user if configured
-    if not user_exists:
-        if provider.create_user_flag:
-            create_new_user(provider, response, user_email)
-        else:
-            throw_invalid_request(
-                _(
-                    "No user found for provided email,"
-                    "please add user or enable new user creation."
-                )
-            )
+    if user_exists:
+        return generate_user_token(user, provider.oauth_client)
+    elif provider.create_user_flag:
+        user = create_new_user(provider, response, user)
 
-    generate_user_token(user_email, provider.oauth_client)
-    frappe.db.commit()
+        if user:
+            return generate_user_token(user, provider.oauth_client)
+
+    else:
+        return throw_invalid_request(
+            _(
+                "No user found for provided email,"
+                "please add user or enable new user creation."
+            )
+        )
 
 
 def validate_referer(provider):
@@ -88,55 +93,55 @@ def validate_referer(provider):
         throw_invalid_request(
             _("Found invalid referer: ${0}").format(request_referer)
         )  # noqa: 501
+        return False
 
     return True
 
 
 def map_user_email_from_response(provider, response):
     # Map user email from response
+    email = ""
+
     try:
         email = get_data(payload=response, param=provider.get("email_map"))  # noqa: 501
-
-        if not email and provider.get("not_email_user_flag"):
-            return create_non_user_email(provider, response)
-        
-        return email
 
     except Exception as e:
         frappe.log_error(
             title="frappe_utils_auth_response_failed_email_parsing",
             message=e,
         )
-        throw_invalid_request(
-            _(
-                "Failed to parse email, "
-                "please check mapping for email response."  # noqa: 501
-            )
-        )
 
-def create_non_user_email(provider, response):
+    if not email and provider.get("non_email_user_flag"):
+        email = generate_non_user_email(provider, response)
+
+    return email
+
+
+def generate_non_user_email(provider, response):
     try:
-        prefix = get_data(payload=response, param=provider.get("prefix"))
-        seperator = get_data(payload=response, param=provider.get("seperator"))
-        suffix = get_data(payload=response, param=provider.get("suffix"))
-        domain = get_data(payload=response, param=provider.get("domain"))
-        
-        if not prefix or not seperator or not suffix or not domain:
-          frappe.throw("Failed to resolve non user email.")  
+        prefix = provider.get("prefix")
+        suffix = provider.get("suffix")
+        separator = provider.get("separator")
+        domain = provider.get("domain")
 
-        return "{0}{1}{2}@{3}".format(prefix, seperator, suffix, domain)
+        if not prefix or not suffix:
+            frappe.throw(
+                "Failed to generate non user email, prefix or suffix not found."  # noqa: 501
+            )
+
+        return "{}{}{}@{}".format(
+            get_data(response, prefix),
+            separator,
+            get_data(response, suffix),
+            domain,  # noqa: 501
+        )
 
     except Exception as e:
         frappe.log_error(
-            title="frappe_utils_auth_response_failed_non_email_user_parsing",
+            title="frappe_utils_auth_response_failed_non_email_user_generation",  # noqa: 501
             message=e,
         )
-        throw_invalid_request(
-            _(
-                "Failed to parse email, "
-                "please check mapping for non email user."  # noqa: 501
-            )
-        )
+
 
 def map_provider_cookies(provider):
     # Append cookie
@@ -159,41 +164,38 @@ def map_provider_token(provider):
 
 
 def create_new_user(provider, response, user_email):
-    try:
-        user_name = (
-            get_data(payload=response, param=provider.name_map)
-            if provider.name_map
-            else user_email
-        )
+    user_name = (
+        get_data(payload=response, param=provider.name_map)
+        if provider.name_map
+        else user_email
+    )
 
-        # Create User
-        user_doc = frappe.get_doc(
-            {
-                "doctype": "User",
-                "email": user_email,
-                "send_welcome_email": 0,
-            }
-        )
-
-        user_doc.first_name = user_name
-
-        for role in provider.roles:
-            user_doc.append("roles", {"role": role.role})
-
-        user_doc.insert(ignore_permissions=True)
-
-        return user_doc
-
-    except Exception as e:
-        frappe.log_error(
-            title="frappe_utils_auth_response_failed_name_parsing", message=e
-        )
+    if not user_name:
         throw_invalid_request(
             _(
                 "Failed to parse name, "
                 "please check mapping for name response."  # noqa: 501
             )
         )
+        return
+
+    # Create User
+    user_doc = frappe.get_doc(
+        {
+            "doctype": "User",
+            "email": user_email,
+            "send_welcome_email": 0,
+        }
+    )
+
+    user_doc.first_name = user_name
+
+    for role in provider.roles:
+        user_doc.append("roles", {"role": role.role})
+
+    user_doc.insert(ignore_permissions=True)
+
+    return user_doc
 
 
 def generate_user_token(User, oauth_client):
@@ -215,7 +217,8 @@ def generate_user_token(User, oauth_client):
             "refresh_token": token_doc.refresh_token,
         }
     )
-    return
+
+    frappe.db.commit()
 
 
 def get_data(payload, param):
@@ -232,10 +235,9 @@ def get_data(payload, param):
 def throw_invalid_request(
     description="", status_code=400, error="invalid_request"
 ):  # noqa: 501
-    generate_json_error_response(
-        {
-            "description": description,
-            "status_code": status_code,
-            "error": error,
-        }  # noqa: 501
-    )
+    e = frappe._dict({})
+    e["description"] = description
+    e["status_code"] = status_code
+    e["error"] = error
+
+    generate_json_error_response(e)
