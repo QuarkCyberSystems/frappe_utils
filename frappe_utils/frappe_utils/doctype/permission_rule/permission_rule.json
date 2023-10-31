@@ -53,13 +53,15 @@
       "default": "0",
       "fieldname": "granular_permission_select",
       "fieldtype": "Check",
-      "label": "Select"
+      "label": "Select",
+      "read_only": 1
     },
     {
       "default": "0",
       "fieldname": "granular_permission_read",
       "fieldtype": "Check",
-      "label": "Read"
+      "label": "Read",
+      "read_only": 1
     },
     {
       "default": "0",
@@ -127,7 +129,7 @@
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-10-19 12:39:21.924132",
+  "modified": "2023-10-31 23:23:28.907836",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Permission Rule",
