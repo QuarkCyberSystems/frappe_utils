@@ -25,6 +25,7 @@ def validate_perms(doc, ptype="read"):
     for doctype, field in link_fields.items():
         # need to improve for amend
         if ptype == "amend":
+            validate_perms(doc, "create")
             return
         else:
             if (doctype, doc.get(field)) not in hashmap.get(ptype, set()):
