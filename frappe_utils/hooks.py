@@ -16,6 +16,9 @@ doc_events = {
         "on_cancel": "frappe_utils.doc_events_hooks.on_cancel.on_cancel",  # noqa: E501
         "before_save": "frappe_utils.doc_events_hooks.before_save.before_save",
     },
+    "User Permission": {
+        "before_validate": "frappe_utils.doc_events_hooks.user_permission.before_validate"  # noqa: 501
+    },
 }
 
 
@@ -31,18 +34,7 @@ fixtures = [
                 "name",
                 "in",
                 [
-                    "User Permission-custom_section_break",
-                    "User Permission-custom_granular_permission_check",
-                    "User Permission-custom_granular_permission_select",
-                    "User Permission-custom_granular_permission_read",
-                    "User Permission-custom_granular_permission_write",
-                    "User Permission-custom_granular_permission_create",
-                    "User Permission-custom_granular_permission_delete",
-                    "User Permission-custom_column_break",
-                    "User Permission-custom_granular_permission_submit",
-                    "User Permission-custom_granular_permission_cancel",
-                    "User Permission-custom_granular_permission_amend",
-                    "User Permission-custom_section_break_0",
+                    "User Permission-custom_has_permission_rule",
                 ],
             ]
         ],

@@ -1,7 +1,7 @@
 from frappe_utils.common.decorators import exclude_doc_event_hooks
 
 from frappe_utils.granular_permission.granular_permission_policy import (  # noqa: 501 isort:skip
-    validate_trash,
+    validate_trash as validate_granular_permission_on_trash,
 )
 
 
@@ -11,4 +11,4 @@ def on_trash(doc, method=None):
     if method is None:
         return True
 
-    validate_trash(doc)
+    validate_granular_permission_on_trash(doc)

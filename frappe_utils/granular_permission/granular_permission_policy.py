@@ -1,67 +1,30 @@
 from frappe_utils.granular_permission.granular_permission_validator import (  # noqa: 501 isort:skip
-    GranularPermissionValidator,
+    validate_perms,
 )
-import frappe
 
-# Validate with granular permission from `User Permission`
+# Validate with granular permission from `Permission Rule`
 # based on hook action.
-# Note: Following hook is called `before_validate` for all docs
 
 
+# Note: This hook is called `before_validate` for all docs
 def validate(doc):
-    try:
-        validator = GranularPermissionValidator(doc)
+    if doc.is_new():
+        ptype = "amend" if doc.get("amended_from") else "create"
+    elif doc.docstatus == 0:
+        ptype = "write"
+    elif doc.docstatus == 1:
+        ptype = "submit"
+    else:
+        ptype = "read"
 
-        if not validator.has_custom_granular_permission():
-            return True
-
-        # Check the operation and append the ptype accordingly.
-        # hook method args should have something
-        if doc.is_new():
-            # New doc
-            return (
-                validate_amend(validator)
-                if doc.get("amended_from")
-                else validator.validate_granular_perms("create")
-            )
-        elif doc.docstatus == 0:
-            # Existing document is being updated
-            return validator.validate_granular_perms("write")
-        elif doc.docstatus == 1:
-            # Existing document is being submitted
-            return validator.validate_granular_perms("submit")
-    except frappe.PermissionError as e:
-        raise e
-    except Exception:
-        frappe.log_error(
-            title="Custom Granular Permission", message=frappe.get_traceback()
-        )
-
-    return True
+    validate_perms(doc, ptype)
 
 
-def validate_amend(validator: GranularPermissionValidator):
-    return validator.validate_granular_perms(
-        "create"
-    ) and validator.validate_granular_perms("amend")
-
-
+# Note: This hook is called `on_trash` for all docs
 def validate_trash(doc):
-
-    validator = GranularPermissionValidator(doc)
-
-    if not validator.has_custom_granular_permission():
-        return True
-
-    # Existing document is being deleted
-    return validator.validate_granular_perms("delete")
+    validate_perms(doc, "delete")
 
 
+# Note: This hook is called `on_cancel` for all docs
 def validate_cancel(doc):
-    validator = GranularPermissionValidator(doc)
-
-    if not validator.has_custom_granular_permission():
-        return True
-
-    # Existing document is being canceled
-    return validator.validate_granular_perms("cancel")
+    validate_perms(doc, "cancel")

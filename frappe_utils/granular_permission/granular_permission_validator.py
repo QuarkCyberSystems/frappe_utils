@@ -1,66 +1,147 @@
-import frappe
-from frappe import _
-
-from frappe_utils.common.common_user_permission import get_user_permissions
-
-from frappe_utils.frappe_perm_parser.frappe_orm_helper.frappe_sql_helper import (  # noqa: E501 isort: skip
+from frappe_utils.frappe_perm_parser.frappe_orm_helper.frappe_sql_helper import (  # noqa: 501 isort: skip
     get_linked_fields_and_doctypes_hash,
 )
-from frappe_utils.granular_permission.granular_permission_case import (  # noqa: E501 isort: skip
-    GranularPermissionCase,
-)
+
+import frappe
 
 
-class GranularPermissionValidator:
-    def __init__(self, doc):
-        self.doc = doc
-        self.custom_granular_permissions = get_user_permissions(
-            frappe.session.user
-        )  # noqa: 501
+def validate_perms(doc, ptype="read"):
+    permission_rules = get_permission_rules(doc)
 
-    def has_custom_granular_permission(self):
-        return (
-            True
-            if len(self.custom_granular_permissions.items()) != 0
-            else False  # noqa: E501
-        )
-
-    def validate_granular_perms(self, ptype="read"):
-        links = get_linked_fields_and_doctypes_hash(self.doc)
-
-        for key, value in links.items():
-            if not self.has_ptype_permission(key, value, ptype):
-                frappe.throw(
-                    _(
-                        "Requesting user has no granular {0} permission for Doctype {1}."  # noqa: E501
-                    ).format(ptype, key),
-                    frappe.PermissionError,
-                )  # noqa: E501
+    # return if no Permission Rule created
+    if not len(permission_rules):
         return True
 
-    def get_linked_field_doctype_hash(self, doc):
-        return get_linked_fields_and_doctypes_hash(doc)
+    link_fields = get_linked_fields_and_doctypes_hash(doc)
 
-    def has_ptype_permission(
-        self, linked_doctype_name, linked_doctype_field, ptype
-    ):  # noqa: E501
-        perm = self.custom_granular_permissions.get(linked_doctype_name)
-        is_valid = False
+    # temp fix
+    # remove self doctype if doc is submittable
+    # will need to ignore this in case of amend
+    if link_fields.get(doc.doctype) and ptype != "amend":
+        link_fields.pop(doc.doctype)
 
-        if not perm:
-            return True
+    hashmap = get_perm_rule_hash_map(permission_rules)
 
-        for value in perm:
-            if self.doc.get(linked_doctype_field) == value.get("doc"):
-                if value.get("custom_granular_permission_check") == 0:
-                    is_valid = True
+    for doctype, field in link_fields.items():
+        # need to improve for amend
+        if ptype == "amend":
+            validate_perms(doc, "create")
+            return
+        else:
+            if (doctype, doc.get(field)) not in hashmap.get(ptype, set()):
+                frappe.throw(
+                    (
+                        "Requesting user has no granular <b>{}</b> permission for Doctype <b>{}</b>."  # noqa: 501
+                    ).format(ptype, doc.doctype)
+                )
 
-                else:
-                    is_valid = GranularPermissionCase().has_ptype(
-                        ptype=ptype, doc=value
-                    )  # noqa: 501
 
-            if is_valid:
-                return is_valid
+def get_perm_rule_hash_map(permission_rules):
+    hash_map = {
+        "select": set(),
+        "read": set(),
+        "write": set(),
+        "create": set(),
+        "delete": set(),
+        "submit": set(),
+        "cancel": set(),
+        "amend": set(),
+    }
 
-        return is_valid
+    for permission_rule in permission_rules:
+        # get all Permission Rule Link child table config
+        # linked in Permission Rule DocType
+        rules = frappe.get_all(
+            "Permission Rule Link",
+            filters=[["parent", "in", permission_rule.name]],
+            fields=["link_doctype", "link_name"],
+        )
+
+        for rule in rules:
+            if permission_rule.granular_permission_select:
+                hash_map["select"].add(
+                    (rule["link_doctype"], rule["link_name"])
+                )  # noqa: 501
+
+            if permission_rule.granular_permission_read:
+                hash_map["read"].add(
+                    (rule["link_doctype"], rule["link_name"])
+                )  # noqa: 501
+
+            if permission_rule.granular_permission_write:
+                hash_map["write"].add(
+                    (rule["link_doctype"], rule["link_name"])
+                )  # noqa: 501
+
+            if permission_rule.granular_permission_create:
+                hash_map["create"].add(
+                    (rule["link_doctype"], rule["link_name"])
+                )  # noqa: 501
+
+            if permission_rule.granular_permission_delete:
+                hash_map["delete"].add(
+                    (rule["link_doctype"], rule["link_name"])
+                )  # noqa: 501
+
+            if permission_rule.granular_permission_submit:
+                hash_map["submit"].add(
+                    (rule["link_doctype"], rule["link_name"])
+                )  # noqa: 501
+
+            if permission_rule.granular_permission_cancel:
+                hash_map["cancel"].add(
+                    (rule["link_doctype"], rule["link_name"])
+                )  # noqa: 501
+
+            # need to be fixed
+            if permission_rule.granular_permission_amend:
+                hash_map["amend"].add(
+                    (rule["link_doctype"], rule["link_name"])
+                )  # noqa: 501
+
+    return hash_map
+
+
+def get_permission_rules(doc):
+    # get all User Permission Rule names
+    # based on session user and current doctype
+    user_permission_rules = frappe.get_list(
+        "User Permission Rule",
+        filters=[
+            ["user", "=", frappe.session.user],
+            ["for_doctype", "=", doc.doctype],
+        ],  # noqa: 501
+        pluck="name",
+    )
+
+    # get User Permission Rule Link child table
+    # linked to User Permission Rule
+    user_permission_rule_links = frappe.get_all(
+        "User Permission Rule Link",
+        filters=[["parent", "in", user_permission_rules]],
+        pluck="permission_rule",
+    )
+
+    # get all granular permissions config from User Permission
+    # linked in User Permission Rule
+    permission_rules = frappe.get_list(
+        "Permission Rule",
+        filters=[
+            ["name", "in", user_permission_rule_links],
+            ["granular_permission_check", "=", 1],
+        ],
+        fields=[
+            "name",
+            "granular_permission_check",
+            "granular_permission_select",
+            "granular_permission_read",
+            "granular_permission_write",
+            "granular_permission_create",
+            "granular_permission_delete",
+            "granular_permission_submit",
+            "granular_permission_cancel",
+            "granular_permission_amend",
+        ],
+    )
+
+    return permission_rules
