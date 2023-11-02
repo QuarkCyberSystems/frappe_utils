@@ -105,7 +105,7 @@ def get_perm_rule_hash_map(permission_rules):
 def get_permission_rules(doc):
     # get all User Permission Rule names
     # based on session user and current doctype
-    user_permission_rules = frappe.get_list(
+    user_permission_rules = frappe.get_all(
         "User Permission Rule",
         filters=[
             ["user", "=", frappe.session.user],
@@ -124,7 +124,7 @@ def get_permission_rules(doc):
 
     # get all granular permissions config from User Permission
     # linked in User Permission Rule
-    permission_rules = frappe.get_list(
+    permission_rules = frappe.get_all(
         "Permission Rule",
         filters=[
             ["name", "in", user_permission_rule_links],
