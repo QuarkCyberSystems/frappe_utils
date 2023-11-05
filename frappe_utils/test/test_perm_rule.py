@@ -1,6 +1,7 @@
 import unittest
 
 import frappe
+from frappe.exceptions import ValidationError
 
 # List to store the records and doctypes to be deleted
 # Sequence is IMPORTANT
@@ -372,3 +373,102 @@ class TestCompositeKey(unittest.TestCase):
             invoice_from_get_list,
             f"\n expected invoice should be {expected_invoice} but user can see {invoice_from_get_list}",  # noqa: E501
         )
+
+    def test_perm_rule_write(self):
+        # Create perm rules and assign to user
+        create_perm_rule(
+            "invoice rule 01",
+            "Custom Invoice",
+            ["customer 1", "warehouse 1", "location 1"],
+            [0, 0, 0, 0, 0, 0],  # can read
+        )
+        assign_perm_rule(
+            "newuser@gmail.com", "Custom Invoice", "invoice rule 01"  # noqa: E501
+        )
+
+        create_perm_rule(
+            "invoice rule 02",
+            "Custom Invoice",
+            ["customer 1", "warehouse 1", "location 2"],
+            [1, 0, 0, 0, 0, 0],  # can read & write
+        )
+        assign_perm_rule(
+            "newuser@gmail.com", "Custom Invoice", "invoice rule 02"  # noqa: E501
+        )
+
+        frappe.set_user(tear_down_data.get("User")[0])
+
+        invoice1_doc = frappe.get_doc("Custom Invoice", "invoice 1")
+        invoice2_doc = frappe.get_doc("Custom Invoice", "invoice 2")
+
+        try:
+            invoice2_doc.name1 = "invoice 002"
+            invoice2_doc.save()
+            frappe.db.commit()
+            self.assertTrue(True, "")
+
+        except ValidationError:
+            self.assertFalse(
+                True,
+                "Unable to edit record when 'write' permission is granted.",
+            )
+
+        else:
+            try:
+                invoice1_doc.name1 = "invoice 001"
+                invoice1_doc.save()
+                frappe.db.commit()
+                self.assertFalse(
+                    True,
+                    "It is able to edit record when 'write' permission is not granted.",  # noqa: E501
+                )
+
+            except Exception:
+                self.assertTrue(True, "")
+
+    def test_perm_rule_delete(self):
+        # Create perm rules and assign to user
+        create_perm_rule(
+            "invoice rule 01",
+            "Custom Invoice",
+            ["customer 1", "warehouse 1", "location 1"],
+            [0, 0, 0, 0, 0, 0],  # can read
+        )
+        assign_perm_rule(
+            "newuser@gmail.com", "Custom Invoice", "invoice rule 01"  # noqa: E501
+        )
+
+        create_perm_rule(
+            "invoice rule 02",
+            "Custom Invoice",
+            ["customer 1", "warehouse 1", "location 2"],
+            [0, 0, 1, 0, 0, 0],  # can read & delete
+        )
+        assign_perm_rule(
+            "newuser@gmail.com", "Custom Invoice", "invoice rule 02"  # noqa: E501
+        )
+
+        frappe.set_user(tear_down_data.get("User")[0])
+
+        try:
+            frappe.delete_doc("Custom Invoice", "invoice 2")
+            frappe.db.commit()
+            self.assertTrue(True, "")
+
+        except ValidationError:
+            self.assertFalse(
+                True,
+                "unable to delete record when 'delete' permission is granted.",  # noqa: E501
+            )
+
+        else:
+            try:
+                frappe.delete_doc("Custom Invoice", "invoice 1")
+                frappe.db.commit()
+                self.assertFalse(
+                    True,
+                    "It is able to delete record when 'delete' permission is not granted.",  # noqa: E501
+                )
+
+            except Exception:
+                self.assertTrue(True, "")
