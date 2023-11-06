@@ -93,15 +93,15 @@ function setDefaultPermissions(frm) {
 }
 
 function checkForDuplicates(frm) {
-  const permissionRuleLinksChild = frm.doc.permission_rule_links;
+  const permissionRuleLinks = frm.doc.permission_rule_links;
 
-  const permissionRuleLinkList = permissionRuleLinksChild.map(item => ({
+  const filteredLinks = permissionRuleLinks.map(item => ({
     link_doctype: item.link_doctype,
     link_name: item.link_name,
   }));
 
   const seen = new Set();
-  for (const item of permissionRuleLinkList) {
+  for (const item of filteredLinks) {
     const value = `${item.link_doctype}-${item.link_name}`;
     if (seen.has(value)) {
       frappe.throw(
