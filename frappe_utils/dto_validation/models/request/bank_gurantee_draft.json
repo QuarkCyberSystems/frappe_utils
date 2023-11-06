@@ -1,0 +1,29 @@
+{
+  "get_draft_details": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "entity_code": {
+        "type": "string"
+      },
+      "po_number": {
+        "type": "string"
+      },
+      "milestone_number": {
+        "type": "string"
+      },
+      "supplier_code": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "entity_code",
+      "po_number",
+      "milestone_number",
+      "supplier_code"
+    ]
+  }
+}
