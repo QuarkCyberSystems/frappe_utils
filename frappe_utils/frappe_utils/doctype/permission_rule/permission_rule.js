@@ -37,12 +37,7 @@ frappe.ui.form.on('Permission Rule', {
   },
 
   validate: function (frm) {
-    const permissionRuleLinksChild = frm.doc.permission_rule_links;
-    const permissionRuleLinkList = permissionRuleLinksChild.map(item => ({
-      link_doctype: item.link_doctype,
-      link_name: item.link_name,
-    }));
-    checkForDuplicates(permissionRuleLinkList);
+    checkForDuplicates(frm);
   },
 
   for_doctype: function (frm) {
@@ -97,9 +92,16 @@ function setDefaultPermissions(frm) {
   }
 }
 
-function checkForDuplicates(list) {
+function checkForDuplicates(frm) {
+  const permissionRuleLinksChild = frm.doc.permission_rule_links;
+
+  const permissionRuleLinkList = permissionRuleLinksChild.map(item => ({
+    link_doctype: item.link_doctype,
+    link_name: item.link_name,
+  }));
+
   const seen = new Set();
-  for (const item of list) {
+  for (const item of permissionRuleLinkList) {
     const value = `${item.link_doctype}-${item.link_name}`;
     if (seen.has(value)) {
       frappe.throw(
