@@ -7,6 +7,10 @@ frappe.ui.form.on('User Permission Rule', {
     setPermissionRuleFilters(frm);
   },
 
+  validate: function (frm) {
+    checkForDuplicates(frm);
+  },
+
   for_doctype: function (frm) {
     frm.clear_table('permission_rules');
     frm.add_child('permission_rules');
@@ -22,4 +26,27 @@ function setPermissionRuleFilters(frm) {
         filters: [['Permission Rule', 'for_doctype', '=', frm.doc.for_doctype]],
       };
     };
+}
+
+function checkForDuplicates(frm) {
+  const permissionRuleLinkChild = frm.doc.permission_rules;
+
+  const permissionRuleLinkFilteredList = permissionRuleLinkChild.map(item => ({
+    permission_rule: item.permission_rule,
+  }));
+
+  const seen = new Set();
+  for (const item of permissionRuleLinkFilteredList) {
+    const value = `${item.link_doctype}-${item.link_name}`;
+    if (seen.has(value)) {
+      frappe.throw(
+        /* eslint-disable */
+        __(
+          /* eslint-enable */
+          '<strong>Duplicate</strong> Permission Rule are <strong>not</strong> allowed',
+        ),
+      );
+    }
+    seen.add(value);
+  }
 }
