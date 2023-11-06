@@ -9,5 +9,8 @@ def dto_validation():
     payload = extract_payload()
 
     validate_schema(
-        "bank_guarantee_draft.get_draft_details", "query", payload, True  # noqa: E501
+        "bank_guarantee_draft.get_draft_details",
+        "query",
+        payload,
+        True,
     )
