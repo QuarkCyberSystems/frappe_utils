@@ -103,7 +103,7 @@ function checkForDuplicates(frm) {
   const seen = new Set();
   for (const item of filteredLinks) {
     const value = `${item.link_doctype}-${item.link_name}`;
-    if (seen.has(value)) {
+    if (value && seen.has(value)) {
       frappe.throw(
         /* eslint-disable */
         __(

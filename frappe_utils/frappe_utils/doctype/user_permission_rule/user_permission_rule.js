@@ -37,13 +37,13 @@ function checkForDuplicates(frm) {
 
   const seen = new Set();
   for (const item of filteredRule) {
-    const value = `${item.link_doctype}-${item.link_name}`;
-    if (seen.has(value)) {
+    const value = `${item.permission_rule}`;
+    if (value && seen.has(value)) {
       frappe.throw(
         /* eslint-disable */
         __(
           /* eslint-enable */
-          '<strong>Duplicate</strong> Permission Rule are <strong>not</strong> allowed',
+          '<strong>Duplicate</strong> Permission Rules are <strong>not</strong> allowed',
         ),
       );
     }
