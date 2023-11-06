@@ -29,14 +29,14 @@ function setPermissionRuleFilters(frm) {
 }
 
 function checkForDuplicates(frm) {
-  const permissionRuleLinkChild = frm.doc.permission_rules;
+  const permissionRule = frm.doc.permission_rules;
 
-  const permissionRuleLinkFilteredList = permissionRuleLinkChild.map(item => ({
+  const filteredRule = permissionRule.map(item => ({
     permission_rule: item.permission_rule,
   }));
 
   const seen = new Set();
-  for (const item of permissionRuleLinkFilteredList) {
+  for (const item of filteredRule) {
     const value = `${item.link_doctype}-${item.link_name}`;
     if (seen.has(value)) {
       frappe.throw(
