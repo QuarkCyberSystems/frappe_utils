@@ -46,8 +46,7 @@
       "fieldtype": "Table",
       "label": "Permission Rules",
       "options": "User Permission Rule Link",
-      "reqd": 1,
-      "set_only_once": 1
+      "reqd": 1
     },
     {
       "fieldname": "links",
@@ -59,7 +58,7 @@
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-10-23 15:57:13.475003",
+  "modified": "2023-11-06 19:32:49.176139",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "User Permission Rule",
