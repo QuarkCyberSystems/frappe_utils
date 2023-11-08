@@ -1,53 +1,35 @@
 import frappe
 
-from frappe_utils.test.helper.tear_down_helper import append_tear_down_doc
+from frappe_utils.test_helper.tear_down_helper import append_tear_down_doc
 
 state = {"bootstrap": False, "example_names": []}
 
 
 def __bootstrap_dependant():
-    bootstrap_customer()
+    pass
 
 
 def bootstrap_customer():
+
+    if state["bootstrap"]:
+        print("[bootstrap_customer] Customers already bootstrapped.")  # noqa: T001, 501
+        return
+    
     # Customer doctype
-    __bootstrap_dependant
+    __bootstrap_dependant()
 
     customer_doctype = frappe.get_doc(
         {
             "doctype": "DocType",
             "module": "Frappe Utils",
             "naming_rule": "Expression",
-            "autoname": "format:{first_name}",
+            "autoname": "format:{name1}",
             "fields": [
                 {
-                    "fieldname": "first_name",
-                    "label": "First Name",
+                    "fieldname": "name1",
+                    "label": "Name",
                     "fieldtype": "Data",
                     "reqd": 1,
-                },
-                {
-                    "fieldname": "last_name",
-                    "label": "Last Name",
-                    "fieldtype": "Data",
-                },
-                {
-                    "fieldname": "age",
-                    "label": "Age",
-                    "fieldtype": "Int",
-                },
-                {
-                    "default": "Male",
-                    "fieldname": "gender",
-                    "label": "Gender",
-                    "fieldtype": "Select",
-                    "options": "Male\nFemale\nOther",
-                },
-                {
-                    "fieldname": "composite_key",
-                    "fieldtype": "Data",
-                    "label": "Composite Key",
-                    "read_only": 1,
                 },
             ],
             "permissions": [
@@ -80,24 +62,16 @@ def spin_examples():
     examples = [
         {
             "doctype": "Custom Customer",
-            "first_name": "John",
-            "last_name": "Doe",
-            "age": 25,
-            "gender": "Male",
+            "name1": frappe.mock("first_name"),
         },
         {
             "doctype": "Custom Customer",
-            "first_name": "Hilary",
-            "last_name": "Clinton",
-            "age": 42,
-            "gender": "Female",
+            "name1": frappe.mock("first_name"),
+          
         },
         {
             "doctype": "Custom Customer",
-            "first_name": "Donald",
-            "last_name": "Trump",
-            "age": 55,
-            "gender": "Male",
+            "name1": frappe.mock("first_name"),
         },
     ]
 

@@ -1,11 +1,15 @@
 
 import frappe
 
-from frappe_utils.test.helper.tear_down_helper import append_tear_down_doc
-from frappe_utils.test.sandbox.customer.sandbox_customer_bootstrap import \
+from frappe_utils.test_helper.tear_down_helper import append_tear_down_doc
+
+from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import \
     bootstrap_customer
-from frappe_utils.test.sandbox.customer.sandbox_customer_bootstrap import \
+
+from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import \
     state as customer_state
+
+
 
 state = {"bootstrap": False, "example_names": []}
 
@@ -16,7 +20,7 @@ def __bootstrap_dependant():
 
 def bootstrap_invoice():
     if state["bootstrap"]:
-        print("[bootstrap_customer] Customers already bootstrapped.")  # noqa: T001, 501
+        print("[bootstrap_invoice] Invoice already bootstrapped.")  # noqa: T001, 501
         return
 
     __bootstrap_dependant()
@@ -27,42 +31,19 @@ def bootstrap_invoice():
             "doctype": "DocType",
             "module": "Frappe Utils",
             "naming_rule": "Expression",
-            "autoname": "format:{first_name}",
+            "autoname": "format:{name1}",
             "fields": [
                 {
-                    "fieldname": "first_name",
-                    "label": "First Name",
+                    "fieldname": "name1",
+                    "label": "Name",
                     "fieldtype": "Data",
                     "reqd": 1,
-                },
-                {
-                    "fieldname": "last_name",
-                    "label": "Last Name",
-                    "fieldtype": "Data",
-                },
-                {
-                    "fieldname": "age",
-                    "label": "Age",
-                    "fieldtype": "Int",
-                },
-                {
-                    "default": "Male",
-                    "fieldname": "gender",
-                    "label": "Gender",
-                    "fieldtype": "Select",
-                    "options": "Male\nFemale\nOther",
                 },
                 {
                     "fieldname": "customer",
                     "label": "Customer",
                     "fieldtype": "Link",
                     "options": "Custom Customer",
-                },
-                {
-                    "fieldname": "composite_key",
-                    "fieldtype": "Data",
-                    "label": "Composite Key",
-                    "read_only": 1,
                 },
             ],
             "permissions": [
@@ -94,28 +75,22 @@ def bootstrap_invoice():
 def spin_examples():
     examples = [
         {
-            "doctype": "Custom Customer",
-            "first_name": "John",
-            "last_name": "Doe",
-            "customer": customer_state["example_names"][0],
-            "age": 25,
-            "gender": "Male",
+            "doctype": "Custom Invoice",
+            "name1": frappe.get_mock("first_name"),
+            "customer": customer_state.get("example_names")[0]
+
         },
         {
             "doctype": "Custom Customer",
-            "first_name": "Hilary",
-            "last_name": "Clinton",
-            "customer": customer_state["example_names"][1],
-            "age": 42,
-            "gender": "Female",
+            "name1": frappe.get_mock("first_name"),
+            "customer": customer_state.get("example_names")[1]
+
         },
         {
             "doctype": "Custom Customer",
-            "first_name": "Donald",
-            "last_name": "Trump",
-            "customer": customer_state["example_names"][2],
-            "age": 55,
-            "gender": "Male",
+            "name1": frappe.get_mock("first_name"),
+            "customer": customer_state.get("example_names")[2]
+
         },
     ]
 

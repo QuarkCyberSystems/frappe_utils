@@ -2,8 +2,9 @@ import unittest
 
 import frappe
 
-from frappe_utils.test.helper.tear_down_helper import purge_tear_down
-from frappe_utils.test.helper.user_helper import create_user
+from frappe_utils.test_helper.tear_down_helper import purge_tear_down
+
+from frappe_utils.test_helper.user_helper import create_user
 
 
 class FrappeTesting(unittest.TestCase):
