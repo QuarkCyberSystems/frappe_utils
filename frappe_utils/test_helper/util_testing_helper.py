@@ -1,8 +1,11 @@
 import frappe
 
 # Sequence is IMPORTANT
-tear_down_data = {
-    # [KEY = Doctype Name]: Value = set of names
+state = {
+    # [KEY = Doctype Name]: Value = {
+    #   doc_names: [] array of created docs,
+    #   bootstrap: True/False,
+    # }
 }
 
 tear_down_sequece = set()
@@ -11,28 +14,28 @@ tear_down_sequece = set()
 class UtilTestingHelper:
     def initialize_tear_down_sequence(self, doc_names=[]):
         for key in doc_names:
-            if tear_down_data[key] & len(tear_down_data[key]) != 0:
-                tear_down_sequece.add(key)
-            else:
-                tear_down_data[key] = set(key)
+            tear_down_sequece.add(key)
+            if not state.get(key):
+                state[key] = {"doc_names": [], "bootstrap": False}
 
     def append_tear_down_doc(self, doctype, doc_name):
-        if tear_down_data[doctype] & len(tear_down_data[doctype]) != 0:
-            tear_down_data[doctype].append(doc_name)
+        if state[doctype] & len(state[doctype]) != 0:
+            state[doctype]["doc_names"].append(doc_name)
         else:
-            tear_down_data[doctype] = [doc_name]
+            state[doctype] = {"doc_names": [doc_name], "bootstrap": True}
+            tear_down_sequece.add(doctype)
 
     # DB Cleanup process
     def purge_tear_down(self):
         frappe.set_user("Administrator")
 
         for doctype in tear_down_sequece:
-            for doc_name in tear_down_data[doctype]:
+            for doc_name in state[doctype]["doc_names"]:
                 self.delete_doc(self, doctype, doc_name)
 
         # Remove all other doctypes
-        for doctype, doc_name_array in tear_down_data.items():
-            for doc_name in doc_name_array:
+        for doctype, doc_state in state.items():
+            for doc_name in doc_state["doc_names"]:
                 self.delete_doc(self, doctype, doc_name)
 
     # TODO: Append support for throw error
@@ -46,3 +49,6 @@ class UtilTestingHelper:
             )
             print(e)  # noqa: T001
             pass
+
+    def get_sample_doc_names(self, doctype):
+        return state[doctype]["doc_names"] if state.get(doctype) else list()

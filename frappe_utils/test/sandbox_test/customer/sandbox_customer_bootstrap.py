@@ -1,22 +1,20 @@
 import frappe
 
 from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
+from frappe_utils.test_helper.decorator import bootstrap_doctype, spin_examples  # type: ignore
 
-state = {"bootstrap": False, "example_names": []}
+__doctype = "Custom Customer"
 
 
 def __bootstrap_dependant():
     pass
 
 
-def bootstrap_customer():
-
-    if state["bootstrap"]:
-        print("[bootstrap_customer] Customers already bootstrapped.")  # noqa: T001, 501
-        return
-
+@bootstrap_doctype(__doctype)
+def bootstrap_customer(create_example=True):
     # Customer doctype
     __bootstrap_dependant()
+    __spin_examples() if create_example else True
 
     customer_doctype = frappe.get_doc(
         {
@@ -51,31 +49,25 @@ def bootstrap_customer():
         }
     )
 
-    customer_doctype.name = "Custom Customer"
+    customer_doctype.name = __doctype
     customer_doctype.insert()
 
     UtilTestingHelper().append_tear_down_doc("Doctype", customer_doctype.name)
-    state["bootstrap"] = True
 
 
-def spin_examples():
-    examples = [
+@spin_examples(__doctype)
+def __spin_examples():
+    return [
         {
-            "doctype": "Custom Customer",
+            "doctype": __doctype,
             "name1": frappe.mock("first_name"),
         },
         {
-            "doctype": "Custom Customer",
+            "doctype": __doctype,
             "name1": frappe.mock("first_name"),
         },
         {
-            "doctype": "Custom Customer",
+            "doctype": __doctype,
             "name1": frappe.mock("first_name"),
         },
     ]
-
-    for doc in examples:
-        new_doc = frappe.get_doc(doc)
-        new_doc.insert()
-        UtilTestingHelper().append_tear_down_doc("Custom Customer", new_doc.name)
-        state["example_names"].append(new_doc.name)
