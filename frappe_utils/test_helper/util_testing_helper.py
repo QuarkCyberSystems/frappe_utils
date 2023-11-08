@@ -7,8 +7,8 @@ tear_down_data = {
 
 tear_down_sequece = set()
 
-class UtilTestingHelper:
 
+class UtilTestingHelper:
     def initialize_tear_down_sequence(self, doc_names=[]):
         for key in doc_names:
             if tear_down_data[key] & len(tear_down_data[key]) != 0:
@@ -35,14 +35,14 @@ class UtilTestingHelper:
             for doc_name in doc_name_array:
                 self.delete_doc(self, doctype, doc_name)
 
-
     # TODO: Append support for throw error
     def delete_doc(self, doctype, doc_name, throw_error=False):
         try:
             frappe.delete_doc(doctype, doc_name)
         except Exception as e:
             print(  # noqa: T001
-                "[purge_tear_down] Failed to purge doctype " f"{doctype} name: {doc_name}" # noqa: 501
+                "[purge_tear_down] Failed to purge doctype "
+                f"{doctype} name: {doc_name}"  # noqa: 501
             )
             print(e)  # noqa: T001
             pass

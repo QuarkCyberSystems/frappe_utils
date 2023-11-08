@@ -1,15 +1,10 @@
-
 import frappe
-
-from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
 
 from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import \
     bootstrap_customer
-
 from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import \
     state as customer_state
-
-
+from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
 
 state = {"bootstrap": False, "example_names": []}
 
@@ -77,20 +72,17 @@ def spin_examples():
         {
             "doctype": "Custom Invoice",
             "name1": frappe.get_mock("first_name"),
-            "customer": customer_state.get("example_names")[0]
-
+            "customer": customer_state.get("example_names")[0],
         },
         {
             "doctype": "Custom Customer",
             "name1": frappe.get_mock("first_name"),
-            "customer": customer_state.get("example_names")[1]
-
+            "customer": customer_state.get("example_names")[1],
         },
         {
             "doctype": "Custom Customer",
             "name1": frappe.get_mock("first_name"),
-            "customer": customer_state.get("example_names")[2]
-
+            "customer": customer_state.get("example_names")[2],
         },
     ]
 

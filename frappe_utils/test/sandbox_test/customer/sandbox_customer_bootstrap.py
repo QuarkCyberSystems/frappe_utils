@@ -4,6 +4,7 @@ from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
 
 state = {"bootstrap": False, "example_names": []}
 
+
 def __bootstrap_dependant():
     pass
 
@@ -13,7 +14,7 @@ def bootstrap_customer():
     if state["bootstrap"]:
         print("[bootstrap_customer] Customers already bootstrapped.")  # noqa: T001, 501
         return
-    
+
     # Customer doctype
     __bootstrap_dependant()
 
@@ -66,7 +67,6 @@ def spin_examples():
         {
             "doctype": "Custom Customer",
             "name1": frappe.mock("first_name"),
-          
         },
         {
             "doctype": "Custom Customer",
