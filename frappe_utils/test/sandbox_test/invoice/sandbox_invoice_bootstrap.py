@@ -1,7 +1,7 @@
 
 import frappe
 
-from frappe_utils.test_helper.tear_down_helper import append_tear_down_doc
+from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
 
 from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import \
     bootstrap_customer
@@ -68,7 +68,7 @@ def bootstrap_invoice():
     invoice_doctype.name = "Custom Invoice"
     invoice_doctype.insert()
 
-    append_tear_down_doc("Doctype", invoice_doctype.name)
+    UtilTestingHelper().append_tear_down_doc("Doctype", invoice_doctype.name)
     state["bootstrap"] = True
 
 
@@ -97,5 +97,5 @@ def spin_examples():
     for doc in examples:
         new_doc = frappe.get_doc(doc)
         new_doc.insert()
-        append_tear_down_doc("Custom Invoice", new_doc.name)
+        UtilTestingHelper().append_tear_down_doc("Custom Invoice", new_doc.name)
         state["example_names"].append(new_doc.name)

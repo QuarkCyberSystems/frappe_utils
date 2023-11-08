@@ -1,6 +1,6 @@
 import frappe
 
-from frappe_utils.test.helper.tear_down_helper import append_tear_down_doc
+from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
 
 
 def create_user(name, email, roles=[{"role": "System Manager"}]):
@@ -15,4 +15,4 @@ def create_user(name, email, roles=[{"role": "System Manager"}]):
     user_doc.insert()
     if user_doc.first_name != "Anonymous":
         # Do not delete the Dummy User
-        append_tear_down_doc("User", user_doc.email)
+        UtilTestingHelper().append_tear_down_doc("User", user_doc.email)

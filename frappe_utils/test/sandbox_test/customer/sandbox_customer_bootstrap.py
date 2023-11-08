@@ -1,9 +1,8 @@
 import frappe
 
-from frappe_utils.test_helper.tear_down_helper import append_tear_down_doc
+from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
 
 state = {"bootstrap": False, "example_names": []}
-
 
 def __bootstrap_dependant():
     pass
@@ -54,7 +53,7 @@ def bootstrap_customer():
     customer_doctype.name = "Custom Customer"
     customer_doctype.insert()
 
-    append_tear_down_doc("Doctype", customer_doctype.name)
+    UtilTestingHelper().append_tear_down_doc("Doctype", customer_doctype.name)
     state["bootstrap"] = True
 
 
@@ -78,5 +77,5 @@ def spin_examples():
     for doc in examples:
         new_doc = frappe.get_doc(doc)
         new_doc.insert()
-        append_tear_down_doc("Custom Customer", new_doc.name)
+        UtilTestingHelper().append_tear_down_doc("Custom Customer", new_doc.name)
         state["example_names"].append(new_doc.name)
