@@ -6,11 +6,31 @@ from frappe.model.document import Document
 
 
 class UserPermissionRule(Document):
-    def before_save(self):
+    def before_insert(self):
         create_user_permissions(self)
 
     def after_delete(self):
         delete_linked_user_permissions(self)
+
+    def before_save(self):
+        if self.is_new():
+            return
+
+        purge_links(self)
+        delete_linked_user_permissions(self)
+        self.links = []
+        create_user_permissions(self)
+        save_links(self)
+
+
+def save_links(self):
+    for doc in self.links:
+        doc.save()
+
+
+def purge_links(self):
+    for doc in self.links:
+        frappe.delete_doc(doctype=doc.get("doctype"), name=doc.get("name"))
 
 
 def create_user_permissions(self):
@@ -18,7 +38,6 @@ def create_user_permissions(self):
         perm_rule = frappe.get_cached_doc(
             "Permission Rule", rule.permission_rule
         )  # noqa: 501
-
         for perm_rule_links in perm_rule.permission_rule_links:
             user_perm = get_user_permission_values(self, perm_rule_links)
 
