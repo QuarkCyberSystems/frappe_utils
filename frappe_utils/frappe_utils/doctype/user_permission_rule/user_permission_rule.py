@@ -13,7 +13,7 @@ class UserPermissionRule(Document):
         delete_linked_user_permissions(self)
 
     def on_update(self):
-        if isinstance(self.is_new(), bool):
+        if isinstance(self.is_new(), bool) and not self.is_new:
             return
 
         purge_links(self)
