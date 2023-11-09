@@ -5,6 +5,7 @@ import sys
 import click
 import frappe
 from frappe import get_module
+from frappe.api import get_request_form_data
 from frappe.commands import pass_context
 from frappe.core.doctype.language.language import sync_languages
 from frappe.core.doctype.scheduled_job_type.scheduled_job_type import sync_jobs
@@ -88,10 +89,10 @@ def migrate_app(
             raise SiteNotSpecifiedError
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def sync_masters_api():
     frappe.only_for("System Manager")
-    context = frappe.request.data
+    context = get_request_form_data()
     execute_sync_masters(context)
 
 
