@@ -64,7 +64,7 @@ def bootstrap_invoice(create_example=True):
     invoice_doctype.insert()
 
     helper.append_tear_down_doc("DocType", invoice_doctype.name)
-    __spin_examples() if create_example else True
+    True if create_example == False else __spin_examples()
 
 
 @spin_examples(__doctype)
@@ -72,17 +72,17 @@ def __spin_examples():
     return [
         {
             "doctype": __doctype,
-            "name1": frappe.get_mock("first_name"),
+            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
             "customer": helper.get_sample_doc_names("Custom Customer")[0],
         },
         {
             "doctype": __doctype,
-            "name1": frappe.get_mock("first_name"),
+            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
             "customer": helper.get_sample_doc_names("Custom Customer")[1],
         },
         {
             "doctype": __doctype,
-            "name1": frappe.get_mock("first_name"),
+            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
             "customer": helper.get_sample_doc_names("Custom Customer")[2],
         },
     ]

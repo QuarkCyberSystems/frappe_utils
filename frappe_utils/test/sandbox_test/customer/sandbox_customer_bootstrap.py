@@ -55,22 +55,24 @@ def bootstrap_customer(create_example=True):
     customer_doctype.insert()
 
     helper.append_tear_down_doc("DocType", customer_doctype.name)
-    __spin_examples() if create_example else True
+    print("=========================call spin example=========================",__doctype, create_example)
+    True if create_example == False else __spin_examples()
 
 
 @spin_examples(__doctype)
 def __spin_examples():
+    print("=========================spin example=========================",__doctype)
     return [
         {
             "doctype": __doctype,
-            "name1": frappe.mock("first_name"),
+            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
         },
         {
             "doctype": __doctype,
-            "name1": frappe.mock("first_name"),
+            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
         },
         {
             "doctype": __doctype,
-            "name1": frappe.mock("first_name"),
+            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
         },
     ]

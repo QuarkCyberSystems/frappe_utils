@@ -26,17 +26,15 @@ def bootstrap_doctype(doctype) -> Callable:
 def spin_examples(doctype) -> Callable:
     def decorator(func):
         def wrapper(method=None):
-            @wraps(func)
-            def create_docs():
-                docs = func(method)
-                for doc in docs:
-                    new_doc = frappe.get_doc(doc)
-                    new_doc.insert()
-                    UtilTestingHelper().append_tear_down_doc(doctype, new_doc.name)
+            print("================here=======================", )
+            docs = func()
+            print("================create example=======================", docs)
+            for doc in docs:
+                new_doc = frappe.get_doc(doc)
+                new_doc.insert()
+                UtilTestingHelper().append_tear_down_doc(doctype, new_doc.name)
 
-                return True
-
-            return create_docs
+            return True
 
         return wrapper
 
