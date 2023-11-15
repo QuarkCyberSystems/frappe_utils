@@ -1,9 +1,12 @@
 import frappe
 
+from frappe_utils.test_helper.decorator import (  # type: ignore
+    bootstrap_doctype, spin_examples)
 from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
-from frappe_utils.test_helper.decorator import bootstrap_doctype, spin_examples  # type: ignore
 
 __doctype = "Custom Customer"
+
+helper = UtilTestingHelper()
 
 
 def __bootstrap_dependant():
@@ -12,10 +15,9 @@ def __bootstrap_dependant():
 
 @bootstrap_doctype(__doctype)
 def bootstrap_customer(create_example=True):
-    # Customer doctype
     __bootstrap_dependant()
-    __spin_examples() if create_example else True
 
+    # Customer doctype
     customer_doctype = frappe.get_doc(
         {
             "doctype": "DocType",
@@ -52,7 +54,8 @@ def bootstrap_customer(create_example=True):
     customer_doctype.name = __doctype
     customer_doctype.insert()
 
-    UtilTestingHelper().append_tear_down_doc("Doctype", customer_doctype.name)
+    helper.append_tear_down_doc("DocType", customer_doctype.name)
+    __spin_examples() if create_example else True
 
 
 @spin_examples(__doctype)

@@ -19,7 +19,7 @@ class UtilTestingHelper:
                 state[key] = {"doc_names": [], "bootstrap": False}
 
     def append_tear_down_doc(self, doctype, doc_name):
-        if state[doctype] & len(state[doctype]) != 0:
+        if state.get(doctype) and len(state[doctype]) != 0:
             state[doctype]["doc_names"].append(doc_name)
         else:
             state[doctype] = {"doc_names": [doc_name], "bootstrap": True}

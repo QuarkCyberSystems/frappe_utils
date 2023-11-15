@@ -2,25 +2,25 @@ import frappe
 
 from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import \
     bootstrap_customer
-from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import \
-    state as customer_state
+from frappe_utils.test_helper.decorator import (  # type: ignore
+    bootstrap_doctype, spin_examples)
 from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
 
-state = {"bootstrap": False, "example_names": []}
+__doctype = "Custom Invoice"
+
+helper = UtilTestingHelper()
 
 
 def __bootstrap_dependant():
     bootstrap_customer()
 
 
-def bootstrap_invoice():
-    if state["bootstrap"]:
-        print("[bootstrap_invoice] Invoice already bootstrapped.")  # noqa: T001, 501
-        return
+@bootstrap_doctype(__doctype)
+def bootstrap_invoice(create_example=True):
 
     __bootstrap_dependant()
 
-    # Customer doctype
+    # Invoice doctype
     invoice_doctype = frappe.get_doc(
         {
             "doctype": "DocType",
@@ -60,34 +60,29 @@ def bootstrap_invoice():
         }
     )
 
-    invoice_doctype.name = "Custom Invoice"
+    invoice_doctype.name = __doctype
     invoice_doctype.insert()
 
-    UtilTestingHelper().append_tear_down_doc("Doctype", invoice_doctype.name)
-    state["bootstrap"] = True
+    helper.append_tear_down_doc("DocType", invoice_doctype.name)
+    __spin_examples() if create_example else True
 
 
-def spin_examples():
-    examples = [
+@spin_examples(__doctype)
+def __spin_examples():
+    return [
         {
-            "doctype": "Custom Invoice",
+            "doctype": __doctype,
             "name1": frappe.get_mock("first_name"),
-            "customer": customer_state.get("example_names")[0],
+            "customer": helper.get_sample_doc_names("Custom Customer")[0],
         },
         {
-            "doctype": "Custom Customer",
+            "doctype": __doctype,
             "name1": frappe.get_mock("first_name"),
-            "customer": customer_state.get("example_names")[1],
+            "customer": helper.get_sample_doc_names("Custom Customer")[1],
         },
         {
-            "doctype": "Custom Customer",
+            "doctype": __doctype,
             "name1": frappe.get_mock("first_name"),
-            "customer": customer_state.get("example_names")[2],
+            "customer": helper.get_sample_doc_names("Custom Customer")[2],
         },
     ]
-
-    for doc in examples:
-        new_doc = frappe.get_doc(doc)
-        new_doc.insert()
-        UtilTestingHelper().append_tear_down_doc("Custom Invoice", new_doc.name)
-        state["example_names"].append(new_doc.name)
