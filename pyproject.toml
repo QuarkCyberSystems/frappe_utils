@@ -8,7 +8,10 @@ requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
 license = { file="license.txt" }
-dependencies = []
+dependencies = [
+    "boto3>=1.18.49,<=1.28.79",
+    "botocore>=1.21.65,<=1.31.78",
+]
 
 [build-system]
 requires = ["flit_core >=3.4,<4"]
