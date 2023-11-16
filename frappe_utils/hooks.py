@@ -20,19 +20,13 @@ doc_events = {
         "before_validate": "frappe_utils.doc_events_hooks.user_permission.before_validate"  # noqa: 501
     },
     "File": {
-        "after_insert": "frappe_s3_attachment.controller.file_upload_to_s3",
-        "on_trash": "frappe_s3_attachment.controller.delete_from_cloud",
+        "after_insert": "frappe_utils.controller.file_upload_to_s3",
+        "on_trash": "frappe_utils.controller.delete_from_cloud",
     },
 }
 
 doctype_js = {
     "User Permission": "public/js/user_permission.js",
-}
-
-doctype_list_js = {
-    "S3 Attachment Settings": [
-        "frappe_s3_attachment/doctype/s3_attachment_settings/s3_attachment_settings.js"  # noqa: E501
-    ]
 }
 
 
