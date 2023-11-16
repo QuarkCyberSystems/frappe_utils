@@ -5,8 +5,11 @@ from typing_extensions import NotRequired
 
 from frappe_utils.auth import throw_invalid_request
 from frappe_utils.common.util import deep_merge
-from frappe_utils.request_validator.common_function import (RequestAttributes,
-                                                            get_frappe_request)
+
+from frappe_utils.request_validator.common_function import (  # isort: skip
+    RequestAttributes,
+    get_frappe_request,
+)
 
 
 class Config(TypedDict):
@@ -22,7 +25,7 @@ def __get_validator_error_message(e: ValidationError) -> str:
 
     for field, errors in e.messages.items():
         error_messages.append(
-            f"Field: {field}, Errors: {', '.join(errors) if type(errors) is str else errors}"
+            f"Field: {field}, Errors: {', '.join(errors) if type(errors) is str else errors}"  # noqa: E501
         )
 
     return "\n".join(error_messages)
