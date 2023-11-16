@@ -19,6 +19,10 @@ doc_events = {
     "User Permission": {
         "before_validate": "frappe_utils.doc_events_hooks.user_permission.before_validate"  # noqa: 501
     },
+    "File": {
+        "after_insert": "frappe_utils.controller.file_upload_to_s3",
+        "on_trash": "frappe_utils.controller.delete_from_cloud",
+    },
 }
 
 doctype_js = {
