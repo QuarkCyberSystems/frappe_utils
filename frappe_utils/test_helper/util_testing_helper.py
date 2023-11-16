@@ -23,30 +23,30 @@ class UtilTestingHelper:
             state[doctype]["doc_names"].append(doc_name)
         else:
             state[doctype] = {"doc_names": [doc_name], "bootstrap": True}
-            tear_down_sequece.append(doctype) if doctype not in tear_down_sequece else True
+            tear_down_sequece.append(
+                doctype
+            ) if doctype not in tear_down_sequece else True
 
     # DB Cleanup process
     def purge_tear_down(self):
         frappe.set_user("Administrator")
-        print("=================teardown sequecne======================]", tear_down_sequece)
 
         # Remove any defined sequence
         for doctype in reversed(list(tear_down_sequece)):
-            if(doctype != "DocType"):
+            if doctype != "DocType":
                 for doc_name in state[doctype]["doc_names"]:
                     self.delete_doc(doctype, doc_name)
 
         # Remove all other doctypes
         for doctype, doc_state in state.items().__reversed__():
-            if(doctype != "DocType"):
+            if doctype != "DocType":
                 for doc_name in doc_state["doc_names"]:
                     self.delete_doc(doctype, doc_name)
-        
+
         # Remove any create doctype
         if state.get("DocType"):
             for doc_name in state["DocType"]["doc_names"]:
                 self.delete_doc(doctype, doc_name)
-
 
     # TODO: Append support for throw error
     def delete_doc(self, doctype, doc_name, throw_error=False):

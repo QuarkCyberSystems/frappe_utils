@@ -1,17 +1,18 @@
-from functools import wraps
 from typing import Callable
 
 import frappe
 
-from frappe_utils.test_helper.util_testing_helper import (UtilTestingHelper,
-                                                          state)
+from frappe_utils.test_helper.util_testing_helper import (  # noqa: E501 #isort: skip
+    UtilTestingHelper,
+    state,
+)
 
 
 def bootstrap_doctype(doctype) -> Callable:
     def decorator(func):
         def wrapper(method=None):
-            if state.get(doctype) and state[doctype]["bootstrap"] == True:
-                print(
+            if state.get(doctype) and state[doctype]["bootstrap"] is True:
+                print(  # noqa: T001
                     f"[bootstrap_doctype] {doctype} already bootstrapped."
                 )  # noqa: T001, 501
                 return
@@ -26,9 +27,7 @@ def bootstrap_doctype(doctype) -> Callable:
 def spin_examples(doctype) -> Callable:
     def decorator(func):
         def wrapper(method=None):
-            print("================here=======================", )
             docs = func()
-            print("================create example=======================", docs)
             for doc in docs:
                 new_doc = frappe.get_doc(doc)
                 new_doc.insert()

@@ -1,8 +1,11 @@
 import frappe
 
-from frappe_utils.test_helper.decorator import (  # type: ignore
-    bootstrap_doctype, spin_examples)
 from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
+
+from frappe_utils.test_helper.decorator import (  # type: ignore #isort: skip
+    bootstrap_doctype,
+    spin_examples,
+)
 
 __doctype = "Custom Customer"
 
@@ -55,24 +58,28 @@ def bootstrap_customer(create_example=True):
     customer_doctype.insert()
 
     helper.append_tear_down_doc("DocType", customer_doctype.name)
-    print("=========================call spin example=========================",__doctype, create_example)
-    True if create_example == False else __spin_examples()
+    True if create_example is False else __spin_examples()
 
 
 @spin_examples(__doctype)
 def __spin_examples():
-    print("=========================spin example=========================",__doctype)
     return [
         {
             "doctype": __doctype,
-            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
+            "name1": "{} {}".format(
+                frappe.mock("first_name"), frappe.mock("iana_id")  # noqa: E501
+            ),
         },
         {
             "doctype": __doctype,
-            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
+            "name1": "{} {}".format(
+                frappe.mock("first_name"), frappe.mock("iana_id")  # noqa: E501
+            ),
         },
         {
             "doctype": __doctype,
-            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
+            "name1": "{} {}".format(
+                frappe.mock("first_name"), frappe.mock("iana_id")  # noqa: E501
+            ),
         },
     ]

@@ -1,10 +1,15 @@
 import frappe
 
-from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import \
-    bootstrap_customer
-from frappe_utils.test_helper.decorator import (  # type: ignore
-    bootstrap_doctype, spin_examples)
 from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
+
+from frappe_utils.test_helper.decorator import (  # type: ignore #isort: skip
+    bootstrap_doctype,
+    spin_examples,
+)
+
+from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import (  # noqa: E501 #isort: skip
+    bootstrap_customer,
+)
 
 __doctype = "Custom Invoice"
 
@@ -17,7 +22,6 @@ def __bootstrap_dependant():
 
 @bootstrap_doctype(__doctype)
 def bootstrap_invoice(create_example=True):
-
     __bootstrap_dependant()
 
     # Invoice doctype
@@ -64,7 +68,7 @@ def bootstrap_invoice(create_example=True):
     invoice_doctype.insert()
 
     helper.append_tear_down_doc("DocType", invoice_doctype.name)
-    True if create_example == False else __spin_examples()
+    True if create_example is False else __spin_examples()
 
 
 @spin_examples(__doctype)
@@ -72,17 +76,23 @@ def __spin_examples():
     return [
         {
             "doctype": __doctype,
-            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
+            "name1": "{} {}".format(
+                frappe.mock("first_name"), frappe.mock("iana_id")  # noqa: E501
+            ),
             "customer": helper.get_sample_doc_names("Custom Customer")[0],
         },
         {
             "doctype": __doctype,
-            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
+            "name1": "{} {}".format(
+                frappe.mock("first_name"), frappe.mock("iana_id")  # noqa: E501
+            ),
             "customer": helper.get_sample_doc_names("Custom Customer")[1],
         },
         {
             "doctype": __doctype,
-            "name1": "{0} {1}".format(frappe.mock("first_name"), frappe.mock("iana_id")),
+            "name1": "{} {}".format(
+                frappe.mock("first_name"), frappe.mock("iana_id")  # noqa: E501
+            ),
             "customer": helper.get_sample_doc_names("Custom Customer")[2],
         },
     ]
