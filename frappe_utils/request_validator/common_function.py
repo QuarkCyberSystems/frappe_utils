@@ -1,0 +1,19 @@
+import frappe
+from enum import Enum
+from frappe.api import get_request_form_data
+
+class RequestAttributes(Enum):
+    def __str__(self):
+        return str(self.value)
+
+    body="body"
+    request="request"
+    query="query"
+    user="user"
+
+def get_frappe_request():
+    return {
+        RequestAttributes.body: get_request_form_data(),
+        RequestAttributes.query: frappe.request.args if frappe.request.args else {},
+        RequestAttributes.user: frappe.session.user if frappe.session.user else None,
+    }
