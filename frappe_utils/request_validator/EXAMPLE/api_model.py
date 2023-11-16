@@ -1,12 +1,16 @@
-from marshmallow import Schema, fields, validates_schema, ValidationError
+from marshmallow import Schema, ValidationError, fields, validates_schema
+
 
 class AddressSchema(Schema):
     street = fields.Str(required=True, validate=lambda s: len(s) > 0)
     city = fields.Str(required=True, validate=lambda s: len(s) > 0)
     zip_code = fields.Str(required=True, validate=lambda s: len(s) > 0)
 
+
 class PersonSchema(Schema):
-    name = fields.Str(required=True,)
+    name = fields.Str(
+        required=True,
+    )
     age = fields.Int(required=True)
     email = fields.Email(required=True)
     addresses = fields.List(fields.Nested(AddressSchema), required=True)
@@ -22,13 +26,10 @@ class PersonSchemaCustom(Schema):
     # Custom validation for any field
     @validates_schema
     def validate_addresses(self, data, **kwargs):
-        addresses = data.get('addresses')
+        addresses = data.get("addresses")
         if not addresses or len(addresses) == 0:
-            raise ValidationError('Addresses must not be empty')
-        
+            raise ValidationError("Addresses must not be empty")
+
     # To allow fields that are not defined in schema
     class Meta:
         unknown = True
-
-
- 

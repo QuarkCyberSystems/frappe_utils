@@ -1,15 +1,18 @@
-import frappe
 from enum import Enum
+
+import frappe
 from frappe.api import get_request_form_data
+
 
 class RequestAttributes(Enum):
     def __str__(self):
         return str(self.value)
 
-    body="body"
-    request="request"
-    query="query"
-    user="user"
+    body = "body"
+    request = "request"
+    query = "query"
+    user = "user"
+
 
 def get_frappe_request():
     return {
