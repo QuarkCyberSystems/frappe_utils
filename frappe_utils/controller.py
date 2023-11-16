@@ -243,7 +243,7 @@ def file_upload_to_s3(doc, method):
         )
 
         if doc.is_private:
-            method = "frappe_s3_attachment.controller.generate_file"
+            method = "frappe_utils.controller.generate_file"
             file_url = f"""/api/method/{method}?key={key}&file_name={doc.file_name}"""  # noqa: E501
         else:
             file_url = "{}/{}/{}".format(
@@ -311,7 +311,7 @@ def upload_existing_files_s3(name, file_name):
         )
 
         if doc.is_private:
-            method = "frappe_s3_attachment.controller.generate_file"
+            method = "frappe_utils.controller.generate_file"
             file_url = f"""/api/method/{method}?key={key}"""
         else:
             file_url = "{}/{}/{}".format(
@@ -333,7 +333,7 @@ def s3_file_regex_match(file_url):
     Match the public file regex match.
     """
     return re.match(
-        r"^(https:|/api/method/frappe_s3_attachment.controller.generate_file)",  # noqa: E501
+        r"^(https:|/api/method/frappe_utils.controller.generate_file)",  # noqa: E501
         file_url,
     )
 
