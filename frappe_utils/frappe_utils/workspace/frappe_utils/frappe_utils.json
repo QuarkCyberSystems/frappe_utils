@@ -1,6 +1,6 @@
 {
   "charts": [],
-  "content": "[{\"id\":\"lt9V4ICu4n\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Frappe Utils</span>\",\"col\":12}},{\"id\":\"O_H70kX2cj\",\"type\":\"card\",\"data\":{\"card_name\":\"Doctype\",\"col\":4}},{\"id\":\"C9vj4NEa2F\",\"type\":\"card\",\"data\":{\"card_name\":\"Granular Permission\",\"col\":4}}]",
+  "content": "[{\"id\":\"lt9V4ICu4n\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Frappe Utils</span>\",\"col\":12}},{\"id\":\"O_H70kX2cj\",\"type\":\"card\",\"data\":{\"card_name\":\"Doctype\",\"col\":4}},{\"id\":\"C9vj4NEa2F\",\"type\":\"card\",\"data\":{\"card_name\":\"Granular Permission\",\"col\":4}},{\"id\":\"i4IVNBFRXP\",\"type\":\"card\",\"data\":{\"card_name\":\"S3 Integration\",\"col\":4}}]",
   "creation": "2023-11-16 19:24:30.829246",
   "custom_blocks": [],
   "docstatus": 0,
@@ -15,20 +15,38 @@
     {
       "hidden": 0,
       "is_query_report": 0,
-      "label": "Doctype",
-      "link_count": 4,
+      "label": "Granular Permission",
+      "link_count": 2,
       "onboard": 0,
       "type": "Card Break"
     },
     {
       "hidden": 0,
       "is_query_report": 0,
-      "label": "S3 Attachments",
+      "label": "Permission Rule",
       "link_count": 0,
-      "link_to": "S3 File Attachment",
+      "link_to": "Permission Rule",
       "link_type": "DocType",
       "onboard": 0,
       "type": "Link"
+    },
+    {
+      "hidden": 0,
+      "is_query_report": 0,
+      "label": "User Permission Rule",
+      "link_count": 0,
+      "link_to": "User Permission Rule",
+      "link_type": "DocType",
+      "onboard": 0,
+      "type": "Link"
+    },
+    {
+      "hidden": 0,
+      "is_query_report": 0,
+      "label": "Doctype",
+      "link_count": 3,
+      "onboard": 0,
+      "type": "Card Break"
     },
     {
       "hidden": 0,
@@ -63,7 +81,7 @@
     {
       "hidden": 0,
       "is_query_report": 0,
-      "label": "Granular Permission",
+      "label": "S3 Integration",
       "link_count": 2,
       "onboard": 0,
       "type": "Card Break"
@@ -71,9 +89,9 @@
     {
       "hidden": 0,
       "is_query_report": 0,
-      "label": "Permission Rule",
+      "label": "S3 File Attachments",
       "link_count": 0,
-      "link_to": "Permission Rule",
+      "link_to": "S3 File Attachment",
       "link_type": "DocType",
       "onboard": 0,
       "type": "Link"
@@ -81,15 +99,15 @@
     {
       "hidden": 0,
       "is_query_report": 0,
-      "label": "User Permission Rule",
+      "label": "S3 Backup Settings",
       "link_count": 0,
-      "link_to": "User Permission Rule",
+      "link_to": "S3 Backup Settings",
       "link_type": "DocType",
       "onboard": 0,
       "type": "Link"
     }
   ],
-  "modified": "2023-11-16 19:49:25.576752",
+  "modified": "2023-11-17 09:30:11.814881",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Frappe Utils",
