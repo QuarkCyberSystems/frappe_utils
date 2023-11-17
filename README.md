@@ -22,12 +22,12 @@ bench --site YOUR_SITE migrate
 
 ## Table of Contents
 
-- [Paginated Child Tables](https://frappe-manual-castlecraft-b249c70d8b6d99bd095c0ef03e4a3115a94f5.gitlab.io/feature-and-extensions/doctypes/paginated-child-table)
-- [Frappe Permission Parser](https://frappe-manual-castlecraft-b249c70d8b6d99bd095c0ef03e4a3115a94f5.gitlab.io/feature-and-extensions/code/frappe-perm-parser)
-- [Single App Migration](https://frappe-manual-castlecraft-b249c70d8b6d99bd095c0ef03e4a3115a94f5.gitlab.io/feature-and-extensions/code/single-app-migration)
-- [Sync Masters](https://frappe-manual-castlecraft-b249c70d8b6d99bd095c0ef03e4a3115a94f5.gitlab.io/feature-and-extensions/doctypes/master-meta-and-migration/#sync-masters)
-- [Custom Auth Provider (SSO)](https://frappe-manual-castlecraft-b249c70d8b6d99bd095c0ef03e4a3115a94f5.gitlab.io/feature-and-extensions/authorization/custom-auth)
-- [Composite Key](https://frappe-manual-castlecraft-b249c70d8b6d99bd095c0ef03e4a3115a94f5.gitlab.io/feature-and-extensions/doctypes/composite-key)
+- [Paginated Child Tables](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/doctypes/paginated-child-table)
+- [Frappe Permission Parser](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/code/frappe-perm-parser)
+- [Single App Migration](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/code/single-app-migration)
+- [Sync Masters](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/doctypes/master-meta-and-migration/#sync-masters)
+- [Custom Auth Provider (SSO)](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/authorization/custom-auth)
+- [Composite Key](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/doctypes/composite-key)
 
 ## License
 
