@@ -6,18 +6,20 @@
   "doctype": "DocType",
   "editable_grid": 1,
   "engine": "InnoDB",
-  "field_order": ["site_name"],
+  "field_order": ["is_active"],
   "fields": [
     {
-      "fieldname": "site_name",
-      "fieldtype": "Data",
-      "label": "Site Name"
+      "default": "0",
+      "fieldname": "is_active",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "label": "Is Active"
     }
   ],
   "index_web_pages_for_search": 1,
   "issingle": 1,
   "links": [],
-  "modified": "2023-11-20 13:14:07.618459",
+  "modified": "2023-11-20 14:16:55.559394",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Frappe Util Settings",
