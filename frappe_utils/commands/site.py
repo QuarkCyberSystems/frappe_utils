@@ -103,10 +103,12 @@ def sync_masters(context):
 
 
 def execute_sync_masters(context):
-    for site in context.get("sites"):
-        if site:
-            frappe.init(site=site)
-            frappe.connect()
+    sites = context.get("sites")
+    if not sites:
+        sites = [frappe.local.site]
+    for site in sites:
+        frappe.init(site=site)
+        frappe.connect()
 
         click.secho(f"Syncing Masters on {site}", fg="green")
 
@@ -123,9 +125,6 @@ def execute_sync_masters(context):
                     app, "masters", fname
                 )  # noqa: 501
                 process_doctype_folder(doctype_folder_name)
-
-    if not context.get("sites"):
-        raise SiteNotSpecifiedError
 
 
 def process_doctype_folder(doctype_folder_name):

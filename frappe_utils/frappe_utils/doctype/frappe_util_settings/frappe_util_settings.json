@@ -1,0 +1,42 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "creation": "2023-11-20 12:35:22.071888",
+  "default_view": "List",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": ["is_active"],
+  "fields": [
+    {
+      "default": "0",
+      "fieldname": "is_active",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "label": "Is Active"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "issingle": 1,
+  "links": [],
+  "modified": "2023-11-20 14:16:55.559394",
+  "modified_by": "Administrator",
+  "module": "Frappe Utils",
+  "name": "Frappe Util Settings",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "print": 1,
+      "read": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}
