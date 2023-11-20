@@ -13,7 +13,7 @@ from frappe_utils.test.sandbox_test.invoice.sandbox_invoice_bootstrap import (  
 helper = UtilTestingHelper()
 
 
-class TestCompositeKey(FrappeTestingBase):
+class TestSandboxGeneric(FrappeTestingBase):
     def setUp(self):
         bootstrap_invoice()
         bootstrap_customer()
