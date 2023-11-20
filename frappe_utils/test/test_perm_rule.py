@@ -1,99 +1,25 @@
-import unittest
-
 import frappe
 from frappe.exceptions import ValidationError
 
-# List to store the records and doctypes to be deleted
-# Sequence is IMPORTANT
-tear_down_data = {
-    "User Permission": [],
-    "User Permission Rule": [],
-    "Permission Rule": [],
-    "Custom Invoice": [],
-    "Custom Customer": [],
-    "Custom Warehouse": [],
-    "Custom Location": [],
-    "User": [],
-    "DocType": [],
-}
+from frappe_utils.test_helper.testing_base import FrappeTestingBase
+from frappe_utils.test_helper.util_testing_helper import UtilTestingHelper
+
+from frappe_utils.test.sandbox_test.customer.sandbox_customer_bootstrap import (  # noqa: E501 #isort: skip
+    bootstrap_customer,
+)  # noqa: E501
+
+from frappe_utils.test.sandbox_test.invoice.sandbox_invoice_bootstrap import (  # noqa: E501 #isort: skip
+    bootstrap_invoice,
+)  # noqa: E501
+
+helper = UtilTestingHelper()
 
 number_of_doc = 3
 
 
 def set_up_doctype():
-    # Customer doctype
-    customer_doctype = frappe.get_doc(
-        {
-            "doctype": "DocType",
-            "module": "Frappe Utils",
-            "naming_rule": "Expression",
-            "autoname": "format:{name1}",
-            "fields": [
-                {
-                    "fieldname": "name1",
-                    "label": "Name",
-                    "fieldtype": "Data",
-                    "reqd": 1,
-                },
-            ],
-            "permissions": [
-                {
-                    "role": "Sales Manager",
-                    "read": 1,
-                    "write": 0,
-                    "create": 0,
-                    "delete": 0,
-                },
-                {
-                    "role": "System Manager",
-                    "read": 1,
-                    "write": 1,
-                    "create": 1,
-                    "delete": 1,
-                },
-            ],
-        }
-    )
-    customer_doctype.name = "Custom Customer"
-    customer_doctype.insert()
-    tear_down_data["DocType"].append(customer_doctype.name)
-
-    # Warehouse doctype
-    warehouse_doctype = frappe.get_doc(
-        {
-            "doctype": "DocType",
-            "module": "Frappe Utils",
-            "naming_rule": "Expression",
-            "autoname": "format:{name1}",
-            "fields": [
-                {
-                    "fieldname": "name1",
-                    "label": "Name",
-                    "fieldtype": "Data",
-                    "reqd": 1,
-                },
-            ],
-            "permissions": [
-                {
-                    "role": "Sales Manager",
-                    "read": 1,
-                    "write": 0,
-                    "create": 0,
-                    "delete": 0,
-                },
-                {
-                    "role": "System Manager",
-                    "read": 1,
-                    "write": 1,
-                    "create": 1,
-                    "delete": 1,
-                },
-            ],
-        }
-    )
-    warehouse_doctype.name = "Custom Warehouse"
-    warehouse_doctype.insert()
-    tear_down_data["DocType"].append(warehouse_doctype.name)
+    bootstrap_invoice()
+    bootstrap_customer()
 
     # Location doctype
     location_doctype = frappe.get_doc(
@@ -130,10 +56,10 @@ def set_up_doctype():
     )
     location_doctype.name = "Custom Location"
     location_doctype.insert()
-    tear_down_data["DocType"].append(location_doctype.name)
+    helper.append_tear_down_doc("DocType", location_doctype.name)
 
-    # Invoice doctype
-    invoice_doctype = frappe.get_doc(
+    # Warehouse doctype
+    warehouse_doctype = frappe.get_doc(
         {
             "doctype": "DocType",
             "module": "Frappe Utils",
@@ -145,24 +71,6 @@ def set_up_doctype():
                     "label": "Name",
                     "fieldtype": "Data",
                     "reqd": 1,
-                },
-                {
-                    "fieldname": "customer",
-                    "label": "Customer",
-                    "fieldtype": "Link",
-                    "options": "Custom Customer",
-                },
-                {
-                    "fieldname": "warehouse",
-                    "label": "Warehouse",
-                    "fieldtype": "Link",
-                    "options": "Custom Warehouse",
-                },
-                {
-                    "fieldname": "location",
-                    "label": "Location",
-                    "fieldtype": "Link",
-                    "options": "Custom Location",
                 },
             ],
             "permissions": [
@@ -183,9 +91,32 @@ def set_up_doctype():
             ],
         }
     )
-    invoice_doctype.name = "Custom Invoice"
-    invoice_doctype.insert()
-    tear_down_data["DocType"].append(invoice_doctype.name)
+    warehouse_doctype.name = "Custom Warehouse"
+    warehouse_doctype.insert()
+    helper.append_tear_down_doc("DocType", warehouse_doctype.name)
+
+    invoice_doctype = frappe.get_doc("DocType", "Custom Invoice")
+
+    # appending new fields in invoice doctype
+    fields_to_add = [
+        {
+            "fieldname": "warehouse",
+            "label": "Warehouse",
+            "fieldtype": "Link",
+            "options": "Custom Warehouse",
+        },
+        {
+            "fieldname": "location",
+            "label": "Location",
+            "fieldtype": "Link",
+            "options": "Custom Location",
+        },
+    ]
+
+    for fields in fields_to_add:
+        invoice_doctype.append("fields", fields)
+
+    invoice_doctype.save()
 
 
 def create_entries_in_custom_doctypes(custom_doctype):
@@ -197,10 +128,10 @@ def create_entries_in_custom_doctypes(custom_doctype):
             }
         )
         new_doc.insert()
-        tear_down_data[("Custom " + custom_doctype)].append(new_doc.name)
+        helper.append_tear_down_doc("Custom " + custom_doctype, new_doc.name)
 
 
-def create_entries_in_custom_invoice():
+def create_entries_in_invoice():
     invoice_doc = frappe.get_doc(
         {
             "doctype": "Custom Invoice",
@@ -211,7 +142,7 @@ def create_entries_in_custom_invoice():
         }
     )
     invoice_doc.insert()
-    tear_down_data["Custom Invoice"].append(invoice_doc.name)
+    helper.append_tear_down_doc("Custom Invoice", invoice_doc.name)
 
     invoice_doc = frappe.get_doc(
         {
@@ -223,7 +154,7 @@ def create_entries_in_custom_invoice():
         }
     )
     invoice_doc.insert()
-    tear_down_data["Custom Invoice"].append(invoice_doc.name)
+    helper.append_tear_down_doc("Custom Invoice", invoice_doc.name)
 
     invoice_doc = frappe.get_doc(
         {
@@ -235,7 +166,7 @@ def create_entries_in_custom_invoice():
         }
     )
     invoice_doc.insert()
-    tear_down_data["Custom Invoice"].append(invoice_doc.name)
+    helper.append_tear_down_doc("Custom Invoice", invoice_doc.name)
 
 
 def create_perm_rule(name, for_doctype, perm_rule_links, granular_perm):
@@ -279,7 +210,7 @@ def create_perm_rule(name, for_doctype, perm_rule_links, granular_perm):
     new_doc = frappe.get_doc(payload)
     new_doc.insert()
     frappe.db.commit()
-    tear_down_data["Permission Rule"].append(new_doc.name)
+    helper.append_tear_down_doc("Permission Rule", new_doc.name)
 
 
 def assign_perm_rule(user, for_doctype, permission_rule_name):
@@ -297,7 +228,7 @@ def assign_perm_rule(user, for_doctype, permission_rule_name):
     )
     new_doc.insert()
     frappe.db.commit()
-    tear_down_data["User Permission Rule"].append(new_doc.name)
+    helper.append_tear_down_doc("User Permission Rule", new_doc.name)
 
 
 def create_user(name, email):
@@ -312,36 +243,20 @@ def create_user(name, email):
     user_doc.insert()
     if user_doc.first_name != "Anonymous":
         # Do not delete the Dummy User
-        tear_down_data["User"].append(user_doc.email)
+        helper.append_tear_down_doc("User", user_doc.email)
 
 
-class TestCompositeKey(unittest.TestCase):
-    frappe.set_user("Administrator")
-    exists = frappe.db.exists("User", "anonymous@gmail.com")
-    if not exists:
-        # Create a Dummy User with System Manager rights
-        # if not present already and forget it
-        create_user("Anonymous", "anonymous@gmail.com")
-
+class TestPermissionRule(FrappeTestingBase):
     def setUp(self):
         set_up_doctype()
         create_entries_in_custom_doctypes("Customer")
         create_entries_in_custom_doctypes("Warehouse")
         create_entries_in_custom_doctypes("Location")
-        create_entries_in_custom_invoice()
+        create_entries_in_invoice()
         create_user("New User", "newuser@gmail.com")
 
-    def tearDown(self):
-        # DB Cleaning goes here....
-        frappe.set_user("Administrator")
-
-        # Remove all other doctypes
-        for key, array in tear_down_data.items():
-            for element in array:
-                frappe.delete_doc(key, element)
-
     def test_perm_rule_read(self):
-        # Create perm rules and assign to user
+        # Create permission rules and assign to user
         create_perm_rule(
             "invoice rule 01",
             "Custom Invoice",
@@ -362,7 +277,8 @@ class TestCompositeKey(unittest.TestCase):
             "newuser@gmail.com", "Custom Invoice", "invoice rule 02"  # noqa: E501
         )
 
-        frappe.set_user(tear_down_data.get("User")[0])
+        frappe.set_user(helper.get_sample_doc_names("User")[0])
+
         # Get the list of invoice that user can see
         invoice_from_get_list = frappe.get_list("Custom Invoice")
 
@@ -396,7 +312,7 @@ class TestCompositeKey(unittest.TestCase):
             "newuser@gmail.com", "Custom Invoice", "invoice rule 02"  # noqa: E501
         )
 
-        frappe.set_user(tear_down_data.get("User")[0])
+        frappe.set_user(helper.get_sample_doc_names("User")[0])
 
         invoice1_doc = frappe.get_doc("Custom Invoice", "invoice 1")
         invoice2_doc = frappe.get_doc("Custom Invoice", "invoice 2")
@@ -448,7 +364,7 @@ class TestCompositeKey(unittest.TestCase):
             "newuser@gmail.com", "Custom Invoice", "invoice rule 02"  # noqa: E501
         )
 
-        frappe.set_user(tear_down_data.get("User")[0])
+        frappe.set_user(helper.get_sample_doc_names("User")[0])
 
         try:
             frappe.delete_doc("Custom Invoice", "invoice 2")
