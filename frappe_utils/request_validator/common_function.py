@@ -1,7 +1,7 @@
 from enum import Enum
 
 import frappe
-from frappe.api import get_request_form_data
+from frappe.api.v1 import get_request_form_data
 
 
 class RequestAttributes(Enum):
