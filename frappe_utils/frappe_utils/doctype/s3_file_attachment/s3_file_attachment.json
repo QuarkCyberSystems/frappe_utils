@@ -7,6 +7,8 @@
   "field_order": [
     "sb_general_configuration",
     "delete_file_from_cloud",
+    "column_break_fgaa",
+    "enabled",
     "sb_aws_credentials",
     "endpoint_url",
     "bucket_name",
@@ -27,32 +29,38 @@
       "label": "Delete file from cloud "
     },
     {
+      "depends_on": "eval: doc.enabled==1;",
       "fieldname": "bucket_name",
       "fieldtype": "Data",
       "label": "Bucket Name"
     },
     {
+      "depends_on": "eval: doc.enabled==1;",
       "fieldname": "aws_key",
       "fieldtype": "Data",
       "label": "AWS Key"
     },
     {
+      "depends_on": "eval: doc.enabled==1;",
       "fieldname": "aws_secret",
       "fieldtype": "Data",
       "label": "AWS Secret"
     },
     {
+      "depends_on": "eval: doc.enabled==1;",
       "fieldname": "region_name",
       "fieldtype": "Data",
       "label": "S3 Bucket Region Name"
     },
     {
+      "depends_on": "eval: doc.enabled==1;",
       "fieldname": "folder_name",
       "fieldtype": "Data",
       "label": "Folder Name"
     },
     {
       "default": "300",
+      "depends_on": "eval: doc.enabled==1;",
       "description": "time should be in seconds",
       "fieldname": "signed_url_expiry_time",
       "fieldtype": "Int",
@@ -64,6 +72,7 @@
       "label": "Migrate Existing Files"
     },
     {
+      "depends_on": "eval: doc.enabled==1;",
       "fieldname": "endpoint_url",
       "fieldtype": "Data",
       "label": "Endpoint URL"
@@ -85,11 +94,21 @@
     {
       "fieldname": "sb_process_files",
       "fieldtype": "Section Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "enabled",
+      "fieldtype": "Check",
+      "label": "Enabled"
+    },
+    {
+      "fieldname": "column_break_fgaa",
+      "fieldtype": "Column Break"
     }
   ],
   "issingle": 1,
   "links": [],
-  "modified": "2023-11-16 14:44:29.614027",
+  "modified": "2023-11-21 17:35:17.508528",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "S3 File Attachment",
