@@ -76,6 +76,7 @@ test_e2e:
       else
           TARGET_VERSION="version-15"
       fi
+      echo "Installing frappe $TARGET_VERSION"
       bench init --skip-redis-config-generation --frappe-branch $TARGET_VERSION /workspace/frappe-bench
       cd /workspace/frappe-bench
       bench set-config -g db_host mariadb
