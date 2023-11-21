@@ -74,6 +74,10 @@ frappe.ui.form.on('Composite Key', {
     frappe.composite_key.set_fieldname_select(frm);
   },
 
+  validate: function (frm) {
+    validateCompositeFields(frm);
+  },
+
   for_doctype: function (frm) {
     frm.set_value('composite_key_field', '');
     frm.doc.composite_fields = [];
@@ -81,3 +85,19 @@ frappe.ui.form.on('Composite Key', {
     frappe.composite_key.set_fieldname_select(frm);
   },
 });
+
+function validateCompositeFields(frm) {
+  const compositeFields = frm.doc.composite_fields;
+
+  const compositeFieldsLength = compositeFields.length;
+
+  if (compositeFieldsLength < 2) {
+    frappe.throw(
+      /* eslint-disable */
+      __(
+        /* eslint-enable */
+        'There should be <strong>more than one</strong> composite fields',
+      ),
+    );
+  }
+}
