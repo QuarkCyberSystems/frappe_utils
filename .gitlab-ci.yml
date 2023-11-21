@@ -68,10 +68,10 @@ test_e2e:
     - sudo mkdir -p /workspace
     - sudo chown -R frappe:frappe /workspace
 
-    # Initialize bench with frappe version-14.
+    # Initialize bench with frappe version-15.
     # Setting up dev dependencies mainly `faker` for integration test
     - |
-      bench init --skip-redis-config-generation --frappe-branch version-14 /workspace/frappe-bench
+      bench init --skip-redis-config-generation --frappe-branch version-15 /workspace/frappe-bench
       cd /workspace/frappe-bench
       bench set-config -g db_host mariadb
       bench set-config -g redis_cache redis://redis-cache:6379
