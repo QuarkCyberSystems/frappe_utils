@@ -31,7 +31,9 @@
       "depends_on": "eval: doc.for_doctype",
       "fieldname": "composite_key_field",
       "fieldtype": "Select",
-      "label": "Composite Key Field"
+      "in_list_view": 1,
+      "label": "Composite Key Field",
+      "reqd": 1
     },
     {
       "default": ".",
@@ -54,7 +56,7 @@
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-09-26 20:51:58.267424",
+  "modified": "2023-11-21 13:40:53.765875",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Composite Key",
