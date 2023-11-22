@@ -21,6 +21,12 @@ class S3Operations:
             "S3 File Attachment",
             "S3 File Attachment",
         )
+        self.enabled = True
+
+        if not self.s3_settings_doc.enabled:
+            self.enabled = False
+            return
+
         if self.s3_settings_doc.aws_key and self.s3_settings_doc.aws_secret:
             self.S3_CLIENT = boto3.client(
                 "s3",
@@ -222,6 +228,10 @@ def file_upload_to_s3(doc, method):
     check and upload files to s3. the path check and
     """
     s3_upload = S3Operations()
+
+    if not s3_upload.enabled:
+        return
+
     path = doc.file_url
     site_path = frappe.utils.get_site_path()
     parent_doctype = doc.attached_to_doctype or "File"
