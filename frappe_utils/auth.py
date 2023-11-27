@@ -20,11 +20,12 @@ def validate():
         )  # noqa: 501
 
         if provider.enable:
-            # Validate Referer
-            if validate_referer(provider):
-                return execute_custom_provider(provider)
+            if validate_header_key(provider):
+                # Validate Referer
+                if validate_referer(provider):
+                    return execute_custom_provider(provider)
 
-            return
+                return
         else:
             return throw_invalid_request(_("Frappe provider disabled."))
 
@@ -35,6 +36,32 @@ def validate():
                 "for 'X-FRAPPE-CUSTOM-HEADER'"
             )
         )
+
+
+def validate_header_key(provider):
+    found = False
+
+    if provider.header == "Cookie":
+        cookies = frappe.request.cookies
+
+        for key, value in cookies.items():
+            if key == provider.value:
+                found = True
+
+        if found:
+            return True
+        else:
+            return throw_invalid_request(
+                _(
+                    "No expected header token key found, please add apporopriate value"  # noqa: E501
+                    " for 'Cookie'"
+                )
+            )
+
+    if provider.header == "Token":
+        pass
+        # token = frappe.request.cookies
+        # token = frappe.get_request_header(provider.value, "")
 
 
 def execute_custom_provider(provider):
