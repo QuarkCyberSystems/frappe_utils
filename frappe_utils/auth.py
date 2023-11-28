@@ -39,16 +39,13 @@ def validate():
 
 
 def validate_header_key(provider):
-    found = False
 
     if provider.header == "Cookie":
         cookies = frappe.request.cookies
 
         if provider.value in cookies:
-            found = True
-
-        if found:
             return True
+
         else:
             return throw_invalid_request(
                 _(
