@@ -39,7 +39,6 @@ def validate():
 
 
 def validate_header_key(provider):
-
     if provider.header == "Cookie":
         cookies = frappe.request.cookies
 
@@ -55,9 +54,18 @@ def validate_header_key(provider):
             )
 
     if provider.header == "Token":
-        pass
-        # token = frappe.request.cookies
-        # token = frappe.get_request_header(provider.value, "")
+        header = frappe.request.headers
+
+        if provider.value in header:
+            return True
+
+        else:
+            return throw_invalid_request(
+                _(
+                    "No expected header token key found, please add apporopriate value"  # noqa: E501
+                    " for 'token'"
+                )
+            )
 
 
 def execute_custom_provider(provider):
