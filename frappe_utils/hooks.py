@@ -29,8 +29,6 @@ doctype_js = {
     "User Permission": "public/js/user_permission.js",
 }
 
-override_email_send = "frappe_utils.smtp_relay.email_send"
-
 fixtures = [
     {
         "dt": "Custom Field",
