@@ -114,7 +114,7 @@ test_e2e:
     - |
       bench start &
       wait-for-it -t 60 localhost:8000
-      python frappe_utils/test/example_api.py &
+      python apps/frappe_utils/frappe_utils/test/example_api.py &
       bench --site localhost run-tests --app frappe_utils
       kill %2
       kill %1
