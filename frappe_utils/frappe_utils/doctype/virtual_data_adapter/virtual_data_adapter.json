@@ -1,0 +1,52 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "creation": "2023-12-03 12:39:47.051168",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": ["sb_adapter_details", "host", "database", "cb_creds", "user"],
+  "fields": [
+    {
+      "fieldname": "sb_adapter_details",
+      "fieldtype": "Section Break",
+      "label": "Adapter Details"
+    },
+    {
+      "fieldname": "host",
+      "fieldtype": "Data",
+      "label": "Host"
+    },
+    {
+      "fieldname": "database",
+      "fieldtype": "Data",
+      "label": "Database"
+    },
+    {
+      "fieldname": "cb_creds",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "user",
+      "fieldtype": "Data",
+      "label": "User"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "is_virtual": 1,
+  "links": [],
+  "modified": "2023-12-03 14:24:53.843713",
+  "modified_by": "Administrator",
+  "module": "Frappe Utils",
+  "name": "Virtual Data Adapter",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "read": 1,
+      "report": 1,
+      "role": "System Manager"
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

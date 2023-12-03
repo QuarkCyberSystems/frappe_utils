@@ -115,9 +115,19 @@
       "link_type": "DocType",
       "onboard": 0,
       "type": "Link"
+    },
+    {
+      "hidden": 0,
+      "is_query_report": 0,
+      "label": "Virtual Data Adapter",
+      "link_count": 0,
+      "link_to": "Virtual Data Adapter",
+      "link_type": "DocType",
+      "onboard": 0,
+      "type": "Link"
     }
   ],
-  "modified": "2023-11-20 14:43:34.494993",
+  "modified": "2023-12-03 12:41:37.770052",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Frappe Utils",
