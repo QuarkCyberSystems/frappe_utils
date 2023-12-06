@@ -93,7 +93,8 @@ def migrate_app(
 def sync_masters_api():
     frappe.only_for("System Manager")
     context = get_request_form_data()
-    execute_sync_masters(context)
+    frappe.enqueue(execute_sync_masters, context=context)
+    return
 
 
 @click.command("sync-masters")
