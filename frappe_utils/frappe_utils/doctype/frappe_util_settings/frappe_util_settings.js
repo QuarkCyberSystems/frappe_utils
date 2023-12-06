@@ -5,9 +5,21 @@
 frappe.ui.form.on('Frappe Util Settings', {
   refresh: function (frm) {
     frm.add_custom_button(__('Sync Masters'), function () {
+      frappe.dom.freeze();
       frappe.call({
         method: 'frappe_utils.commands.site.sync_masters_api',
-        callback: r => {},
+        freeze: true,
+        callback: res => {
+          frappe.dom.unfreeze();
+          frappe.msgprint(
+            /* eslint-disable */
+            'Sync master for all apps have been enqueued as a background process, they will be synchronized in background please check error log for failures',
+            /* eslint-enable */
+          );
+        },
+        error: res => {
+          frappe.dom.unfreeze();
+        },
       });
     });
   },
