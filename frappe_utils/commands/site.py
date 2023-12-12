@@ -5,7 +5,7 @@ import sys
 import click
 import frappe
 from frappe import get_module
-from frappe.api.v1 import get_request_form_data
+from frappe.api import get_request_form_data
 from frappe.commands import pass_context
 from frappe.core.doctype.language.language import sync_languages
 from frappe.core.doctype.scheduled_job_type.scheduled_job_type import sync_jobs
