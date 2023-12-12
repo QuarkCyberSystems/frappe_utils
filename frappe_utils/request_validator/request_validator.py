@@ -44,15 +44,17 @@ def request_validator(schema, options: Config = default_overwrite_options):
         def wrapper(*args, **kwargs):
             request = get_frappe_request()
 
-            __validate_request_schema(schema, request, overwrite_options)
+            is_request_valid = __validate_request_schema(
+                schema, request, overwrite_options
+            )
+            if is_request_valid:
+                for key in overwrite_options.get("request_attributes") or []:
+                    if key == RequestAttributes.request:
+                        kwargs[key.value] = request
+                    else:
+                        kwargs[key.value] = request.get(key)
 
-            for key in overwrite_options.get("request_attributes") or []:
-                if key == RequestAttributes.request:
-                    kwargs[key.value] = request
-                else:
-                    kwargs[key.value] = request.get(key)
-
-            return func(*args, **kwargs)
+                return func(*args, **kwargs)
 
         return wrapper
 
@@ -62,9 +64,11 @@ def request_validator(schema, options: Config = default_overwrite_options):
 def __validate_request_schema(schema, request, overwrite_options):
     try:
         schema().load(request.get(RequestAttributes.body))
+        return True
     except ValidationError as e:
-        return throw_invalid_request(
+        throw_invalid_request(
             "Failed to validate request",
             400,
             overwrite_options.get("validation_error_parser")(e),
         )
+        return False
