@@ -57,12 +57,15 @@ test_e2e:
         - requirements*.txt
         - setup.py
   before_script:
-    # For Cypress
-    - sudo apt-get update && sudo apt-get install -y jq wait-for-it libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libgconf-2-4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb
-    - |
-      curl -sSLO https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-      sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
-      rm -fr google-chrome-stable_current_amd64.deb
+    # Setup jq and wait-for-it
+    - sudo apt-get update && sudo apt-get install -y jq wait-for-it
+
+    # Setup dependencies for Cypress
+    # - sudo apt-get update && sudo apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libgconf-2-4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb
+    # - |
+    #   curl -sSLO https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+    #   sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+    #   rm -fr google-chrome-stable_current_amd64.deb
 
     # For frappe-bench
     - sudo mkdir -p /workspace
@@ -83,28 +86,18 @@ test_e2e:
       bench set-config -g redis_cache redis://redis-cache:6379
       bench set-config -g redis_queue redis://redis-queue:6379
       bench set-config -g redis_socketio redis://redis-socketio:6379
-      bench setup requirements --dev
-    # Setting up Frappe Utils bench
-    - |
-      echo "Setting up frappe_utils bench"
-      cd /workspace
-      git clone https://gitlab.com/castlecraft/frappe_utils.git
-      cd frappe_utils
-      python3 -m venv env
-      ./env/bin/pip install -e .
+      bench setup requirements --python --dev
 
     # Installing Frappe Utils
     - |
       echo "Installing Frappe Utils app"
-      cd /workspace/frappe-bench
-      bench get-app --branch $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME https://gitlab.com/castlecraft/frappe_utils
+      bench get-app $CI_PROJECT_DIR
 
     # Setting up site
     - |
       echo "Setting up site"
       bench new-site localhost --mariadb-root-password 123 --admin-password admin --no-mariadb-socket
       bench --site localhost install-app frappe_utils
-      bench --site localhost migrate
       bench set-config -g developer_mode 1
       bench --site localhost set-config allow_tests true
 
@@ -113,14 +106,15 @@ test_e2e:
       echo "Migrate apps"
       bench --site localhost migrate-app --force frappe_utils
 
+    # Start Mock API server to test Custom Provider
     - |
-      cd /workspace/frappe-bench
+      echo -e "\ncustom_api: python apps/frappe_utils/frappe_utils/test/example_api.py" >> Procfile
+
   script:
     # Start bench
     - |
       bench start &
       wait-for-it -t 60 localhost:8000
-      python apps/frappe_utils/frappe_utils/test/example_api.py &
+      wait-for-it -t 60 localhost:8080
       bench --site localhost run-tests --app frappe_utils
-      kill %2
       kill %1
