@@ -188,18 +188,19 @@ def process_doctype_folder(doctype_folder_name):
         for ex in exclude_update:
             entry[ex] = doc.get(ex)
 
-        temp_path = "/tmp/meta_data.json"
-        with open(temp_path, "w") as outfile:
-            outfile.write(frappe.as_json(data_json))
+    temp_path = "/tmp/meta_data.json"
 
-        is_imported = import_file_by_path(
-            temp_path, data_import=True, force=True, reset_permissions=True
-        )
+    with open(temp_path, "w") as outfile:
+        outfile.write(frappe.as_json(data_json))
 
-        if is_imported:
-            frappe.db.commit()
+    is_imported = import_file_by_path(
+        temp_path, data_import=True, force=True, reset_permissions=True
+    )
 
-        os.remove(temp_path)
+    if is_imported:
+        frappe.db.commit()
+
+    os.remove(temp_path)
 
 
 def load_json_file(path):
