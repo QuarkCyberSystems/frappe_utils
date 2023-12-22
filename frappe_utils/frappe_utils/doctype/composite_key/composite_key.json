@@ -11,8 +11,9 @@
     "for_doctype",
     "key_separator",
     "column_break_pks8w",
-    "composite_key_field",
+    "validate_in_memory",
     "section_break_glbrf",
+    "composite_key_field",
     "composite_fields"
   ],
   "fields": [
@@ -28,12 +29,12 @@
       "fieldtype": "Column Break"
     },
     {
-      "depends_on": "eval: doc.for_doctype",
+      "depends_on": "eval: !doc.validate_in_memory",
       "fieldname": "composite_key_field",
       "fieldtype": "Select",
       "in_list_view": 1,
       "label": "Composite Key Field",
-      "reqd": 1
+      "mandatory_depends_on": "eval: !doc.validate_in_memory"
     },
     {
       "default": ".",
@@ -52,11 +53,17 @@
       "fieldtype": "Table",
       "label": "Composite Fields",
       "options": "Composite Key Field"
+    },
+    {
+      "default": "0",
+      "fieldname": "validate_in_memory",
+      "fieldtype": "Check",
+      "label": "Validate In Memory"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-11-21 13:40:53.765875",
+  "modified": "2023-12-22 21:56:32.868926",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Composite Key",
