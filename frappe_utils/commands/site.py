@@ -140,6 +140,8 @@ def process_doctype_folder(doctype_folder_name):
 
     exclude_update = meta_json.get("exclude_update", [])
 
+    exclude_import = meta_json.get("exclude_import", [])
+
     for entry in data_json:
         # Check if the document exists in the database
         # If not then consider dict from json dump
@@ -187,6 +189,10 @@ def process_doctype_folder(doctype_folder_name):
         # take excluded update fields values from db
         for ex in exclude_update:
             entry[ex] = doc.get(ex)
+
+        for im in exclude_import:
+            entry[im] = doc.get(im)
+            del entry[im]
 
     temp_path = "/tmp/meta_data.json"
 
