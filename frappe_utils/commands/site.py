@@ -149,6 +149,10 @@ def process_doctype_folder(doctype_folder_name):
             doc = frappe.get_cached_doc(
                 entry.get("doctype"), entry.get("name")
             ).as_dict()
+
+            # exclude import fields only if the document is fromdoc
+            for im in exclude_import:
+                entry[im] = doc.get(im, None)
         else:
             doc = entry
 
@@ -188,11 +192,8 @@ def process_doctype_folder(doctype_folder_name):
 
         # take excluded update fields values from db
         for ex in exclude_update:
-            entry[ex] = doc.get(ex)
-
-        for im in exclude_import:
-            entry[im] = doc.get(im)
-            del entry[im]
+            if ex not in exclude_import:
+                entry[ex] = doc.get(ex)
 
     temp_path = "/tmp/meta_data.json"
 
