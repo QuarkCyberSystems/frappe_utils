@@ -97,7 +97,7 @@ test_e2e:
     - |
       echo "Setting up site"
       bench new-site localhost --mariadb-root-password 123 --admin-password admin --no-mariadb-socket
-      bench --site localhost install-app frappe_utils
+      bench --site localhost install-app frappe_utils dev_utils
       bench set-config -g developer_mode 1
       bench --site localhost set-config allow_tests true
 
