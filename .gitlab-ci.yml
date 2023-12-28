@@ -93,6 +93,11 @@ test_e2e:
       echo "Installing Frappe Utils app"
       bench get-app $CI_PROJECT_DIR
 
+    # Installing Dev Utils
+    - |
+      echo "Installing Dev Utils app"
+      bench get-app https://gitlab.com/castlecraft/dev_utils
+
     # Setting up site
     - |
       echo "Setting up site"
