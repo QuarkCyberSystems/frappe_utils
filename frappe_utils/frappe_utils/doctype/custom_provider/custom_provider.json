@@ -34,8 +34,7 @@
     "create_user_flag",
     "name_map",
     "section_break_zxwrr",
-    "roles",
-    "permission_rules"
+    "roles"
   ],
   "fields": [
     {
@@ -192,17 +191,11 @@
       "fieldname": "suffix",
       "fieldtype": "Data",
       "label": "Suffix"
-    },
-    {
-      "fieldname": "permission_rules",
-      "fieldtype": "Table",
-      "label": "Permission Rules",
-      "options": "User Permission Rule Link"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-01-02 12:21:05.651131",
+  "modified": "2023-10-27 19:51:22.168423",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
