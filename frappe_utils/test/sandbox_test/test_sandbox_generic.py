@@ -18,7 +18,7 @@ class TestCompositeKey(FrappeTestingBase):
         bootstrap_invoice()
         bootstrap_customer()
 
-    def redo_test_invoice_on_save(self):
+    def test_invoice_on_save(self):
         # Your Test Logic.
         invoice = frappe.get_doc(
             "Custom Invoice",
