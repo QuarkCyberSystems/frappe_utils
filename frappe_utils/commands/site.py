@@ -11,7 +11,8 @@ from frappe.core.doctype.language.language import sync_languages
 from frappe.core.doctype.scheduled_job_type.scheduled_job_type import sync_jobs
 from frappe.deferred_insert import save_to_db as flush_deferred_inserts
 from frappe.exceptions import SiteNotSpecifiedError
-from frappe.modules.import_file import import_file_by_path
+
+from frappe_utils.common.util import sync_json_to_schema
 
 
 @click.command("migrate-app")
@@ -197,19 +198,7 @@ def process_doctype_folder(doctype_folder_name):
             else:
                 entry[im] = None
 
-    temp_path = "/tmp/meta_data.json"
-
-    with open(temp_path, "w") as outfile:
-        outfile.write(frappe.as_json(data_json))
-
-    is_imported = import_file_by_path(
-        temp_path, data_import=True, force=True, reset_permissions=True
-    )
-
-    if is_imported:
-        frappe.db.commit()
-
-    os.remove(temp_path)
+    sync_json_to_schema(data_json)
 
 
 def load_json_file(path):

@@ -1,3 +1,9 @@
+import os
+
+import frappe
+from frappe.modules.import_file import import_file_by_path
+
+
 def deep_merge(a, b, path=[]):
     for key in b:
         if key in a:
@@ -10,3 +16,25 @@ def deep_merge(a, b, path=[]):
         else:
             a[key] = b[key]
     return a
+
+
+def sync_json_to_schema(json):
+    """
+    - create a temp meta json file
+    - provide it to frappe's import_file_by_path
+    - remove meta json file once imported
+    """
+
+    temp_path = "/tmp/meta.json"
+
+    with open(temp_path, "w") as outfile:
+        outfile.write(frappe.as_json(json))
+
+    is_imported = import_file_by_path(
+        temp_path, data_import=True, force=True, reset_permissions=True
+    )
+
+    if is_imported:
+        frappe.db.commit()
+
+    os.remove(temp_path)
