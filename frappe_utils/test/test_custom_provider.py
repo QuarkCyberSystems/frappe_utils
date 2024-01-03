@@ -145,7 +145,7 @@ def remove_oauth_client():
 class TestCustomProvider(unittest.TestCase):
     frappe.set_user("Administrator")
 
-    def redo_test_email_user(self):
+    def test_email_user(self):
         fetch_endpoint_data(provider["email_api_endpoint_url"])
         create_oauth_client()
         create_custom_provider(provider["email_api_endpoint_url"])
@@ -157,7 +157,7 @@ class TestCustomProvider(unittest.TestCase):
         remove_oauth_client()
         remove_user(get_data(api_response, provider["email_map"]))
 
-    def redo_test_named_user(self):
+    def test_named_user(self):
         fetch_endpoint_data(provider["email_api_endpoint_url"])
         create_oauth_client()
         create_custom_provider(provider["email_api_endpoint_url"])
@@ -170,7 +170,7 @@ class TestCustomProvider(unittest.TestCase):
         remove_oauth_client()
         remove_user(get_data(api_response, provider["email_map"]))
 
-    def redo_test_non_email_user(self):
+    def test_non_email_user(self):
         fetch_endpoint_data(provider["api_endpoint"])
         create_oauth_client()
         create_custom_provider(provider["api_endpoint"])
