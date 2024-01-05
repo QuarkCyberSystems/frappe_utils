@@ -194,6 +194,7 @@
       "label": "Suffix"
     },
     {
+      "depends_on": "eval: doc.create_user_flag==1;",
       "fieldname": "permission_rules",
       "fieldtype": "Table",
       "label": "Permission Rules",
@@ -202,7 +203,7 @@
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-01-02 12:21:05.651131",
+  "modified": "2024-01-05 15:11:35.142757",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
