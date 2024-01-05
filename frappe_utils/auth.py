@@ -197,33 +197,39 @@ def create_new_user(provider, response, user_email):
 
     permission_rules = provider.permission_rules
 
-    rules_dict = {}
-    for rule in permission_rules:
-        for_doctype = frappe.get_value(
-            "Permission Rule", {"name": rule.permission_rule}, "for_doctype"
-        )
+    user_perm_rule_doc = None
+    if permission_rules:
+        rules_dict = {}
+        for rule in permission_rules:
+            for_doctype = frappe.get_value(
+                "Permission Rule",
+                {"name": rule.permission_rule},
+                "for_doctype",  # noqa: 501
+            )
 
-        # Check if for_doctype is already in my_dict, else create a new entry
-        if for_doctype not in rules_dict:
-            rules_dict[for_doctype] = []
-        rules_dict[for_doctype].append(rule.permission_rule)
+            # Check if for_doctype is already in my_dict,else create new entry
+            if for_doctype not in rules_dict:
+                rules_dict[for_doctype] = []
+            rules_dict[for_doctype].append(rule.permission_rule)
 
-    for for_doctype, rules in rules_dict.items():
-        # Create User Permission Rule
-        user_perm_rule_doc = frappe.get_doc(
-            {
-                "doctype": "User Permission Rule",
-                "user": user_doc.name,
-                "for_doctype": for_doctype,
-            }
-        )
-        for rule in rules:
-            user_perm_rule_doc.append(
-                "permission_rules", {"permission_rule": rule}
-            )  # noqa: 501
+        for for_doctype, rules in rules_dict.items():
+            # Create User Permission Rule
+            user_perm_rule_doc = frappe.get_doc(
+                {
+                    "doctype": "User Permission Rule",
+                    "user": user_doc.name,
+                    "for_doctype": for_doctype,
+                }
+            )
+            for rule in rules:
+                user_perm_rule_doc.append(
+                    "permission_rules", {"permission_rule": rule}
+                )  # noqa: 501
 
-        user_perm_rule_doc.insert(ignore_permissions=True)
+            user_perm_rule_doc.insert(ignore_permissions=True)
 
+    if user_perm_rule_doc is None:
+        return user_doc
     return user_doc, user_perm_rule_doc
 
 
