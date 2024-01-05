@@ -41,10 +41,53 @@ def create_oauth_client():
     frappe.db.commit()
 
 
+def create_perm_rule_doc(no_perm_rule, no_doc):
+    perm_rules = []
+
+    for doctype in no_doc:
+        for i in range(no_perm_rule):
+            perm_rule_doc = frappe.get_doc(
+                {
+                    "doctype": "Permission Rule",
+                    "for_doctype": doctype,
+                    "permission_rule_name": f"{doctype}_Anonymous_{i+1}",
+                }
+            )
+            perm_rules.append(f"{doctype}_Anonymous_{i+1}")
+            perm_rule_doc.insert()
+
+    frappe.db.commit()
+    return perm_rules
+
+
+def remove_perm_rule_doc(perm_rule_doc):
+    provider_doc = frappe.get_doc("Custom Provider", provider["provider_name"])
+    provider_doc.set("permission_rules", [])
+    provider_doc.save(ignore_permissions=True)
+
+    for doc_name in perm_rule_doc:
+        frappe.delete_doc("Permission Rule", doc_name)
+    frappe.db.commit()
+
+
+def create_custom_provider_with_rules(no_perm_rule, no_doc):
+    permission_rules = create_perm_rule_doc(
+        no_perm_rule=no_perm_rule, no_doc=no_doc
+    )  # noqa: E501
+    permission_rules_list = [
+        {"permission_rule": rule} for rule in permission_rules
+    ]  # noqa: E501
+
+    provider_doc = frappe.get_doc("Custom Provider", provider["provider_name"])
+    provider_doc.set("permission_rules", permission_rules_list)
+    provider_doc.save(ignore_permissions=True)
+    remove_perm_rule_doc(permission_rules)
+
+
 def create_custom_provider(endpoint):
     oauth_client_doc = frappe.db.get(
         "OAuth Client", filters={"app_name": provider["oauth_client"]}
-    )  # noqa: 501
+    )
 
     provider_doc = frappe.get_doc(
         {
@@ -65,6 +108,12 @@ def create_custom_provider(endpoint):
     )
     provider_doc.insert()
     frappe.db.commit()
+
+    create_custom_provider_with_rules(no_perm_rule=1, no_doc=["Note"])
+    create_custom_provider_with_rules(no_perm_rule=3, no_doc=["Contact"])
+    create_custom_provider_with_rules(
+        no_perm_rule=1, no_doc=["Address", "Activity Log", "Access Log"]
+    )
 
 
 def set_name_map():
