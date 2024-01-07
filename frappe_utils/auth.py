@@ -21,10 +21,12 @@ def validate():
 
         if provider.enable:
             # Validate Referer
-            if validate_referer(provider):
-                return execute_custom_provider(provider)
+            return (
+                execute_custom_provider(provider)
+                if validate_custom_provider(provider)
+                else None
+            )
 
-            return
         else:
             return throw_invalid_request(_("Frappe provider disabled."))
 
@@ -85,7 +87,7 @@ def execute_custom_provider(provider):
         )
 
 
-def validate_referer(provider):
+def validate_custom_provider(provider):
     request_referer = frappe.get_request_header("Referer", "")
 
     # Validate referer
@@ -103,7 +105,10 @@ def map_user_email_from_response(provider, response):
     email = ""
 
     try:
-        email = get_data(payload=response, param=provider.get("email_map"))  # noqa: 501
+        email = get_data(
+            payload=response,
+            param=provider.get("email_map"),
+        )  # noqa: 501
 
     except Exception as e:
         frappe.log_error(
@@ -118,37 +123,41 @@ def map_user_email_from_response(provider, response):
 
 
 def generate_non_user_email(provider, response):
-    try:
-        prefix = provider.get("prefix")
-        suffix = provider.get("suffix")
-        separator = provider.get("separator")
-        domain = provider.get("domain")
+    prefix = provider.get("prefix")
+    suffix = provider.get("suffix")
+    separator = provider.get("separator")
+    domain = provider.get("domain")
 
-        if not prefix or not suffix:
-            frappe.throw(
-                "Failed to generate non user email, prefix or suffix not found."  # noqa: 501
-            )
-
-        return "{}{}{}@{}".format(
-            get_data(response, prefix),
-            separator,
-            get_data(response, suffix),
-            domain,  # noqa: 501
+    if not prefix or not suffix:
+        frappe.throw(
+            "Failed to generate non user email, prefix or suffix not found."  # noqa: 501
         )
 
-    except Exception as e:
-        frappe.log_error(
-            title="frappe_utils_auth_response_failed_non_email_user_generation",  # noqa: 501
-            message=e,
+    if not get_data(response, prefix) or not get_data(response, prefix):
+        frappe.throw(
+            "Failed to generate non user email, mapping for prefix or suffix found empty."  # noqa: 501
         )
+
+    return "{}{}{}@{}".format(
+        get_data(response, prefix),
+        separator,
+        get_data(response, suffix),
+        domain,  # noqa: 501
+    )
 
 
 def map_provider_cookies(provider):
     # Append cookie
     if provider.header == "Cookie":
-        return {
-            provider.value: frappe.request.cookies.get(provider.value, "")  # noqa: 501
-        }
+        cookie = frappe.request.cookies.get(provider.value, "")
+
+        if not cookie:
+            frappe.throw(
+                "No cookie found, requested provider "
+                "needs to have a cookie '{}'.".format(provider.value)
+            )
+
+        return {provider.value: cookie}
 
     return {}
 
@@ -157,6 +166,13 @@ def map_provider_token(provider):
     # Append header
     if provider.header == "Token":
         token_header = frappe.get_request_header(provider.value, "")  # noqa: 501
+
+        if not token_header:
+            frappe.throw(
+                "No token header found, "
+                "requested provider needs to "
+                "have a token {}.".format(provider.value)
+            )
 
         return {provider.value: token_header}
 
@@ -197,7 +213,6 @@ def create_new_user(provider, response, user_email):
 
     permission_rules = provider.permission_rules
 
-    user_perm_rule_doc = None
     if permission_rules:
         rules_dict = {}
         for rule in permission_rules:
@@ -228,15 +243,13 @@ def create_new_user(provider, response, user_email):
 
             user_perm_rule_doc.insert(ignore_permissions=True)
 
-    if user_perm_rule_doc is None:
-        return user_doc
-    return user_doc, user_perm_rule_doc
+    return user_doc
 
 
-def generate_user_token(User, oauth_client):
+def generate_user_token(user, oauth_client):
     # create oauth_bearer_token
     token_doc = frappe.new_doc("OAuth Bearer Token")
-    token_doc.user = User
+    token_doc.user = user
     token_doc.client = oauth_client
     token_doc.access_token = frappe.generate_hash(length=30)
     token_doc.refresh_token = frappe.generate_hash(length=30)
@@ -250,6 +263,7 @@ def generate_user_token(User, oauth_client):
             "token_type": "Bearer",
             "expires_in": token_doc.expires_in,
             "refresh_token": token_doc.refresh_token,
+            "email": user,
         }
     )
 
