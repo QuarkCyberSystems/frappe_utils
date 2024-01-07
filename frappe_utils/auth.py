@@ -133,7 +133,7 @@ def generate_non_user_email(provider, response):
             "Failed to generate non user email, prefix or suffix not found."  # noqa: 501
         )
 
-    if not get_data(response, prefix) or get_data(response, prefix):
+    if not get_data(response, prefix) or not get_data(response, prefix):
         frappe.throw(
             "Failed to generate non user email, mapping for prefix or suffix found empty."  # noqa: 501
         )
@@ -246,10 +246,10 @@ def create_new_user(provider, response, user_email):
     return user_doc
 
 
-def generate_user_token(User, oauth_client):
+def generate_user_token(user, oauth_client):
     # create oauth_bearer_token
     token_doc = frappe.new_doc("OAuth Bearer Token")
-    token_doc.user = User
+    token_doc.user = user
     token_doc.client = oauth_client
     token_doc.access_token = frappe.generate_hash(length=30)
     token_doc.refresh_token = frappe.generate_hash(length=30)
@@ -263,6 +263,7 @@ def generate_user_token(User, oauth_client):
             "token_type": "Bearer",
             "expires_in": token_doc.expires_in,
             "refresh_token": token_doc.refresh_token,
+            "email": user,
         }
     )
 
