@@ -35,7 +35,8 @@
     "name_map",
     "section_break_zxwrr",
     "roles",
-    "permission_rules"
+    "permission_rules",
+    "user_mapping"
   ],
   "fields": [
     {
@@ -199,11 +200,18 @@
       "fieldtype": "Table",
       "label": "Permission Rules",
       "options": "User Permission Rule Link"
+    },
+    {
+      "depends_on": "eval: doc.create_user_flag==1;",
+      "fieldname": "user_mapping",
+      "fieldtype": "Table",
+      "label": "User Mapping",
+      "options": "User Field"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-01-05 15:11:35.142757",
+  "modified": "2024-01-09 11:57:59.523426",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
