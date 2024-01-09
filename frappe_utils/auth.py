@@ -243,6 +243,23 @@ def create_new_user(provider, response, user_email):
 
             user_perm_rule_doc.insert(ignore_permissions=True)
 
+    user_mapping = provider.user_mapping
+    if user_mapping:
+        for user in user_mapping:
+            field_name = user.field_name
+            field_value = get_data(payload=response, param=user.field_value)
+            if not field_value:
+                throw_invalid_request(
+                    _(
+                        f"Failed to parse field_value '{user.field_value}' for field_name '{user.field_name}', "  # noqa: 501
+                        f"please check mapping for field_value response. "  # noqa: 501
+                    )
+                )
+                return
+            user_doc.set(field_name, str(field_value))
+
+        user_doc.save(ignore_permissions=True)
+
     return user_doc
 
 
