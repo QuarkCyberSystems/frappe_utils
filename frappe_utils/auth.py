@@ -247,7 +247,7 @@ def create_new_user(provider, response, user_email):
     if user_mapping:
         for user in user_mapping:
             field_name = user.field_name
-            field_value = get_data(payload=response, param=user.field_value)
+            field_value = get_eval(payload=response, param=user.field_value)
             if not field_value:
                 throw_invalid_request(
                     _(
@@ -291,6 +291,27 @@ def get_data(payload, param):
     param = param.split(".")
     result = payload
     if param:
+        for key in param:
+            result = result.get(key, {})
+        return result
+    else:
+        return None
+
+
+def get_eval(payload, param):
+    param = param.split(".")
+    result = payload
+    if param:
+        for i in range(len(param)):
+            result = result.get(param[i], {})
+            if isinstance(result, dict):
+                continue
+            if result and i + 1 < len(param):
+                res = ".".join(param[i + 1 :])  # noqa: E203
+                result = eval(f"result.{res}")
+                return result
+
+        result = payload
         for key in param:
             result = result.get(key, {})
         return result
