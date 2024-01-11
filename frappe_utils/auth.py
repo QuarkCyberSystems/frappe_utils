@@ -247,12 +247,12 @@ def create_new_user(provider, response, user_email):
     if user_mapping:
         for user in user_mapping:
             field_name = user.field_name
-            field_value = get_data(payload=response, param=user.field_value)
+            field_value = get_eval(payload=response, param=user.field_value)
             if not field_value:
                 throw_invalid_request(
                     _(
                         f"Failed to parse field_value '{user.field_value}' for field_name '{user.field_name}', "  # noqa: 501
-                        f"please check mapping for field_value response. "  # noqa: 501
+                        f"please check mapping for field_value response. "
                     )
                 )
                 return
@@ -296,6 +296,11 @@ def get_data(payload, param):
         return result
     else:
         return None
+
+
+def get_eval(payload, param):
+    payload = frappe._dict(payload)
+    return eval(param)
 
 
 def throw_invalid_request(
