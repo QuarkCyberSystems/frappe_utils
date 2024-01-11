@@ -36,6 +36,7 @@
     "section_break_zxwrr",
     "roles",
     "permission_rules",
+    "html_condition",
     "user_mapping"
   ],
   "fields": [
@@ -207,11 +208,17 @@
       "fieldtype": "Table",
       "label": "User Mapping",
       "options": "User Field"
+    },
+    {
+      "depends_on": "eval: doc.create_user_flag==1;",
+      "fieldname": "html_condition",
+      "fieldtype": "HTML",
+      "options": "<p><strong>Field Value field Examples:</strong>(In User Mapping Table)</p>\n<pre>api =&gt; {\n    \"data\": {\n        \"host\": \"example.com\",\n        \"details\": {\n            \"name\": \"Alex Mosh Harry\",\n            \"nick\":[\"c\",\"b\",\"a\"],\n            \"alpha\": [\"b\"]\n        }\n    }\n}\n\nCase1 : \"a\" if \"a\" in payload['data']['details']['nick'] else payload['data']['details']['nick'][0]\nOutput : a\nCase2 : \"a\" if \"a\" in payload['data']['details']['alph'] else payload['data']['details']['alph'][0]\nOutput : b\nCase3 : payload['data']['host']\nOutput : example.com\nCase4 : payload['data']['details']['name'].split()[1]\nOutput : Mosh\n\nNote: Consider the variable '<b>payload</b>' to access the API response data wherever required.<br></pre>"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-01-09 11:57:59.523426",
+  "modified": "2024-01-11 16:42:22.770048",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",

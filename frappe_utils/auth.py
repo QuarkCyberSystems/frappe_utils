@@ -252,7 +252,7 @@ def create_new_user(provider, response, user_email):
                 throw_invalid_request(
                     _(
                         f"Failed to parse field_value '{user.field_value}' for field_name '{user.field_name}', "  # noqa: 501
-                        f"please check mapping for field_value response. "  # noqa: 501
+                        f"please check mapping for field_value response. "
                     )
                 )
                 return
@@ -299,24 +299,8 @@ def get_data(payload, param):
 
 
 def get_eval(payload, param):
-    param = param.split(".")
-    result = payload
-    if param:
-        for i in range(len(param)):
-            result = result.get(param[i], {})
-            if isinstance(result, dict):
-                continue
-            if result and i + 1 < len(param):
-                res = ".".join(param[i + 1 :])  # noqa: E203
-                result = eval(f"result.{res}")
-                return result
-
-        result = payload
-        for key in param:
-            result = result.get(key, {})
-        return result
-    else:
-        return None
+    payload = frappe._dict(payload)
+    return eval(param)
 
 
 def throw_invalid_request(
