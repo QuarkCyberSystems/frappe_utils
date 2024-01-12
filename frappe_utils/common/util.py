@@ -1,5 +1,5 @@
 import os
-
+import secrets
 import frappe
 from frappe.modules.import_file import import_file_by_path
 
@@ -25,7 +25,7 @@ def sync_json_to_schema(json):
     - remove meta json file once imported
     """
 
-    temp_path = "/tmp/meta.json"
+    temp_path = "/tmp/meta-{}.json".format(secrets.token_hex(3))
 
     with open(temp_path, "w") as outfile:
         outfile.write(frappe.as_json(json))
