@@ -35,8 +35,9 @@
     "name_map",
     "section_break_zxwrr",
     "roles",
+    "html_permissionrule_condition_examples",
     "permission_rules",
-    "html_condition",
+    "html_umapping_condition_examples",
     "user_mapping"
   ],
   "fields": [
@@ -210,15 +211,19 @@
       "options": "User Field"
     },
     {
-      "depends_on": "eval: doc.create_user_flag==1;",
-      "fieldname": "html_condition",
+      "fieldname": "html_permissionrule_condition_examples",
       "fieldtype": "HTML",
-      "options": "<p><strong>Field Value field Examples:</strong>(In User Mapping Table)</p>\n<pre>Example 1 : \"a\" if \"a\" in payload['data']['details']['nick'] else payload['data']['details']['nick'][0]\nExample 2 : payload['data']['host']\nExample 3 : payload['data']['details']['name'].split()[1]\n\nNote: Consider the variable '<b>payload</b>' to access the API response data wherever required.<br></pre>"
+      "options": "<p><strong>Field Value field Examples:</strong>(In Permission Rule Table)</p>\n<p>Note: Consider the variable 'payload' to access the API response data wherever required.</p>\n<pre>Example 1: payload['data']['emailId']==\"abc@yz.com\"<br>Example 2: payload['data']['fullName']==\"John Doe\"<br>\n</pre>\n\n"
+    },
+    {
+      "fieldname": "html_umapping_condition_examples",
+      "fieldtype": "HTML",
+      "options": "<p><strong>Field Value field Examples:</strong>(In User Mapping Table)</p>\n<pre>Example 1 : \"a\" if \"a\" in payload['data']['details']['nick'] else payload['data']['details']['nick'][0]<br>Example 2 : payload['data']['host']<br>Example 3 : payload['data']['details']['name'].split()[1]<br><br>Note: Consider the variable '<b>payload</b>' to access the API response data wherever required.<br></pre>"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-01-11 16:57:49.785465",
+  "modified": "2024-01-13 14:04:20.435158",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
