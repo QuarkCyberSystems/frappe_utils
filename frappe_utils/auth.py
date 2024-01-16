@@ -212,36 +212,12 @@ def create_new_user(provider, response, user_email):
     user_doc.insert(ignore_permissions=True)
 
     permission_rules = provider.permission_rules
-
     if permission_rules:
-        rules_dict = {}
         for rule in permission_rules:
-            for_doctype = frappe.get_value(
-                "Permission Rule",
-                {"name": rule.permission_rule},
-                "for_doctype",  # noqa: 501
-            )
-
-            # Check if for_doctype is already in my_dict,else create new entry
-            if for_doctype not in rules_dict:
-                rules_dict[for_doctype] = []
-            rules_dict[for_doctype].append(rule.permission_rule)
-
-        for for_doctype, rules in rules_dict.items():
-            # Create User Permission Rule
-            user_perm_rule_doc = frappe.get_doc(
-                {
-                    "doctype": "User Permission Rule",
-                    "user": user_doc.name,
-                    "for_doctype": for_doctype,
-                }
-            )
-            for rule in rules:
-                user_perm_rule_doc.append(
-                    "permission_rules", {"permission_rule": rule}
-                )  # noqa: 501
-
-            user_perm_rule_doc.insert(ignore_permissions=True)
+            if rule.condition:
+                condition = rule.condition
+                if get_eval(payload=response, param=condition):
+                    create_perm_rule(rule, user_doc)
 
     user_mapping = provider.user_mapping
     if user_mapping:
@@ -285,6 +261,36 @@ def generate_user_token(user, oauth_client):
     )
 
     frappe.db.commit()
+
+
+def create_perm_rule(rule, user_doc):
+    rules_dict = {}
+    for_doctype = frappe.get_value(
+        "Permission Rule",
+        {"name": rule.permission_rule},
+        "for_doctype",  # noqa: 501
+    )
+    # Check for_doctype is already in my_dict,else create new entry
+    if for_doctype not in rules_dict:
+        rules_dict[for_doctype] = []
+    rules_dict[for_doctype].append(rule.permission_rule)
+
+    for for_doctype, rules in rules_dict.items():
+        # Create User Permission Rule
+        user_perm_rule_doc = frappe.get_doc(
+            {
+                "doctype": "User Permission Rule",
+                "user": user_doc.name,
+                "for_doctype": for_doctype,
+            }
+        )
+        for perm_rule in rules:
+            user_perm_rule_doc.append(
+                "permission_rules",
+                {"permission_rule": perm_rule, "condition": rule.condition},
+            )  # noqa: 501
+
+        user_perm_rule_doc.insert(ignore_permissions=True)
 
 
 def get_data(payload, param):
