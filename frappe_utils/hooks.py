@@ -12,9 +12,19 @@ doc_events = {
     "*": {
         # will run after any DocType record is inserted into database
         "before_validate": "frappe_utils.doc_events_hooks.before_validate.before_validate",  # noqa: E501
-        "on_trash": "frappe_utils.doc_events_hooks.on_trash.on_trash",  # noqa: E501
-        "on_cancel": "frappe_utils.doc_events_hooks.on_cancel.on_cancel",  # noqa: E501
+        "on_trash": [
+            "frappe_utils.doc_events_hooks.on_trash.on_trash",
+            "frappe_utils.workflow.custom.process_workflow_actions",
+        ],  # noqa: E501
+        "on_cancel": [
+            "frappe_utils.doc_events_hooks.on_cancel.on_cancel",
+            "frappe_utils.workflow.custom.process_workflow_actions",
+        ],
         "before_save": "frappe_utils.doc_events_hooks.before_save.before_save",
+        "on_update": [
+            "frappe_utils.workflow.custom.process_workflow_actions",
+        ],
+        "on_update_after_submit": "frappe_utils.workflow.custom.process_workflow_actions",  # noqa: 501
     },
     "User Permission": {
         "before_validate": "frappe_utils.doc_events_hooks.user_permission.before_validate"  # noqa: 501
@@ -39,6 +49,7 @@ fixtures = [
                 [
                     "User Permission-custom_has_permission_rule",
                     "Email Account-custom_is_smtp_relay",
+                    "Workflow-custom_send_granular_email_alert",
                 ],
             ]
         ],
