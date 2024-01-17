@@ -5,7 +5,6 @@ import sys
 import click
 import frappe
 from frappe import get_module
-from frappe.api.v1 import get_request_form_data
 from frappe.commands import pass_context
 from frappe.core.doctype.language.language import sync_languages
 from frappe.core.doctype.scheduled_job_type.scheduled_job_type import sync_jobs
@@ -90,22 +89,14 @@ def migrate_app(
             raise SiteNotSpecifiedError
 
 
-@frappe.whitelist(methods=["POST"])
-def sync_masters_api():
-    frappe.only_for("System Manager")
-    context = get_request_form_data()
-    frappe.enqueue(execute_sync_masters, context=context)
-    return
-
-
 @click.command("sync-masters")
 @pass_context
 def sync_masters(context):
     execute_sync_masters(context)
 
 
-def execute_sync_masters(context):
-    sites = context.get("sites")
+def execute_sync_masters(context=None):
+    sites = context.get("sites") if context else []
     if not sites:
         sites = [frappe.local.site]
     for site in sites:
@@ -206,3 +197,11 @@ def load_json_file(path):
         with open(path) as file:
             return json.load(file)
     return {}
+
+
+@frappe.whitelist(methods=["POST"])
+def sync_masters_api():
+    frappe.only_for("System Manager")
+
+    frappe.enqueue(execute_sync_masters, context={})
+    return
