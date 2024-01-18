@@ -1,3 +1,6 @@
+import base64
+import json
+
 import frappe
 from frappe import _
 from frappe.oauth import generate_json_error_response
@@ -97,6 +100,31 @@ def validate_custom_provider(provider):
         )  # noqa: 501
         return False
 
+    # Validate Custom Provider Header
+    if provider.header == "Custom":
+        custom_value = frappe.get_request_header(provider.value, "")
+
+        if not custom_value:
+            throw_invalid_request(
+                _(
+                    "Please provide encoded header or cookie"
+                    " in {}, no value found.".format(provider.value)
+                )
+            )
+            return False
+
+        # validate base64 object parsing
+        decoded_value = get_decoded_base64_object(custom_value)
+
+        if not decoded_value.get("cookie") and not decoded_value.get("header"):
+            throw_invalid_request(
+                _(
+                    "No header or cookie found in decoded 'X-FRAPPE"
+                    "-CUSTOM-VALUE'. Please provide either of them."
+                )
+            )
+            return False
+
     return True
 
 
@@ -159,6 +187,12 @@ def map_provider_cookies(provider):
 
         return {provider.value: cookie}
 
+    elif provider.header == "Custom":
+        cookie = frappe.request.cookies.get(provider.value, "")
+
+        if cookie:
+            return get_decoded_base64_object(cookie).get("cookie", "")
+
     return {}
 
 
@@ -176,7 +210,25 @@ def map_provider_token(provider):
 
         return {provider.value: token_header}
 
+    elif provider.header == "Custom":
+        token_header = frappe.get_request_header(provider.value, "")  # noqa: 501
+
+        if token_header:
+            return get_decoded_base64_object(token_header).get("header", {})
+
     return {}
+
+
+def get_decoded_base64_object(encoded_str):
+    try:
+        decoded_str = base64.b64decode(encoded_str).decode()
+        return json.loads(decoded_str)
+    except Exception:
+        frappe.throw(
+            _(
+                "Failed to decode 'X-FRAPPE-CUSTOM-VALUE'. Please ensure that the provided input is a valid base64-encoded JSON string."  # noqa: 501
+            )
+        )
 
 
 def create_new_user(provider, response, user_email):
