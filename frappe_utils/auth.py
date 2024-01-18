@@ -102,21 +102,22 @@ def validate_custom_provider(provider):
 
     # Validate Custom Provider Header
     if provider.header == "Custom":
-        token_header = frappe.get_request_header(provider.value, "")
+        custom_value = frappe.get_request_header(provider.value, "")
 
-        cookie = frappe.request.cookies.get(provider.value, "")
+        if not custom_value:
+            throw_invalid_request(_(
+                "Please provide encoded header or cookie"
+                " in {}, no value found.".format(provider.value)
+            ))
+            return False
 
         # validate base64 object parsing
-        if token_header:
-            token_header = get_decoded_base64_object(token_header)
+        decoded_value = get_decoded_base64_object(custom_value)
 
-        if cookie:
-            cookie = get_decoded_base64_object(cookie)
-
-        if not token_header and not cookie:
-            throw_invalid_request(
-                _(
-                    "No header or cookie found in decoded 'X-FRAPPE-CUSTOM-VALUE'. Please provide either of them."  # noqa: 501
+        if not decoded_value.get("cookie") and not decoded_value.get("header"):
+            throw_invalid_request(_(
+                    "No header or cookie found in decoded 'X-FRAPPE"
+                    "-CUSTOM-VALUE'. Please provide either of them."
                 )
             )
             return False
@@ -187,7 +188,7 @@ def map_provider_cookies(provider):
         cookie = frappe.request.cookies.get(provider.value, "")
 
         if cookie:
-            return get_decoded_base64_object(cookie)
+            return get_decoded_base64_object(cookie).get("cookie","")
 
     return {}
 
@@ -210,7 +211,7 @@ def map_provider_token(provider):
         token_header = frappe.get_request_header(provider.value, "")  # noqa: 501
 
         if token_header:
-            return get_decoded_base64_object(token_header)
+            return get_decoded_base64_object(token_header).get("header",{})
 
     return {}
 
