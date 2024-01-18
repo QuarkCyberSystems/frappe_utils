@@ -34,4 +34,14 @@ frappe.ui.form.on('Custom Provider', {
   onload: frm => {
     frappe.custom_provider.set_fieldname_select(frm);
   },
+
+  header: frm => {
+    setHeaderTokenKey(frm);
+  },
 });
+
+function setHeaderTokenKey(frm) {
+  if (frm.doc.header === 'Custom') {
+    frm.set_value('value', 'X-FRAPPE-CUSTOM-VALUE');
+  }
+}
