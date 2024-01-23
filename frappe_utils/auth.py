@@ -265,11 +265,7 @@ def create_new_user(provider, response, user_email):
 
     permission_rules = provider.permission_rules
     if permission_rules:
-        for rule in permission_rules:
-            if rule.condition:
-                condition = rule.condition
-                if get_eval(payload=response, param=condition):
-                    create_perm_rule(rule, user_doc)
+        create_perm_rule(permission_rules, response, user_doc)
 
     user_mapping = provider.user_mapping
     if user_mapping:
@@ -315,17 +311,21 @@ def generate_user_token(user, oauth_client):
     frappe.db.commit()
 
 
-def create_perm_rule(rule, user_doc):
+def create_perm_rule(permission_rules, response, user_doc):
     rules_dict = {}
-    for_doctype = frappe.get_value(
-        "Permission Rule",
-        {"name": rule.permission_rule},
-        "for_doctype",  # noqa: 501
-    )
-    # Check for_doctype is already in my_dict,else create new entry
-    if for_doctype not in rules_dict:
-        rules_dict[for_doctype] = []
-    rules_dict[for_doctype].append(rule.permission_rule)
+    for rule in permission_rules:
+        condition = rule.condition
+        if get_eval(payload=response, param=condition):
+            for_doctype = frappe.get_value(
+                "Permission Rule",
+                {"name": rule.permission_rule},
+                "for_doctype",
+            )  # noqa: 501
+
+            # Check if for_doctype is already in my_dict, else create new entry
+            if for_doctype not in rules_dict:
+                rules_dict[for_doctype] = []
+            rules_dict[for_doctype].append(rule)
 
     for for_doctype, rules in rules_dict.items():
         # Create User Permission Rule
@@ -339,7 +339,10 @@ def create_perm_rule(rule, user_doc):
         for perm_rule in rules:
             user_perm_rule_doc.append(
                 "permission_rules",
-                {"permission_rule": perm_rule, "condition": rule.condition},
+                {
+                    "permission_rule": perm_rule.permission_rule,
+                    "condition": perm_rule.condition,
+                },
             )  # noqa: 501
 
         user_perm_rule_doc.insert(ignore_permissions=True)
