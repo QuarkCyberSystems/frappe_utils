@@ -17,16 +17,18 @@
     },
     {
       "allow_in_quick_entry": 1,
+      "default": "True",
       "fieldname": "condition",
       "fieldtype": "Data",
       "in_list_view": 1,
-      "label": "Condition"
+      "label": "Condition",
+      "reqd": 1
     }
   ],
   "index_web_pages_for_search": 1,
   "istable": 1,
   "links": [],
-  "modified": "2024-01-13 13:38:18.812256",
+  "modified": "2024-01-23 17:49:15.455022",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "User Permission Rule Link",
