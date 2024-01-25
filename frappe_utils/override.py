@@ -29,7 +29,7 @@ class CustomDatabaseQuery(DatabaseQuery):
         )
 
         self.shared = [""]
-        if self.fr_util_overwrite_options.get("exclude_shared_doc"):
+        if not self.fr_util_overwrite_options.get("exclude_shared_doc"):
             self.shared = frappe.share.get_shared(self.doctype, self.user)
 
         if (
