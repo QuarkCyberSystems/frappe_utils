@@ -17,7 +17,8 @@ def custom_resource_list(
     debug=False,
     as_dict=True,
     or_filters=None,
-    overwrite_options="e30=",  # encoded empty object string in base64
+    # NOTE: encoded string for an empty object
+    overwrite_options="e30=",
     *args,
     **kwargs,
 ):

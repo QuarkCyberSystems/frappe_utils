@@ -28,6 +28,10 @@ class CustomDatabaseQuery(DatabaseQuery):
             self.doctype_meta, user=self.user
         )
 
+        # NOTE: Following value is set to empty string for avoiding false
+        # 		condition mapping that causes frappe db query to fail
+        # 		If shared is set to [] it will lead to `No permission
+        # 		to read` errors
         self.shared = [""]
         if not self.fr_util_overwrite_options.get("exclude_shared_doc"):
             self.shared = frappe.share.get_shared(self.doctype, self.user)
@@ -91,7 +95,6 @@ class CustomDatabaseQuery(DatabaseQuery):
                 conditions = (
                     f"(({conditions}) or ({self.get_share_condition()}))"  # noqa: E501
                 )
-
             return conditions
 
         else:
