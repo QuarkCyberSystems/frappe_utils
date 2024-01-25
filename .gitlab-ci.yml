@@ -98,11 +98,17 @@ test_e2e:
       echo "Installing Dev Utils app"
       bench get-app https://gitlab.com/castlecraft/dev_utils
 
+    # Add Custom app
+    # NOTE: integration_test is a generic app for appending any test utilities.
+    #       Please refer Repository documentation
+    - |
+      bench get-app https://gitlab.com/castlecraft/integration_test.git
+
     # Setting up site
     - |
       echo "Setting up site"
       bench new-site localhost --mariadb-root-password 123 --admin-password admin --no-mariadb-socket
-      bench --site localhost install-app frappe_utils dev_utils
+      bench --site localhost install-app frappe_utils dev_utils integration_test
       bench set-config -g developer_mode 1
       bench --site localhost set-config allow_tests true
 
