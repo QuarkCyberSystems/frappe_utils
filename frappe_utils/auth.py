@@ -219,13 +219,15 @@ def map_provider_token(provider):
     return {}
 
 
-def get_decoded_base64_object(encoded_str):
+def get_decoded_base64_object(encoded_str, message=None):
     try:
         decoded_str = base64.b64decode(encoded_str).decode()
         return json.loads(decoded_str)
     except Exception:
         frappe.throw(
-            _(
+            message
+            if message
+            else _(
                 "Failed to decode 'X-FRAPPE-CUSTOM-VALUE'. Please ensure that the provided input is a valid base64-encoded JSON string."  # noqa: 501
             )
         )
