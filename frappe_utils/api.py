@@ -1,5 +1,5 @@
 import frappe
-from frappe.model.db_query import DatabaseQuery, check_parent_permission
+from frappe.model.db_query import DatabaseQuery
 
 from frappe_utils.auth import get_decoded_base64_object
 from frappe_utils.override import CustomDatabaseQuery
@@ -17,13 +17,10 @@ def custom_resource_list(
     debug=False,
     as_dict=True,
     or_filters=None,
-    overwrite_options="e30=",
+    overwrite_options="e30=",  # encoded empty object string in base64
     *args,
     **kwargs,
 ):
-    if frappe.is_table(doctype):
-        check_parent_permission(parent, doctype)
-
     kwargs = frappe._dict(
         doctype=doctype,
         parent_doctype=parent,
