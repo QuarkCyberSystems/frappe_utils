@@ -133,63 +133,114 @@ def process_doctype_folder(doctype_folder_name):
     exclude_update = meta_json.get("exclude_update", [])
 
     exclude_import = meta_json.get("exclude_import", [])
-
-    for entry in data_json:
-        # Check if the document exists in the database
-        # If not then consider dict from json dump
-        if frappe.db.exists(entry.get("doctype"), entry.get("name")):
-            doc = frappe.get_cached_doc(
-                entry.get("doctype"), entry.get("name")
-            ).as_dict()
-        else:
-            doc = entry
-
-        # copied from frappe.core.doctype.data_import.data_import
-        def post_process(out):
-            # Note on Tree DocTypes:
-            # The tree structure is maintained in the database via the fields
-            # "lft" and "rgt".
-            # They are automatically set and kept up-to-date.
-            # Importing them would destroy any existing tree structure.
-            # For this reason they are not exported as well.
-            del_keys = (
-                "modified_by",
-                "creation",
-                "owner",
-                "idx",
-                "lft",
-                "rgt",
-            )  # noqa: 501
-            for doc in out:
-                for key in del_keys:
-                    if key in doc:
-                        del doc[key]
-                for k, v in doc.items():
-                    if isinstance(v, list):
-                        for child in v:
-                            for key in del_keys + (
-                                "docstatus",
-                                "doctype",
-                                "modified",
-                                "name",
-                            ):
-                                if key in child:
-                                    del child[key]
-
-        post_process([doc])
-
-        # take excluded update fields values from db
-        for ex in exclude_update:
-            entry[ex] = doc.get(ex)
-
-        # exclude import fields only if the document is fromdoc
-        for im in exclude_import:
-            if frappe.db.exists(entry.get("doctype"), entry.get("name")):
-                entry[im] = doc.get(im)
+    if not data_json:
+        return
+    doctype_name = data_json[0].get("doctype")
+    if check_version_bumped(doctype_name, meta_json):
+        for entry in data_json:
+            # Check if the document exists in the database
+            # If not then consider dict from json dump
+            if frappe.db.exists(doctype_name, entry.get("name")):
+                doc = frappe.get_cached_doc(
+                    doctype_name, entry.get("name")
+                ).as_dict()  # noqa: 501
             else:
-                entry[im] = None
+                doc = entry
+            post_process([doc])
 
-    sync_json_to_schema(data_json)
+            # take excluded update fields values from db
+            for ex in exclude_update:
+                entry[ex] = doc.get(ex)
+
+            # exclude import fields only if the document is fromdoc
+            for im in exclude_import:
+                if frappe.db.exists(doctype_name, entry.get("name")):
+                    entry[im] = doc.get(im)
+                else:
+                    entry[im] = None
+
+        sync_json_to_schema(data_json)
+        sync_to_frappe_util_settings(doctype_name, meta_json)
+
+
+def sync_to_frappe_util_settings(doctype_name, meta_json):
+    # Check if record already exists in master_meta_table
+    fr_ut_setting_doc = frappe.get_doc("Frappe Util Settings")
+
+    master_meta_table = fr_ut_setting_doc.get("master_meta_table")
+    existing_meta = next(
+        (x for x in master_meta_table if x.meta_doctype == doctype_name), None
+    )
+    if existing_meta:
+        # Update values if record exists
+        for record in master_meta_table:
+            if record.meta_doctype == existing_meta.meta_doctype:
+                record.last_modified = meta_json.get("latest_modified")
+                record.version = meta_json.get("version")
+                fr_ut_setting_doc.set("master_meta_table", master_meta_table)
+        fr_ut_setting_doc.save()
+
+    else:
+
+        # Append the new record to the table
+        fr_ut_setting_doc.append(
+            "master_meta_table",
+            {
+                "meta_doctype": doctype_name,
+                "last_modified": meta_json.get("latest_modified"),
+                "version": meta_json.get("version"),
+            },
+        )
+
+        # Save the parent document
+        fr_ut_setting_doc.save()
+
+
+def check_version_bumped(doctype_name, meta_json):
+    # Check if record already exists in master_meta_table
+    frappe_util_setting_doc = frappe.get_doc("Frappe Util Settings")
+
+    master_meta_table = frappe_util_setting_doc.get("master_meta_table")
+    existing_meta = next(
+        (x for x in master_meta_table if x.meta_doctype == doctype_name), None
+    )
+    if existing_meta:
+        return not (existing_meta.version == meta_json.get("version"))
+    else:
+        return True
+
+
+# copied from frappe.core.doctype.data_import.data_import
+def post_process(out):
+    # Note on Tree DocTypes:
+    # The tree structure is maintained in the db via the fields
+    # "lft" and "rgt".
+    # They are automatically set and kept up-to-date.
+    # Importing them would destroy any existing tree structure.
+    # For this reason they are not exported as well.
+    del_keys = (
+        "modified_by",
+        "creation",
+        "owner",
+        "idx",
+        "lft",
+        "rgt",
+    )  # noqa: 501
+    for doc in out:
+        for key in del_keys:
+            if key in doc:
+                del doc[key]
+        for k, v in doc.items():
+            if isinstance(v, list):
+                for child in v:
+                    for key in del_keys + (
+                        "docstatus",
+                        "doctype",
+                        "modified",
+                        "name",
+                    ):
+                        if key in child:
+                            del child[key]
 
 
 def load_json_file(path):
