@@ -95,6 +95,40 @@ def sync_masters(context):
     execute_sync_masters(context)
 
 
+def get_linked_and_all_doctypes():
+    all_linked_doctypes = {}
+
+    # Get all doctypes
+    all_doctypes = frappe.get_all(
+        "DocType", filters=[["istable", "=", 0]], fields=["name"]
+    )
+
+    for doctype in all_doctypes:
+        doctype_name = doctype["name"]
+        linked_doctypes = set()
+
+        doc_field = frappe.get_all(
+            "DocField",
+            filters=[
+                ["parent", "=", doctype_name],
+                ["fieldtype", "=", "Link"],
+            ],  # noqa: 501
+            fields=["options"],
+        )
+
+        # Filtering to get only doctype name (unique)
+        linked_doctypes = {item["options"] for item in doc_field}
+
+        # Check if the doctype is not a child table
+        if not frappe.get_value("DocType", doctype_name, "istable"):
+            # Converting into list
+            linked_doctypes = list(linked_doctypes)
+
+        all_linked_doctypes[doctype_name] = linked_doctypes
+
+    return all_linked_doctypes
+
+
 def execute_sync_masters(context=None):
     sites = context.get("sites") if context else []
     if not sites:
@@ -113,9 +147,30 @@ def execute_sync_masters(context=None):
 
             masters_files = os.listdir(masters_path)
 
+            get_linked_doctypes = get_linked_and_all_doctypes()
+            sequence = []
+
             for fname in masters_files:
+                if fname not in sequence:
+                    sequence.append(fname)
+
+                # Convert ['address', 'google_contacts',...] to ['Address', 'Google Contacts',...]  # noqa: 501
+                capitalized_names = fname.replace("_", " ").title()
+
+                linked_doctypes = get_linked_doctypes.get(capitalized_names)
+
+                for doctype in linked_doctypes:
+                    # Convert ['Address', 'Google Contacts',..] to ['address', 'google_contacts',...]  # noqa: 501
+                    link_doc = doctype.lower().replace(" ", "_")
+                    if link_doc in masters_files:
+                        if link_doc in sequence:
+                            sequence.remove(link_doc)
+                        index_fname = sequence.index(fname)
+                        sequence.insert(index_fname, link_doc)
+
+            for queue in sequence:
                 doctype_folder_name = frappe.get_app_path(
-                    app, "masters", fname
+                    app, "masters", queue
                 )  # noqa: 501
                 process_doctype_folder(doctype_folder_name)
 
@@ -206,8 +261,6 @@ def check_version_bumped(doctype_name, meta_json):
     )
     if existing_meta:
         return not (existing_meta.version == meta_json.get("version"))
-    else:
-        return True
 
 
 # copied from frappe.core.doctype.data_import.data_import
