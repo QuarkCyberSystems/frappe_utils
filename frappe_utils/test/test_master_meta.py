@@ -163,7 +163,12 @@ def create_custom_table_doctype():
 
 def set_master_meta():
     master_meta_doc = frappe.get_doc(
-        {"doctype": "Master Meta", "meta_doctype": custom_notes_doctype_name}
+        {
+            "doctype": "Master Meta",
+            "meta_doctype": custom_notes_doctype_name,
+            "doctype_owner": "frappe",
+            "exported_app": "integration_test",
+        }
     )
     master_meta_doc.insert()
     frappe.db.commit()
@@ -171,11 +176,11 @@ def set_master_meta():
 
 def get_json_data():
     file_path = (
-        "/"
+        "/masters/"
         + custom_notes_doctype_name.lower().replace(" ", "_")
         + "/data.json"  # noqa: 501
     )
-    with open(frappe.get_app_path("dev_utils", "masters") + file_path) as f:
+    with open(frappe.get_app_path("integration_test") + file_path) as f:
         return json.loads(f.read())[0]
 
 
@@ -242,6 +247,13 @@ def check_custom_notes_doc(type=""):
         frappe.throw("Masters sync failed")
 
 
+def revoke_settings():
+    doc = frappe.get_doc("Frappe Util Settings")
+    doc.master_meta_table = []
+    doc.save()
+    frappe.db.commit()
+
+
 class TestMasterMeta(unittest.TestCase):
     frappe.set_user("Administrator")
 
@@ -282,3 +294,4 @@ class TestMasterMeta(unittest.TestCase):
         delete_master_meta()
         delete_docs()
         delete_doctypes()
+        revoke_settings()
