@@ -206,6 +206,8 @@ def check_version_bumped(doctype_name, meta_json):
     )
     if existing_meta:
         return not (existing_meta.version == meta_json.get("version"))
+    else:
+        return True
 
 
 # copied from frappe.core.doctype.data_import.data_import
