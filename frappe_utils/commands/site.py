@@ -95,36 +95,33 @@ def sync_masters(context):
     execute_sync_masters(context)
 
 
-def get_linked_and_all_doctypes():
+def get_all_linked_doctypes():
     all_linked_doctypes = {}
-
-    # Get all doctypes
-    all_doctypes = frappe.get_all(
-        "DocType", filters=[["istable", "=", 0]], fields=["name"]
-    )
-
-    for doctype in all_doctypes:
-        doctype_name = doctype["name"]
-        linked_doctypes = set()
+    master_meta = frappe.get_all("Master Meta", fields=["name"])
+    for meta in master_meta:
+        doctype = meta["name"]
 
         doc_field = frappe.get_all(
             "DocField",
             filters=[
-                ["parent", "=", doctype_name],
+                ["parent", "=", doctype],
                 ["fieldtype", "=", "Link"],
-            ],  # noqa: 501
+            ],
             fields=["options"],
         )
 
-        # Filtering to get only doctype name (unique)
-        linked_doctypes = {item["options"] for item in doc_field}
+        # Extract linked doctypes from DocField
+        linked_doctypes = [
+            item["options"].lower().replace(" ", "_") for item in doc_field
+        ]
 
-        # Check if the doctype is not a child table
-        if not frappe.get_value("DocType", doctype_name, "istable"):
-            # Converting into list
-            linked_doctypes = list(linked_doctypes)
+        # Convert to lowercase and replace spaces with underscores
+        doctype_key = doctype.lower().replace(" ", "_")
+        linked_doctypes = [
+            link.lower().replace(" ", "_") for link in linked_doctypes
+        ]  # noqa: 501
 
-        all_linked_doctypes[doctype_name] = linked_doctypes
+        all_linked_doctypes[doctype_key] = linked_doctypes
 
     return all_linked_doctypes
 
@@ -147,26 +144,21 @@ def execute_sync_masters(context=None):
 
             masters_files = os.listdir(masters_path)
 
-            get_linked_doctypes = get_linked_and_all_doctypes()
+            get_linked_doctypes = get_all_linked_doctypes()
             sequence = []
 
             for fname in masters_files:
                 if fname not in sequence:
                     sequence.append(fname)
 
-                # Convert ['address', 'google_contacts',...] to ['Address', 'Google Contacts',...]  # noqa: 501
-                capitalized_names = fname.replace("_", " ").title()
-
-                linked_doctypes = get_linked_doctypes.get(capitalized_names)
+                linked_doctypes = get_linked_doctypes.get(fname)
 
                 for doctype in linked_doctypes:
-                    # Convert ['Address', 'Google Contacts',..] to ['address', 'google_contacts',...]  # noqa: 501
-                    link_doc = doctype.lower().replace(" ", "_")
-                    if link_doc in masters_files:
-                        if link_doc in sequence:
-                            sequence.remove(link_doc)
+                    if doctype in masters_files:
+                        if doctype in sequence:
+                            sequence.remove(doctype)
                         index_fname = sequence.index(fname)
-                        sequence.insert(index_fname, link_doc)
+                        sequence.insert(index_fname, doctype)
 
             for queue in sequence:
                 doctype_folder_name = frappe.get_app_path(
