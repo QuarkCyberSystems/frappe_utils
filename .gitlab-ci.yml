@@ -128,4 +128,5 @@ test_e2e:
       wait-for-it -t 60 localhost:8000
       wait-for-it -t 60 localhost:8080
       bench --site localhost run-tests --app frappe_utils
+      bench --site localhost run-tests --app dev_utils
       kill %1
