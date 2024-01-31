@@ -58,12 +58,14 @@
       "fieldname": "type",
       "fieldtype": "Select",
       "label": "Type",
-      "options": "In Doctype Field\nIn Memory\nIn Primary ID"
+      "options": "In Doctype Field\nIn Memory\nIn Primary ID",
+      "reqd": 1,
+      "set_only_once": 1
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-01-31 13:09:29.565011",
+  "modified": "2024-01-31 20:42:01.980931",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Composite Key",
