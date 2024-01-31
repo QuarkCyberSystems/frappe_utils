@@ -7,10 +7,15 @@ def execute_composite_key(self):
     ):
         doc = frappe.get_cached_doc("Composite Key", self.doctype)
 
-        if doc.validate_in_memory:
-            return validate_composite_key(self, doc)
-        else:
-            return generate_composite_key(self, doc)
+        if doc.type == "In Doctype Field":
+            composite_key_value = generate_composite_key(self, doc)
+            setattr(self, doc.composite_key_field, composite_key_value)
+
+        elif doc.type == "In Memory":
+            validate_composite_key(self, doc)
+
+        elif doc.type == "In Primary ID":
+            set_primary_id(self, doc)
 
 
 def validate_composite_key(self, doc):
@@ -45,7 +50,8 @@ def generate_composite_key(self, doc):
         composite_key_value = composite_key_value[
             : -len(doc.key_separator)
         ]  # noqa: 501
-    setattr(self, doc.composite_key_field, composite_key_value)
+
+    return composite_key_value
 
 
 def get_validated_composite_field(self, row):
@@ -58,3 +64,14 @@ def get_validated_composite_field(self, row):
         )
         else ""
     )
+
+
+def set_primary_id(self, doc):
+    composite_key_value = generate_composite_key(self, doc)
+
+    if self.get("__islocal"):
+        self.name = composite_key_value
+    else:
+        if composite_key_value != self.name:
+            frappe.rename_doc(doc.name, self.name, composite_key_value)
+            self.name = composite_key_value
