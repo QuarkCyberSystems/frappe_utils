@@ -9,9 +9,9 @@
   "engine": "InnoDB",
   "field_order": [
     "for_doctype",
+    "type",
     "key_separator",
     "column_break_pks8w",
-    "validate_in_memory",
     "section_break_glbrf",
     "composite_key_field",
     "composite_fields"
@@ -29,15 +29,15 @@
       "fieldtype": "Column Break"
     },
     {
-      "depends_on": "eval: !doc.validate_in_memory",
+      "depends_on": "eval: doc.type != \"In Memory\" && doc.type != \"In Primary ID\";",
       "fieldname": "composite_key_field",
       "fieldtype": "Select",
       "in_list_view": 1,
-      "label": "Composite Key Field",
-      "mandatory_depends_on": "eval: !doc.validate_in_memory"
+      "label": "Composite Key Field"
     },
     {
       "default": ".",
+      "depends_on": "eval: doc.type != \"In Memory\"",
       "description": "Default to .",
       "fieldname": "key_separator",
       "fieldtype": "Data",
@@ -55,15 +55,17 @@
       "options": "Composite Key Field"
     },
     {
-      "default": "0",
-      "fieldname": "validate_in_memory",
-      "fieldtype": "Check",
-      "label": "Validate In Memory"
+      "fieldname": "type",
+      "fieldtype": "Select",
+      "label": "Type",
+      "options": "In Doctype Field\nIn Memory\nIn Primary ID",
+      "reqd": 1,
+      "set_only_once": 1
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2023-12-22 21:56:32.868926",
+  "modified": "2024-01-31 20:42:01.980931",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Composite Key",
