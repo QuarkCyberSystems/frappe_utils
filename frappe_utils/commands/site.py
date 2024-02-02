@@ -95,12 +95,18 @@ def sync_masters(context):
     execute_sync_masters(context)
 
 
-def get_all_linked_doctypes():
-    all_linked_doctypes = {}
-    master_meta = frappe.get_all("Master Meta", fields=["name"])
-    for meta in master_meta:
-        doctype = meta["name"]
+def get_all_linked_doctypes(master_files):
+    def file_name_to_doctype(filename):
+        # Split the file name into words using underscores
+        words = filename.split("_")
 
+        # Capitalize the first letter of each word and join them with a space
+        return " ".join(word.capitalize() for word in words)
+
+    all_linked_doctypes = {}
+    doc_names = [file_name_to_doctype(doc_name) for doc_name in master_files]
+
+    for doctype in doc_names:
         doc_field = frappe.get_all(
             "DocField",
             filters=[
@@ -144,7 +150,7 @@ def execute_sync_masters(context=None):
 
             masters_files = os.listdir(masters_path)
 
-            get_linked_doctypes = get_all_linked_doctypes()
+            get_linked_doctypes = get_all_linked_doctypes(masters_files)
             sequence = []
 
             for fname in masters_files:
@@ -164,6 +170,7 @@ def execute_sync_masters(context=None):
                 doctype_folder_name = frappe.get_app_path(
                     app, "masters", queue
                 )  # noqa: 501
+
                 process_doctype_folder(doctype_folder_name)
 
 
@@ -253,6 +260,8 @@ def check_version_bumped(doctype_name, meta_json):
     )
     if existing_meta:
         return not (existing_meta.version == meta_json.get("version"))
+    else:
+        return True
 
 
 # copied from frappe.core.doctype.data_import.data_import
