@@ -95,6 +95,43 @@ def sync_masters(context):
     execute_sync_masters(context)
 
 
+def get_all_linked_doctypes(master_files):
+    def file_name_to_doctype(filename):
+        # Split the file name into words using underscores
+        words = filename.split("_")
+
+        # Capitalize the first letter of each word and join them with a space
+        return " ".join(word.capitalize() for word in words)
+
+    all_linked_doctypes = {}
+    doc_names = [file_name_to_doctype(doc_name) for doc_name in master_files]
+
+    for doctype in doc_names:
+        doc_field = frappe.get_all(
+            "DocField",
+            filters=[
+                ["parent", "=", doctype],
+                ["fieldtype", "=", "Link"],
+            ],
+            fields=["options"],
+        )
+
+        # Extract linked doctypes from DocField
+        linked_doctypes = [
+            item["options"].lower().replace(" ", "_") for item in doc_field
+        ]
+
+        # Convert to lowercase and replace spaces with underscores
+        doctype_key = doctype.lower().replace(" ", "_")
+        linked_doctypes = [
+            link.lower().replace(" ", "_") for link in linked_doctypes
+        ]  # noqa: 501
+
+        all_linked_doctypes[doctype_key] = linked_doctypes
+
+    return all_linked_doctypes
+
+
 def execute_sync_masters(context=None):
     sites = context.get("sites") if context else []
     if not sites:
@@ -113,10 +150,27 @@ def execute_sync_masters(context=None):
 
             masters_files = os.listdir(masters_path)
 
+            get_linked_doctypes = get_all_linked_doctypes(masters_files)
+            sequence = []
+
             for fname in masters_files:
+                if fname not in sequence:
+                    sequence.append(fname)
+
+                linked_doctypes = get_linked_doctypes.get(fname)
+
+                for doctype in linked_doctypes:
+                    if doctype in masters_files:
+                        if doctype in sequence:
+                            sequence.remove(doctype)
+                        index_fname = sequence.index(fname)
+                        sequence.insert(index_fname, doctype)
+
+            for queue in sequence:
                 doctype_folder_name = frappe.get_app_path(
-                    app, "masters", fname
+                    app, "masters", queue
                 )  # noqa: 501
+
                 process_doctype_folder(doctype_folder_name)
 
 
