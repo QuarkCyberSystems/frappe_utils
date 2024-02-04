@@ -29,31 +29,36 @@ check_branch_validations:
   script:
     - export CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
     # Invalid way of naming a branch
-    - if [[ "$CURRENT_BRANCH" !~ ^(feat|fix|backport)\/.*$ ]]; then
+    - |
+      if [[ "$CURRENT_BRANCH" !~ ^(feat|fix|backport)\/.*$ ]]; then
         echo "Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'"
         exit 1
       fi
 
     # Short or generic branch
     - IFS='-' read -ra BRANCH_PARTS <<< "$CURRENT_BRANCH"
-    - if [ "${#BRANCH_PARTS[@]}" -le 3 ]; then
+    - |
+      if [ "${#BRANCH_PARTS[@]}" -le 3 ]; then
         echo "Branch name is not well described, please use precise name to describe your branch feature. eg 'feat-add-validation-for-provider'";
         # Add your logic here for the invalid case
         exit 1;  # Fails the job with an error code
       fi
 
     # If branch is backported
-    - if [[ "$CURRENT_BRANCH" !~ ^(backport)\/.*$ ]]; then
+    - |
+      if [[ "$CURRENT_BRANCH" !~ ^(backport)\/.*$ ]]; then
         exit 0
       fi
 
     # If branch is feat
-    - if [[ "$CURRENT_BRANCH" !~ ^(feat)\/.*$ ]]; then
+    - |
+      if [[ "$CURRENT_BRANCH" !~ ^(feat)\/.*$ ]]; then
         export BACKPORTED_BRANCH="backport-${CURRENT_BRANCH#feat-}"
       fi
 
     # If branch is fix
-    - if [[ "$CURRENT_BRANCH" !~ ^(feat)\/.*$ ]]; then
+    - |
+      if [[ "$CURRENT_BRANCH" !~ ^(feat)\/.*$ ]]; then
         export BACKPORTED_BRANCH="backport-${CURRENT_BRANCH#feat-}"
       fi
 
@@ -61,7 +66,8 @@ check_branch_validations:
     - echo "Looking for Backported Branch: $BACKPORTED_BRANCH"
     - export BACKPORTED_BRANCH_EXISTS=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" "https://gitlab.example.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
 
-    - if [[ "$BACKPORTED_BRANCH_EXISTS" !~ "$BACKPORTED_BRANCH" ]]; then
+    - |
+      if [[ "$BACKPORTED_BRANCH_EXISTS" !~ "$BACKPORTED_BRANCH" ]]; then
         echo "No Backported branch found: $BACKPORTED_BRANCH (BACKPORTED_BRANCH_EXISTS), please add one.";
         exit 1
       fi
