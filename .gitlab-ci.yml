@@ -27,6 +27,11 @@ check_branch_validations:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   before_script:
+    # Install Deps (Git)
+    - |
+      apt-get update -qy  
+      apt-get install -y git 
+ 
     - export CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
     # Invalid way of naming a branch
     - |
