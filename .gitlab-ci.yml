@@ -40,8 +40,7 @@ check_branch_validations:
 
     # Short or generic branch
     - |
-      IFS='-' read -ra BRANCH_PARTS <<< "$CI_COMMIT_REF_NAME"
-      if [ "${#BRANCH_PARTS[@]}" -le 3 ]; then
+      if [ $(echo $CI_COMMIT_REF_NAME | tr '-' '\n' | wc -l) -lt 4 ]; then
         echo "Branch name is not well described, please use precise name to describe your branch feature. eg 'feat-add-validation-for-provider'";
         exit 1
       fi
