@@ -30,7 +30,7 @@ check_branch_validations:
     - export CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
     # Invalid way of naming a branch
     - if [[ "$CURRENT_BRANCH" !~ ^(feat|fix|backport)\/.*$ ]]; then
-        echo "Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'" 
+        echo "Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'"
         exit 1
       fi
 
@@ -58,9 +58,9 @@ check_branch_validations:
       fi
 
     # Check on gitlab if backported PR found
-    - echo "Looking for Backported Branch: $BACKPORTED_BRANCH" 
+    - echo "Looking for Backported Branch: $BACKPORTED_BRANCH"
     - export BACKPORTED_BRANCH_EXISTS=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" "https://gitlab.example.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
-        
+
     - if [[ "$BACKPORTED_BRANCH_EXISTS" !~ "$BACKPORTED_BRANCH" ]]; then
         echo "No Backported branch found: $BACKPORTED_BRANCH (BACKPORTED_BRANCH_EXISTS), please add one.";
         exit 1
