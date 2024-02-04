@@ -35,10 +35,10 @@ check_branch_validations:
  
     # Invalid way of naming a branch
     - |
-      if [[ $CURRENT_BRANCH != feat* || $CURRENT_BRANCH != fix* || $CURRENT_BRANCH != backport* ]]; then
-        echo "Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'"
-        exit 1
+      if ! [[ $CURRENT_BRANCH == feat* || $CURRENT_BRANCH == fix* || $CURRENT_BRANCH == backport* ]]; then
+        echo "Found: $CURRENT_BRANCH Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'"
       fi
+        exit 1
 
     # Short or generic branch
     - |
