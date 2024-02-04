@@ -47,28 +47,31 @@ check_branch_validations:
 
     # If branch is feat
     - |
-      if [[ "$CI_COMMIT_REF_NAME" != ^(feat)\/.*$ ]]; then
+      if [[ $CI_COMMIT_REF_NAME == feat* ]]; then
         export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#feat-}"
       fi
 
     # If branch is fix
     - |
-      if [[ "$CI_COMMIT_REF_NAME" != ^(fix)\/.*$ ]]; then
+      if [[ $CI_COMMIT_REF_NAME == fix* ]]; then
         export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#fix-}"
       fi
 
   script:
     # If branch is backported
     - |
-      if [[ "$CI_COMMIT_REF_NAME" != ^(backport)\/.*$ ]]; then
+      if [[ $CI_COMMIT_REF_NAME == backport* ]]; then
         exit 0
       fi
+      
+    # Fetch backport branch from gitlab API
+    - |
+      echo "Looking for Backported Branch: $BACKPORTED_BRANCH"
+      export BACKPORTED_BRANCH_EXISTS=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" "https://gitlab.example.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
 
-    # Check on gitlab if backported PR found
+    # Validate backport
     - |
       if [[ "$BACKPORTED_BRANCH_EXISTS" != "$BACKPORTED_BRANCH" ]]; then
-        echo "Looking for Backported Branch: $BACKPORTED_BRANCH"
-        export BACKPORTED_BRANCH_EXISTS=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" "https://gitlab.example.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
         echo "No Backported branch found: $BACKPORTED_BRANCH (BACKPORTED_BRANCH_EXISTS), please add one.";
         exit 1
       fi
