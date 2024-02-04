@@ -34,18 +34,17 @@ check_branch_validations:
     - export CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
     # Invalid way of naming a branch
     - |
-      if [[ "$CURRENT_BRANCH" != ^(feat|fix|backport)\/.*$ ]]; then
+     if [[ $branch_name != feat* || $branch_name != fix* || $branch_name != backport* ]]; then
         echo "Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'"
         exit 1
       fi
 
     # Short or generic branch
-    - IFS='-' read -ra BRANCH_PARTS <<< "$CURRENT_BRANCH"
     - |
+      IFS='-' read -ra BRANCH_PARTS <<< "$CURRENT_BRANCH"
       if [ "${#BRANCH_PARTS[@]}" -le 3 ]; then
         echo "Branch name is not well described, please use precise name to describe your branch feature. eg 'feat-add-validation-for-provider'";
-        # Add your logic here for the invalid case
-        exit 1;  # Fails the job with an error code
+        exit 1
       fi
 
     # If branch is feat
