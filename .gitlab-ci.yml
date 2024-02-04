@@ -29,8 +29,8 @@ check_branch_validations:
   before_script:
     # Install Deps (Git)
     - |
-      apk add -U git 
- 
+      apk add -U git
+
     # Invalid way of naming a branch
     - |
       if ! [[ $CI_COMMIT_REF_NAME == feat* || $CI_COMMIT_REF_NAME == fix* || $CI_COMMIT_REF_NAME == backport* ]]; then
@@ -63,7 +63,7 @@ check_branch_validations:
       if [[ $CI_COMMIT_REF_NAME == backport* ]]; then
         exit 0
       fi
-      
+
     # Fetch backport branch from gitlab API
     - |
       echo "Looking for Backported Branch: $BACKPORTED_BRANCH"
