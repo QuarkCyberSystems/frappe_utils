@@ -32,9 +32,10 @@ check_branch_validations:
       apk add -U git 
  
     - export CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+ 
     # Invalid way of naming a branch
     - |
-     if [[ $branch_name != feat* || $branch_name != fix* || $branch_name != backport* ]]; then
+      if [[ $CURRENT_BRANCH != feat* || $CURRENT_BRANCH != fix* || $CURRENT_BRANCH != backport* ]]; then
         echo "Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'"
         exit 1
       fi
@@ -131,7 +132,7 @@ test_e2e:
     # Initialize bench with frappe.
     # Setting up dev dependencies mainly `faker` for integration test
     - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" == "version-14" ]; then
+      if [ "$CI_MERGE_REQUEST_TARGET_CURRENT_BRANCH" == "version-14" ]; then
           TARGET_VERSION="version-14"
       else
           TARGET_VERSION="version-15"
