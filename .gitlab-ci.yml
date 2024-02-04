@@ -29,8 +29,7 @@ check_branch_validations:
   before_script:
     # Install Deps (Git)
     - |
-      apt-get update -qy  
-      apt-get install -y git 
+      apk add -U git 
  
     - export CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
     # Invalid way of naming a branch
