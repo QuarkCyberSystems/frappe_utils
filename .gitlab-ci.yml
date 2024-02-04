@@ -72,7 +72,7 @@ check_branch_validations:
     # Validate backport
     - |
       if [[ "$BACKPORTED_BRANCH_EXISTS" != "$BACKPORTED_BRANCH" ]]; then
-        echo "No Backported branch found: $BACKPORTED_BRANCH (BACKPORTED_BRANCH_EXISTS), please add one.";
+        echo "No Backported branch found: $BACKPORTED_BRANCH ($BACKPORTED_BRANCH_EXISTS), please add one.";
         exit 1
       fi
   tags:
