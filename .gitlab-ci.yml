@@ -31,18 +31,16 @@ check_branch_validations:
     - |
       apk add -U git 
  
-    - export CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
- 
     # Invalid way of naming a branch
     - |
-      if ! [[ $CURRENT_BRANCH == feat* || $CURRENT_BRANCH == fix* || $CURRENT_BRANCH == backport* ]]; then
-        echo "Found: $CURRENT_BRANCH Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'"
+      if ! [[ $CI_COMMIT_REF_NAME == feat* || $CI_COMMIT_REF_NAME == fix* || $CI_COMMIT_REF_NAME == backport* ]]; then
+        echo "Found: $CI_COMMIT_REF_NAME Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'"
         exit 1
       fi
 
     # Short or generic branch
     - |
-      IFS='-' read -ra BRANCH_PARTS <<< "$CURRENT_BRANCH"
+      IFS='-' read -ra BRANCH_PARTS <<< "$CI_COMMIT_REF_NAME"
       if [ "${#BRANCH_PARTS[@]}" -le 3 ]; then
         echo "Branch name is not well described, please use precise name to describe your branch feature. eg 'feat-add-validation-for-provider'";
         exit 1
@@ -50,20 +48,20 @@ check_branch_validations:
 
     # If branch is feat
     - |
-      if [[ "$CURRENT_BRANCH" != ^(feat)\/.*$ ]]; then
-        export BACKPORTED_BRANCH="backport-${CURRENT_BRANCH#feat-}"
+      if [[ "$CI_COMMIT_REF_NAME" != ^(feat)\/.*$ ]]; then
+        export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#feat-}"
       fi
 
     # If branch is fix
     - |
-      if [[ "$CURRENT_BRANCH" != ^(fix)\/.*$ ]]; then
-        export BACKPORTED_BRANCH="backport-${CURRENT_BRANCH#fix-}"
+      if [[ "$CI_COMMIT_REF_NAME" != ^(fix)\/.*$ ]]; then
+        export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#fix-}"
       fi
 
   script:
     # If branch is backported
     - |
-      if [[ "$CURRENT_BRANCH" != ^(backport)\/.*$ ]]; then
+      if [[ "$CI_COMMIT_REF_NAME" != ^(backport)\/.*$ ]]; then
         exit 0
       fi
 
@@ -132,7 +130,7 @@ test_e2e:
     # Initialize bench with frappe.
     # Setting up dev dependencies mainly `faker` for integration test
     - |
-      if [ "$CI_MERGE_REQUEST_TARGET_CURRENT_BRANCH" == "version-14" ]; then
+      if [ "$CI_MERGE_REQUEST_TARGET_CI_COMMIT_REF_NAME" == "version-14" ]; then
           TARGET_VERSION="version-14"
       else
           TARGET_VERSION="version-15"
