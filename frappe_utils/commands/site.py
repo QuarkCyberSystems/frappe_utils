@@ -123,9 +123,6 @@ def get_all_linked_doctypes(master_files):
 
         # Convert to lowercase and replace spaces with underscores
         doctype_key = doctype.lower().replace(" ", "_")
-        linked_doctypes = [
-            link.lower().replace(" ", "_") for link in linked_doctypes
-        ]  # noqa: 501
 
         all_linked_doctypes[doctype_key] = linked_doctypes
 
@@ -189,8 +186,20 @@ def process_doctype_folder(doctype_folder_name):
     exclude_import = meta_json.get("exclude_import", [])
     if not data_json:
         return
+
     doctype_name = data_json[0].get("doctype")
     if check_version_bumped(doctype_name, meta_json):
+
+        try:
+            frappe.get_cached_doc("DocType", doctype_name)
+        except frappe.DoesNotExistError:
+            # Handle the case where the doctype is not found
+            frappe.log_error(
+                frappe.get_traceback(),
+                f"DoesNotExistError: '{doctype_name}' DocType",  # noqa: 501
+            )
+            return
+
         for entry in data_json:
             # Check if the document exists in the database
             # If not then consider dict from json dump
