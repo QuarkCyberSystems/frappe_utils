@@ -77,7 +77,6 @@ check_branch_validations:
       fi
   tags:
     - castlecraft
-    - docker
 
 test_quality:
   image: python:3-alpine
