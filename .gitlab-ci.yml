@@ -67,7 +67,7 @@ check_branch_validations:
     # Fetch backport branch from gitlab API
     - |
       echo "Looking for Backported Branch: $BACKPORTED_BRANCH"
-      export BACKPORTED_BRANCH_EXISTS=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" "https://gitlab.example.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
+      export BACKPORTED_BRANCH_EXISTS=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" "https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
 
     # Validate backport
     - |
@@ -77,7 +77,6 @@ check_branch_validations:
       fi
   tags:
     - castlecraft
-    - docker
 
 test_quality:
   image: python:3-alpine
