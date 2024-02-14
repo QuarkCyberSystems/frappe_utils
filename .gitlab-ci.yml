@@ -30,6 +30,7 @@ check_branch_validations:
     # Install Deps (Git)
     - |
       apk add -U git
+      sudo apt-get update && sudo apt-get install -y jq
 
     # Invalid way of naming a branch
     - |
@@ -49,12 +50,14 @@ check_branch_validations:
     - |
       if [[ $CI_COMMIT_REF_NAME == feat* ]]; then
         export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#feat-}"
+        echo "setting the BACKPORTED_BRANCH to $BACKPORTED_BRANCH in feat"
       fi
 
     # If branch is fix
     - |
       if [[ $CI_COMMIT_REF_NAME == fix* ]]; then
         export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#fix-}"
+        echo "setting the BACKPORTED_BRANCH to $BACKPORTED_BRANCH in fix"
       fi
 
   script:
@@ -67,7 +70,7 @@ check_branch_validations:
     # Fetch backport branch from gitlab API
     - |
       echo "Looking for Backported Branch: $BACKPORTED_BRANCH"
-      export BACKPORTED_BRANCH_EXISTS=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" "https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
+      export BACKPORTED_BRANCH_EXISTS=$(curl "https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
 
     # Validate backport
     - |
