@@ -29,7 +29,7 @@ check_branch_validations:
   before_script:
     # Install Deps (Git)
     - |
-      apk add -U git
+      apk add -U git curl jq
 
     # Invalid way of naming a branch
     - |
@@ -67,7 +67,7 @@ check_branch_validations:
     # Fetch backport branch from gitlab API
     - |
       echo "Looking for Backported Branch: $BACKPORTED_BRANCH"
-      export BACKPORTED_BRANCH_EXISTS=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" "https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
+      export BACKPORTED_BRANCH_EXISTS=$(curl "https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
 
     # Validate backport
     - |
