@@ -29,8 +29,7 @@ check_branch_validations:
   before_script:
     # Install Deps (Git)
     - |
-      apk add -U git
-      sudo apt-get update && sudo apt-get install -y jq
+      apk add -U git curl jq
 
     # Invalid way of naming a branch
     - |
@@ -50,14 +49,12 @@ check_branch_validations:
     - |
       if [[ $CI_COMMIT_REF_NAME == feat* ]]; then
         export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#feat-}"
-        echo "setting the BACKPORTED_BRANCH to $BACKPORTED_BRANCH in feat"
       fi
 
     # If branch is fix
     - |
       if [[ $CI_COMMIT_REF_NAME == fix* ]]; then
         export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#fix-}"
-        echo "setting the BACKPORTED_BRANCH to $BACKPORTED_BRANCH in fix"
       fi
 
   script:
