@@ -7,6 +7,7 @@
   "field_order": [
     "sb_general_configuration",
     "delete_file_from_cloud",
+    "exclude_public_files",
     "column_break_fgaa",
     "enabled",
     "sb_aws_credentials",
@@ -104,11 +105,17 @@
     {
       "fieldname": "column_break_fgaa",
       "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "exclude_public_files",
+      "fieldtype": "Check",
+      "label": "Exclude Public Files"
     }
   ],
   "issingle": 1,
   "links": [],
-  "modified": "2023-11-21 17:35:17.508528",
+  "modified": "2024-02-19 15:24:59.118157",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "S3 File Attachment",
