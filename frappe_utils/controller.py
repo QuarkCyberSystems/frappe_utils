@@ -232,6 +232,9 @@ def file_upload_to_s3(doc, method):
     if not s3_upload.enabled:
         return
 
+    if s3_upload.s3_settings_doc.exclude_public_files and not doc.is_private:
+        return
+
     path = doc.file_url
     site_path = frappe.utils.get_site_path()
     parent_doctype = doc.attached_to_doctype or "File"
@@ -367,6 +370,9 @@ def migrate_existing_files():
 def delete_from_cloud(doc, method):
     """Delete file from s3"""
     s3 = S3Operations()
+    if s3.s3_settings_doc.exclude_public_files and not doc.is_private:
+        return
+
     s3.delete_from_s3(doc.content_hash)
 
 
