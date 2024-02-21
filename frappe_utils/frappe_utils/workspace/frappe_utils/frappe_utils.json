@@ -15,34 +15,6 @@
     {
       "hidden": 0,
       "is_query_report": 0,
-      "label": "Granular Permission",
-      "link_count": 2,
-      "onboard": 0,
-      "type": "Card Break"
-    },
-    {
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Permission Rule",
-      "link_count": 0,
-      "link_to": "Permission Rule",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-    },
-    {
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "User Permission Rule",
-      "link_count": 0,
-      "link_to": "User Permission Rule",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-    },
-    {
-      "hidden": 0,
-      "is_query_report": 0,
       "label": "S3 Integration",
       "link_count": 2,
       "onboard": 0,
@@ -71,8 +43,38 @@
     {
       "hidden": 0,
       "is_query_report": 0,
+      "label": "Granular Permission",
+      "link_count": 2,
+      "link_type": "DocType",
+      "onboard": 0,
+      "type": "Card Break"
+    },
+    {
+      "hidden": 0,
+      "is_query_report": 0,
+      "label": "Permission Rule",
+      "link_count": 0,
+      "link_to": "Permission Rule",
+      "link_type": "DocType",
+      "onboard": 0,
+      "type": "Link"
+    },
+    {
+      "hidden": 0,
+      "is_query_report": 0,
+      "label": "User Permission Rule",
+      "link_count": 0,
+      "link_to": "User Permission Rule",
+      "link_type": "DocType",
+      "onboard": 0,
+      "type": "Link"
+    },
+    {
+      "hidden": 0,
+      "is_query_report": 0,
       "label": "Doctype",
       "link_count": 4,
+      "link_type": "DocType",
       "onboard": 0,
       "type": "Card Break"
     },
@@ -99,9 +101,9 @@
     {
       "hidden": 0,
       "is_query_report": 0,
-      "label": "Composite Key Field",
+      "label": "Settings",
       "link_count": 0,
-      "link_to": "Composite Key Field",
+      "link_to": "Frappe Util Settings",
       "link_type": "DocType",
       "onboard": 0,
       "type": "Link"
@@ -109,7 +111,7 @@
     {
       "hidden": 0,
       "is_query_report": 0,
-      "label": "Settings",
+      "label": "Frappe Util Settings",
       "link_count": 0,
       "link_to": "Frappe Util Settings",
       "link_type": "DocType",
@@ -117,7 +119,7 @@
       "type": "Link"
     }
   ],
-  "modified": "2023-11-20 14:43:34.494993",
+  "modified": "2024-02-21 10:00:42.091314",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Frappe Utils",
