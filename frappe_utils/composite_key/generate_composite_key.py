@@ -69,9 +69,6 @@ def get_validated_composite_field(self, row):
 def set_primary_id(self, doc):
     composite_key_value = generate_composite_key(self, doc)
 
-    if self.get("__islocal"):
+    if not self.get("__islocal") and composite_key_value != self.name:
+        frappe.rename_doc(doc.name, self.name, composite_key_value)
         self.name = composite_key_value
-    else:
-        if composite_key_value != self.name:
-            frappe.rename_doc(doc.name, self.name, composite_key_value)
-            self.name = composite_key_value

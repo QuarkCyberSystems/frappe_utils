@@ -10,6 +10,7 @@ app_version = __version__
 
 doc_events = {
     "*": {
+        "autoname": ["frappe_utils.doc_events_hooks.autoname.autoname"],
         # will run after any DocType record is inserted into database
         "before_validate": "frappe_utils.doc_events_hooks.before_validate.before_validate",  # noqa: E501
         "on_trash": [
