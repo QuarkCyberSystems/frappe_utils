@@ -4,8 +4,6 @@ import frappe
 
 
 def clear_expiry_token():
-    frappe.log_error("cron triggered")
-
     def expire_token(before_timestamp):
         oauth_bearer_token = frappe.qb.DocType("OAuth Bearer Token")
         query = (
@@ -37,8 +35,8 @@ def clear_expiry_token():
 
     elif expiration_duration == "2 week":
         now = datetime.datetime.now()
-        one_week_ago = now - datetime.timedelta(days=14)
-        expire_token(one_week_ago)
+        two_week_ago = now - datetime.timedelta(days=14)
+        expire_token(two_week_ago)
 
     elif expiration_duration == "1 month":
         now = datetime.datetime.now()
