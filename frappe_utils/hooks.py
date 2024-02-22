@@ -41,7 +41,7 @@ doctype_js = {
 
 scheduler_events = {
     "cron": {
-        "* */6 * * *": ["frappe_utils.jobs.oauth_bearer.clear_expiry_token"],
+        "0 */6 * * *": ["frappe_utils.jobs.oauth_bearer.clear_expiry_token"],
     }
 }
 
