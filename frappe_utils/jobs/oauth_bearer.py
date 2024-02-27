@@ -16,29 +16,20 @@ def clear_expiry_token():
 
     frappe_util_setting = frappe.get_doc("Frappe Util Settings")
     expiration_duration = frappe_util_setting.get(
-        "oauth_bearer_token_expiration"  # noqa: E501
+        "oauth_bearer_token_expiration", "2 week"
     )
-
-    # Set default duration
-    if not expiration_duration:
-        expiration_duration = "2 week"
+    now = datetime.datetime.now()
 
     if expiration_duration == "1 day":
-        now = datetime.datetime.now()
-        one_day_ago = now - datetime.timedelta(days=1)
-        expire_token(one_day_ago)
+        expiration = now - datetime.timedelta(days=1)
 
     elif expiration_duration == "1 week":
-        now = datetime.datetime.now()
-        one_week_ago = now - datetime.timedelta(days=7)
-        expire_token(one_week_ago)
+        expiration = now - datetime.timedelta(days=7)
 
     elif expiration_duration == "2 week":
-        now = datetime.datetime.now()
-        two_week_ago = now - datetime.timedelta(days=14)
-        expire_token(two_week_ago)
+        expiration = now - datetime.timedelta(days=14)
 
     elif expiration_duration == "1 month":
-        now = datetime.datetime.now()
-        one_month_ago = now - datetime.timedelta(days=30)
-        expire_token(one_month_ago)
+        expiration = now - datetime.timedelta(days=30)
+
+    expire_token(expiration)
