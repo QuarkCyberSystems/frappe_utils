@@ -40,6 +40,12 @@ doctype_js = {
     "User Permission": "public/js/user_permission.js",
 }
 
+scheduler_events = {
+    "cron": {
+        "0 */6 * * *": ["frappe_utils.jobs.oauth_bearer.clear_expiry_token"],
+    }
+}
+
 fixtures = [
     {
         "dt": "Custom Field",
