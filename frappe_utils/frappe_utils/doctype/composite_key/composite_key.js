@@ -84,6 +84,16 @@ frappe.ui.form.on('Composite Key', {
     frm.refresh_fields();
     frappe.composite_key.set_fieldname_select(frm);
   },
+
+  type: function (frm) {
+    if (frm.doc.type === 'In Primary ID') {
+      frm.set_intro(
+        'User must select the <Strong>Naming Rule</Strong> as <Strong>By script</Strong> on the DocType for child tables to work correctly.',
+      );
+    } else {
+      frm.set_intro('');
+    }
+  },
 });
 
 function validateCompositeFields(frm) {
