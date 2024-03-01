@@ -10,15 +10,15 @@ provider = {
     "oauth_client": "Example",
     "token": "token",
     "referer": "https://www.google.com",
-    "provider_name": "Provider X",
-    "api_endpoint": "http://localhost:8080/get_token/no_email",
-    "email_api_endpoint_url": "http://localhost:8080/get_token/email",
+    "provider_name": frappe.mock("first_name"),
+    "api_endpoint": "http://localhost:8000/api/method/integration_test.custom_provider.api.get_token_no_email",  # noqa: E501
+    "email_api_endpoint_url": "http://localhost:8000/api/method/integration_test.custom_provider.api.get_token_email",  # noqa: E501
     "name_map": "data.fullName",
     "email_map": "data.emailId",
     "prefix": "data.employee_id",
     "separator": "_",
     "suffix": "data.mobile",
-    "domain": "example.com",
+    "domain": frappe.mock("domain_name"),
 }
 
 
@@ -39,6 +39,53 @@ def create_oauth_client():
     )
     oauth_client_doc.insert()
     frappe.db.commit()
+
+
+def create_perm_rule_doc(no_perm_rule, no_doc):
+    perm_rules = []
+
+    for doctype in no_doc:
+        for i in range(no_perm_rule):
+            perm_rule_doc = frappe.get_doc(
+                {
+                    "doctype": "Permission Rule",
+                    "for_doctype": doctype,
+                    "permission_rule_name": f"{doctype}_Anonymous_{i+1}",
+                }
+            )
+            perm_rules.append(f"{doctype}_Anonymous_{i+1}")
+            perm_rule_doc.insert()
+
+    frappe.db.commit()
+    return perm_rules
+
+
+def remove_perm_rule_doc(perm_rule_doc):
+    provider_doc = frappe.get_doc("Custom Provider", provider["provider_name"])
+    provider_doc.set("permission_rules", [])
+    provider_doc.save(ignore_permissions=True)
+
+    for doc_name in perm_rule_doc:
+        frappe.delete_doc("Permission Rule", doc_name)
+    frappe.db.commit()
+
+
+def create_custom_provider_with_rules(no_perm_rule, no_doc):
+    permission_rules = create_perm_rule_doc(
+        no_perm_rule=no_perm_rule, no_doc=no_doc
+    )  # noqa: E501
+    permission_rules_list = [
+        {
+            "permission_rule": rule,
+            "condition": "True",
+        }
+        for rule in permission_rules
+    ]  # noqa: E501
+
+    provider_doc = frappe.get_doc("Custom Provider", provider["provider_name"])
+    provider_doc.set("permission_rules", permission_rules_list)
+    provider_doc.save(ignore_permissions=True)
+    remove_perm_rule_doc(permission_rules)
 
 
 def create_custom_provider(endpoint):
