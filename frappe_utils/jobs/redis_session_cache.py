@@ -4,23 +4,32 @@ from frappe.sessions import get_expired_threshold
 DEFAULT_BATCH_SIZE = 10000
 
 
-# Call this on schedular and it should
-# purge session in provided batch
 def clear_expired_sessions_as_batch():
     """This function is meant to be called from scheduler"""
-    BATCH = frappe.conf.get("session_schedule_batch_size", DEFAULT_BATCH_SIZE)
+    frappe.log("Session clear started.")
+    SESSIONS_CLEANUP_BATCH_SIZE = frappe.conf.get(
+        "session_schedule_batch_size", DEFAULT_BATCH_SIZE
+    )
 
-    while BATCH:
-        sessions = get_expired_sessions(BATCH)
+    while SESSIONS_CLEANUP_BATCH_SIZE:
+        sessions = get_expired_sessions(SESSIONS_CLEANUP_BATCH_SIZE)
 
-        BATCH = 0 if len(sessions) < BATCH else BATCH
+        SESSIONS_CLEANUP_BATCH_SIZE = (
+            0
+            if len(sessions) < SESSIONS_CLEANUP_BATCH_SIZE
+            else SESSIONS_CLEANUP_BATCH_SIZE
+        )
         if not sessions:
             break
 
-        for sid in sessions:
-            delete_redis_session(sid)
+        delete_redis_session(sessions)
+        frappe.log(f"cleaned up {len(sessions)} sessions from redis.")
 
         purge_db_sessions(sessions)
+        frappe.log(f"cleaned up {len(sessions)} sessions from database.")
+        frappe.log("Batch completed.")
+
+    frappe.log("Session clear completed.")
 
 
 def get_expired_sessions(limit):
@@ -42,15 +51,16 @@ def get_expired_sessions(limit):
     return expired
 
 
-def delete_redis_session(sid):
+def delete_redis_session(sessions):
     if frappe.flags.read_only:
         # This isn't manually initiated logout, most likely user's
         # cookies were expired in such case
         # we should just ignore it till database is back up again.
         return
 
-    frappe.cache().hdel("session", sid)
-    frappe.cache().hdel("last_db_session_update", sid)
+    for sid in sessions:
+        frappe.cache().hdel("session", sid)
+        frappe.cache().hdel("last_db_session_update", sid)
 
 
 def purge_db_sessions(sessions):
