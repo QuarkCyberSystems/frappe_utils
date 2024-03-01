@@ -7,18 +7,12 @@ DEFAULT_BATCH_SIZE = 10000
 def clear_expired_sessions_as_batch():
     """This function is meant to be called from scheduler"""
     frappe.log("Session clear started.")
-    SESSIONS_CLEANUP_BATCH_SIZE = frappe.conf.get(
-        "session_schedule_batch_size", DEFAULT_BATCH_SIZE
-    )
+    BATCH = frappe.conf.get("SESSIONS_CLEANUP_BATCH_SIZE", DEFAULT_BATCH_SIZE)
 
-    while SESSIONS_CLEANUP_BATCH_SIZE:
-        sessions = get_expired_sessions(SESSIONS_CLEANUP_BATCH_SIZE)
+    while BATCH:
+        sessions = get_expired_sessions(BATCH)
 
-        SESSIONS_CLEANUP_BATCH_SIZE = (
-            0
-            if len(sessions) < SESSIONS_CLEANUP_BATCH_SIZE
-            else SESSIONS_CLEANUP_BATCH_SIZE
-        )
+        BATCH = 0 if len(sessions) < BATCH else BATCH
         if not sessions:
             break
 
