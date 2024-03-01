@@ -10,15 +10,15 @@ provider = {
     "oauth_client": "Example",
     "token": "token",
     "referer": "https://www.google.com",
-    "provider_name": "Provider X",
-    "api_endpoint": "http://localhost:8080/get_token/no_email",
-    "email_api_endpoint_url": "http://localhost:8080/get_token/email",
+    "provider_name": frappe.mock("first_name"),
+    "api_endpoint": "http://localhost:8000/api/method/integration_test.custom_provider.api.get_token_no_email",  # noqa: E501
+    "email_api_endpoint_url": "http://localhost:8000/api/method/integration_test.custom_provider.api.get_token_email",  # noqa: E501
     "name_map": "data.fullName",
     "email_map": "data.emailId",
     "prefix": "data.employee_id",
     "separator": "_",
     "suffix": "data.mobile",
-    "domain": "example.com",
+    "domain": frappe.mock("domain_name"),
 }
 
 
@@ -75,7 +75,11 @@ def create_custom_provider_with_rules(no_perm_rule, no_doc):
         no_perm_rule=no_perm_rule, no_doc=no_doc
     )  # noqa: E501
     permission_rules_list = [
-        {"permission_rule": rule} for rule in permission_rules
+        {
+            "permission_rule": rule,
+            "condition": "True",
+        }
+        for rule in permission_rules
     ]  # noqa: E501
 
     provider_doc = frappe.get_doc("Custom Provider", provider["provider_name"])
