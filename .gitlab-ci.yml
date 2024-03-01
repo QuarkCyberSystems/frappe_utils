@@ -97,7 +97,6 @@ test_quality:
     - ./env/bin/pre-commit run --color=always --all-files
   tags:
     - castlecraft
-    - docker
 
 test_e2e:
   image: frappe/bench:latest
