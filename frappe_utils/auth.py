@@ -74,12 +74,12 @@ def execute_custom_provider(provider):
 
     # Create user if configured
     if user_exists:
-        return generate_user_token(user, provider.oauth_client)
+        return generate_user_token(user, provider.oauth_client, provider)
     elif provider.create_user_flag:
         user = create_new_user(provider, response, user)
 
         if user:
-            return generate_user_token(user, provider.oauth_client)
+            return generate_user_token(user, provider.oauth_client, provider)
 
     else:
         return throw_invalid_request(
@@ -289,7 +289,7 @@ def create_new_user(provider, response, user_email):
     return user_doc
 
 
-def generate_user_token(user, oauth_client):
+def generate_user_token(user, oauth_client, provider):
     # create oauth_bearer_token
     token_doc = frappe.new_doc("OAuth Bearer Token")
     token_doc.user = user
@@ -300,7 +300,7 @@ def generate_user_token(user, oauth_client):
     token_doc.scopes = "openid all"
     token_doc.insert(ignore_permissions=True)
 
-    frappe.local.response = frappe._dict(
+    token_dict = frappe._dict(
         {
             "access_token": token_doc.access_token,
             "token_type": "Bearer",
@@ -309,6 +309,25 @@ def generate_user_token(user, oauth_client):
             "email": user,
         }
     )
+
+    if provider.redirect_url:
+        # Convert token dictionary to JSON string
+        token_json = json.dumps(token_dict)
+
+        # Encode the JSON string in base64
+        encoded_token = base64.b64encode(token_json.encode("utf-8")).decode(
+            "utf-8"
+        )  # noqa: E501
+
+        # Construct the redirect URL with base64 encoded token
+        redirect_url = f"{provider.redirect_url}?token={encoded_token}"
+
+        # Perform the redirection
+        frappe.local.response["type"] = "redirect"
+        frappe.local.response["http_status_code"] = 302
+        frappe.local.response["location"] = redirect_url
+    else:
+        frappe.local.response = token_dict
 
     frappe.db.commit()
 
