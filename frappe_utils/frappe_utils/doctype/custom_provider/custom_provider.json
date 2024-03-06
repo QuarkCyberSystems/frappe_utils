@@ -38,7 +38,8 @@
     "html_permissionrule_condition_examples",
     "permission_rules",
     "html_umapping_condition_examples",
-    "user_mapping"
+    "user_mapping",
+    "redirect_url"
   ],
   "fields": [
     {
@@ -222,11 +223,16 @@
       "fieldname": "html_umapping_condition_examples",
       "fieldtype": "HTML",
       "options": "<p><strong>Field Value field Examples:</strong>(In User Mapping Table)</p>\n<pre>Example 1 : \"a\" if \"a\" in payload['data']['details']['nick'] else payload['data']['details']['nick'][0]<br>Example 2 : payload['data']['host']<br>Example 3 : payload['data']['details']['name'].split()[1]<br><br>Note: Consider the variable '<b>payload</b>' to access the API response data wherever required.<br></pre>"
+    },
+    {
+      "fieldname": "redirect_url",
+      "fieldtype": "Data",
+      "label": "Redirect URL"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-01-18 16:03:26.700829",
+  "modified": "2024-03-05 20:27:36.066211",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",
