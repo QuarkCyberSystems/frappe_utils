@@ -323,7 +323,6 @@ def generate_user_token(user, oauth_client, provider):
         redirect_url = f"{provider.redirect_url}?token={encoded_token}"
 
         # Perform the redirection
-        frappe.local.response["type"] = "redirect"
         frappe.local.response["http_status_code"] = 302
         frappe.local.response["location"] = redirect_url
     else:
