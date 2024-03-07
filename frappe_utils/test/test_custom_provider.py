@@ -108,6 +108,7 @@ def create_custom_provider(endpoint):
             "value": provider["token"],
             "create_user_flag": True,
             "roles": [{"role": "System Manager"}],
+            "redirect_url": "https://www.google.com/",
         }
     )
     provider_doc.insert()
