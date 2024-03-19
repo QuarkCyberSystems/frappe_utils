@@ -160,8 +160,12 @@ def execute_sync_masters(context=None):
                     if doctype in masters_files:
                         if doctype in sequence:
                             sequence.remove(doctype)
-                        index_fname = sequence.index(fname)
-                        sequence.insert(index_fname, doctype)
+
+                        if doctype in sequence:
+                            index_fname = sequence.index(fname)
+                            sequence.insert(index_fname, doctype)
+                        else:
+                            sequence.append(doctype)
 
             for queue in sequence:
                 doctype_folder_name = frappe.get_app_path(
