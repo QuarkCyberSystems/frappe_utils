@@ -5,8 +5,8 @@ from frappe_utils.frappe_perm_parser.frappe_orm_helper.frappe_sql_helper import 
 import frappe
 
 
-def validate_perms(doc, ptype="read"):
-    permission_rules = get_permission_rules(doc)
+def validate_perms(doc, user=None, ptype="read"):
+    permission_rules = get_permission_rules(doc, user=user)
 
     # return if no Permission Rule created
     if not len(permission_rules):
@@ -26,14 +26,9 @@ def validate_perms(doc, ptype="read"):
         # need to improve for amend
         if ptype == "amend":
             validate_perms(doc, "create")
-            return
-        else:
-            if (doctype, doc.get(field)) not in hashmap.get(ptype, set()):
-                frappe.throw(
-                    (
-                        "Requesting user has no granular <b>{}</b> permission for Doctype <b>{}</b>."  # noqa: 501
-                    ).format(ptype, doc.doctype)
-                )
+            return True
+        elif (doctype, doc.get(field)) not in hashmap.get(ptype, set()):
+            return False
 
 
 def get_perm_rule_hash_map(permission_rules):
@@ -102,13 +97,14 @@ def get_perm_rule_hash_map(permission_rules):
     return hash_map
 
 
-def get_permission_rules(doc):
+def get_permission_rules(doc, user=None):
+    user = user or frappe.session.user
     # get all User Permission Rule names
     # based on session user and current doctype
     user_permission_rules = frappe.get_all(
         "User Permission Rule",
         filters=[
-            ["user", "=", frappe.session.user],
+            ["user", "=", user],
             ["for_doctype", "=", doc.doctype],
         ],  # noqa: 501
         pluck="name",
@@ -145,3 +141,16 @@ def get_permission_rules(doc):
     )
 
     return permission_rules
+
+
+def has_permission(doc, user=None, permission_type=None):
+    return validate_perms(
+        doc=doc,
+        user=user or frappe.session.user,
+        ptype=permission_type,
+    )
+
+
+def get_permission_query_conditions(user, doctype):
+    user = user or frappe.session.user
+    return f"""(`tab{doctype}`.`{doctype}_type`='Public' or `tab{doctype}`.`owner`={frappe.db.escape(user)})"""  # noqa: E501
