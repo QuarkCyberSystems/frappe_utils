@@ -172,7 +172,10 @@ def execute_sync_masters(context=None):
                     app, "masters", queue
                 )  # noqa: 501
 
-                process_doctype_folder(doctype_folder_name)
+                try:
+                    process_doctype_folder(doctype_folder_name)
+                except Exception as e:
+                    frappe.log_error(e)
 
 
 def process_doctype_folder(doctype_folder_name):
