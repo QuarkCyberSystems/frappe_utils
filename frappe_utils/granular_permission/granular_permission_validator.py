@@ -143,11 +143,11 @@ def get_permission_rules(doctype, user=None):
     return permission_rules
 
 
-def has_permission(doc, user=None, permission_type=None):
+def has_permission(doc, user=None, ptype=None):
     return validate_perms(
         doc=doc,
         user=user or frappe.session.user,
-        ptype=permission_type,
+        ptype=ptype,
     )
 
 
