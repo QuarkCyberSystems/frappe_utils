@@ -6,13 +6,13 @@ import frappe
 
 
 def validate_perms(doc, user=None, ptype="read"):
-    permission_rules = get_permission_rules(doc, user=user)
+    permission_rules = get_permission_rules(doc.doctype, user=user)
 
     # return if no Permission Rule created
     if not len(permission_rules):
         return True
 
-    link_fields = get_linked_fields_and_doctypes_hash(doc)
+    link_fields = get_linked_fields_and_doctypes_hash(doc.meta)
 
     # temp fix
     # remove self doctype if doc is submittable
@@ -97,7 +97,7 @@ def get_perm_rule_hash_map(permission_rules):
     return hash_map
 
 
-def get_permission_rules(doc, user=None):
+def get_permission_rules(doctype, user=None):
     user = user or frappe.session.user
     # get all User Permission Rule names
     # based on session user and current doctype
@@ -105,7 +105,7 @@ def get_permission_rules(doc, user=None):
         "User Permission Rule",
         filters=[
             ["user", "=", user],
-            ["for_doctype", "=", doc.doctype],
+            ["for_doctype", "=", doctype],
         ],  # noqa: 501
         pluck="name",
     )
@@ -153,4 +153,26 @@ def has_permission(doc, user=None, permission_type=None):
 
 def get_permission_query_conditions(user, doctype):
     user = user or frappe.session.user
-    return f"""(`tab{doctype}`.`{doctype}_type`='Public' or `tab{doctype}`.`owner`={frappe.db.escape(user)})"""  # noqa: E501
+    conditions = []
+    permission_rules = get_permission_rules(doctype, user=user)
+
+    # return if there's no permission rules created
+    if not permission_rules:
+        return ""
+
+    link_fields = get_linked_fields_and_doctypes_hash(frappe.get_meta(doctype))
+
+    hashmap = get_perm_rule_hash_map(permission_rules)
+
+    for dt, value in hashmap.get("read", set()):
+        conditions.append(
+            f"""`tab{doctype}`.`{link_fields.get(dt)}` = '{value}'"""
+        )  # noqa: 501
+
+    conditions = " and ".join(conditions)
+
+    # add false condition if there's no read permission
+    if not conditions:
+        conditions = "0"
+
+    return f"""({conditions})""" if conditions else ""

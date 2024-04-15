@@ -54,6 +54,6 @@ permission_query_conditions = {
     "*": "frappe_utils.granular_permission.granular_permission_validator.get_permission_query_conditions",  # noqa: 501
 }
 
-has_permissions = {
+has_permission = {
     "*": "frappe_utils.granular_permission.granular_permission_validator.has_permission",  # noqa: 501
 }
