@@ -21,10 +21,10 @@ class PermHash(Enum):
 #   "Warehouse": 'warehouse',
 #   "Customer": 'customer',
 # }
-def get_linked_fields_and_doctypes_hash(doc):
+def get_linked_fields_and_doctypes_hash(doctype_meta):
     linked_fields = {}
 
-    for field in doc.meta.fields:
+    for field in doctype_meta.fields:
         if field.fieldtype == "Link":
             linked_fields[field.options] = field.fieldname
 
