@@ -5,14 +5,14 @@ from frappe_utils.frappe_perm_parser.frappe_orm_helper.frappe_sql_helper import 
 import frappe
 
 
-def validate_perms(doc, ptype="read"):
-    permission_rules = get_permission_rules(doc)
+def validate_perms(doc, user=None, ptype="read"):
+    permission_rules = get_permission_rules(doc.doctype, user=user)
 
     # return if no Permission Rule created
     if not len(permission_rules):
         return True
 
-    link_fields = get_linked_fields_and_doctypes_hash(doc)
+    link_fields = get_linked_fields_and_doctypes_hash(doc.meta)
 
     # temp fix
     # remove self doctype if doc is submittable
@@ -22,18 +22,40 @@ def validate_perms(doc, ptype="read"):
 
     hashmap = get_perm_rule_hash_map(permission_rules)
 
+    if ptype == "read":
+        for rule in permission_rules:
+            permission_rule = frappe.get_cached_doc(
+                "Permission Rule", rule.name
+            ).as_dict()
+
+            perms = check_combination_perms(doc, permission_rule, link_fields)
+
+            if not perms:
+                continue
+
+            return True
+
+        return False
+
     for doctype, field in link_fields.items():
         # need to improve for amend
         if ptype == "amend":
             validate_perms(doc, "create")
-            return
-        else:
-            if (doctype, doc.get(field)) not in hashmap.get(ptype, set()):
-                frappe.throw(
-                    (
-                        "Requesting user has no granular <b>{}</b> permission for Doctype <b>{}</b>."  # noqa: 501
-                    ).format(ptype, doc.doctype)
-                )
+            return True
+        elif (doctype, doc.get(field)) not in hashmap.get(ptype, set()):
+            return False
+
+
+def check_combination_perms(doc, permission_doc, link_fields):
+    """Check all conditions from Permission Rule Links"""
+
+    payload = doc.as_dict()
+
+    return not any(
+        payload[link_fields[links.link_doctype]] != links.link_name
+        or not link_fields.get(links.link_doctype)
+        for links in permission_doc.permission_rule_links
+    )
 
 
 def get_perm_rule_hash_map(permission_rules):
@@ -102,14 +124,15 @@ def get_perm_rule_hash_map(permission_rules):
     return hash_map
 
 
-def get_permission_rules(doc):
+def get_permission_rules(doctype, user=None):
+    user = user or frappe.session.user
     # get all User Permission Rule names
     # based on session user and current doctype
     user_permission_rules = frappe.get_all(
         "User Permission Rule",
         filters=[
-            ["user", "=", frappe.session.user],
-            ["for_doctype", "=", doc.doctype],
+            ["user", "=", user],
+            ["for_doctype", "=", doctype],
         ],  # noqa: 501
         pluck="name",
     )
@@ -145,3 +168,41 @@ def get_permission_rules(doc):
     )
 
     return permission_rules
+
+
+def has_permission(doc, user=None, ptype=None):
+    return validate_perms(
+        doc=doc,
+        user=user or frappe.session.user,
+        ptype=ptype,
+    )
+
+
+def get_permission_query_conditions(user, doctype):
+    user = user or frappe.session.user
+
+    permission_rules = get_permission_rules(doctype, user=user)
+    or_conditions = []
+
+    # return if there's no permission_rules created
+    if not permission_rules:
+        return ""
+
+    link_fields = get_linked_fields_and_doctypes_hash(frappe.get_meta(doctype))
+
+    for rule in permission_rules:
+        doc = frappe.get_cached_doc("Permission Rule", rule.name)
+        and_condition = []
+        for links in doc.permission_rule_links:
+            and_condition.append(
+                f"""`tab{doctype}`.`{link_fields.get(links.link_doctype)}` = '{links.link_name}'"""  # noqa: 501
+            )
+
+        or_conditions.append(" AND ".join(and_condition))
+
+    conditions = " OR ".join(or_conditions)
+
+    if not conditions:
+        conditions = "0"
+
+    return f"""({conditions})""" if conditions else ""
