@@ -23,7 +23,7 @@ def custom_resource_list(
 ):
     kwargs = frappe._dict(
         doctype=doctype,
-        parent_doctype=parent,
+        parent_doctype=kwargs.get("parent_doctype", parent),
         fields=fields,
         filters=filters,
         or_filters=or_filters,
