@@ -1,7 +1,9 @@
+import json
+
 import frappe
 from frappe import _
 
-from frappe.model.db_query import (  # isort: skip
+from frappe.model.db_query import (  # isort: skip noqa: 501
     DatabaseQuery,
     has_any_user_permission_for_doctype,
     requires_owner_constraint,
@@ -9,12 +11,40 @@ from frappe.model.db_query import (  # isort: skip
 
 
 class CustomDatabaseQuery(DatabaseQuery):
-    def __init__(self, overwrite_options, doctype):
+    def __init__(self, overwrite_options, fields, doctype):
         self.fr_util_overwrite_options = overwrite_options
+
+        self.fr_util_overwrite_fields = fields
+
+        if (isinstance(fields, str) and fields == "*") or (
+            isinstance(fields, list | tuple)
+            and len(fields) == 1
+            and fields[0] == "*"  # noqa: 501
+        ):
+            self.fr_util_overwrite_fields = frappe.db.get_table_columns(
+                doctype
+            )  # noqa: 501
+
         super().__init__(doctype)
+
+    def prepare_args(self):
+        args = super().prepare_args()
+
+        args.fields = self.fr_util_overwrite_fields
+
+        if isinstance(args.fields, str):
+            args.fields = json.loads(args.fields)
+
+        args.fields = ", ".join(args.fields)
+
+        return args
 
     def build_match_conditions(self, as_condition=True) -> str | list:
         """add match conditions if applicable"""
+
+        if not self.fr_util_overwrite_options:
+            return super().build_match_conditions(as_condition=as_condition)
+
         self.match_filters = []
         self.match_conditions = []
         only_if_shared = False
