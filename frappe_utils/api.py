@@ -1,5 +1,4 @@
 import frappe
-from frappe.model.db_query import DatabaseQuery
 
 from frappe_utils.auth import get_decoded_base64_object
 from frappe_utils.override import CustomDatabaseQuery
@@ -42,10 +41,6 @@ def custom_resource_list(
         "Failed to decode 'overwrite_options' please ensure"
         " you have provided stringified base64 encoded options",
     )
-
-    if options:
-        return CustomDatabaseQuery(
-            doctype=doctype, overwrite_options=options  # noqa: E501
-        ).execute(*args, **kwargs)
-    else:
-        return DatabaseQuery(doctype).execute(*args, **kwargs)
+    return CustomDatabaseQuery(
+        doctype=doctype, overwrite_options=options, fields=fields  # noqa: E501
+    ).execute(*args, **kwargs)
