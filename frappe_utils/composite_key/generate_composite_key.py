@@ -19,7 +19,7 @@ def execute_composite_key(self):
 
 
 def validate_composite_key(self, doc):
-    filters = {}
+    filters = {"name": ["!=", self.name]}
 
     for row in doc.composite_fields:
         filters[row.field_name] = self.get(row.field_name, None)
