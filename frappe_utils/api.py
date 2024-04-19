@@ -11,7 +11,7 @@ def custom_resource_list(
     filters=None,
     order_by=None,
     limit_start=None,
-    limit_page_length=20,
+    limit_page_length=None,
     parent=None,
     debug=False,
     as_dict=True,
