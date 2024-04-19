@@ -23,8 +23,6 @@ def get_paginated_list():
 
     docs = custom_resource_list(**args)
 
-    frappe.local.form_dict.pop("limit_page_length", None)
-
     return {
         "docs": docs,
         "length": get_filtered_count(),
