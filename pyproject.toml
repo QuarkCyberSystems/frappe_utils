@@ -13,7 +13,6 @@ dependencies = [
   "boto3>=1.18.49,<=1.28.79",
   "botocore>=1.21.65,<=1.31.78",
   "marshmallow==3.20.1",
-  "inflect==7.2.0",
 
 
   # Open-Telemetry APM related dependencies
