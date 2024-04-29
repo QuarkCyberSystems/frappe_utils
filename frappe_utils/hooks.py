@@ -25,6 +25,7 @@ doc_events = {
 doctype_js = {
     "User Permission": "public/js/user_permission.js",
 }
+doctype_list_js = {"RQ Job": "public/js/rq_job_list.js"}
 
 scheduler_events = {
     "cron": {
