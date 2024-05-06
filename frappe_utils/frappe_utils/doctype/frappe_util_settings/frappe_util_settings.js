@@ -7,7 +7,7 @@ frappe.ui.form.on('Frappe Util Settings', {
     frm.add_custom_button(__('Sync Masters'), function () {
       frappe.dom.freeze();
       frappe.call({
-        method: 'frappe_utils.commands.site.sync_masters_api',
+        method: 'frappe_utils.api.sync_masters_api',
         freeze: true,
         callback: res => {
           frappe.dom.unfreeze();

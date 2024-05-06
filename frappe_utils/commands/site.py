@@ -129,53 +129,44 @@ def get_all_linked_doctypes(master_files):
     return all_linked_doctypes
 
 
-def execute_sync_masters(context=None):
-    sites = context.get("sites") if context else []
-    if not sites:
-        sites = [frappe.local.site]
-    for site in sites:
-        frappe.init(site=site)
-        frappe.connect()
+def execute_sync_masters():
+    for app in frappe.get_installed_apps():
+        masters_path = frappe.get_app_path(app, "masters")
 
-        click.secho(f"Syncing Masters on {site}", fg="green")
+        if not os.path.exists(masters_path):
+            continue
 
-        for app in frappe.get_installed_apps():
-            masters_path = frappe.get_app_path(app, "masters")
+        masters_files = os.listdir(masters_path)
 
-            if not os.path.exists(masters_path):
-                continue
+        get_linked_doctypes = get_all_linked_doctypes(masters_files)
+        sequence = []
 
-            masters_files = os.listdir(masters_path)
+        for fname in masters_files:
+            if fname not in sequence:
+                sequence.append(fname)
 
-            get_linked_doctypes = get_all_linked_doctypes(masters_files)
-            sequence = []
+            linked_doctypes = get_linked_doctypes.get(fname)
 
-            for fname in masters_files:
-                if fname not in sequence:
-                    sequence.append(fname)
+            for doctype in linked_doctypes:
+                if doctype in masters_files:
+                    if doctype in sequence:
+                        sequence.remove(doctype)
 
-                linked_doctypes = get_linked_doctypes.get(fname)
+                    if doctype in sequence:
+                        index_fname = sequence.index(fname)
+                        sequence.insert(index_fname, doctype)
+                    else:
+                        sequence.append(doctype)
 
-                for doctype in linked_doctypes:
-                    if doctype in masters_files:
-                        if doctype in sequence:
-                            sequence.remove(doctype)
+        for queue in sequence:
+            doctype_folder_name = frappe.get_app_path(
+                app, "masters", queue
+            )  # noqa: 501
 
-                        if doctype in sequence:
-                            index_fname = sequence.index(fname)
-                            sequence.insert(index_fname, doctype)
-                        else:
-                            sequence.append(doctype)
-
-            for queue in sequence:
-                doctype_folder_name = frappe.get_app_path(
-                    app, "masters", queue
-                )  # noqa: 501
-
-                try:
-                    process_doctype_folder(doctype_folder_name)
-                except Exception as e:
-                    frappe.log_error(e)
+            try:
+                process_doctype_folder(doctype_folder_name)
+            except Exception as e:
+                frappe.log_error(e)
 
 
 def process_doctype_folder(doctype_folder_name):
@@ -324,5 +315,5 @@ def load_json_file(path):
 def sync_masters_api():
     frappe.only_for("System Manager")
 
-    frappe.enqueue(execute_sync_masters, context={})
+    frappe.enqueue(execute_sync_masters())
     return
