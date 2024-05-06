@@ -309,11 +309,3 @@ def load_json_file(path):
         with open(path) as file:
             return json.load(file)
     return {}
-
-
-@frappe.whitelist(methods=["POST"])
-def sync_masters_api():
-    frappe.only_for("System Manager")
-
-    frappe.enqueue(execute_sync_masters())
-    return

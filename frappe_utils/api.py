@@ -51,5 +51,5 @@ def custom_resource_list(
 def sync_masters_api():
     frappe.only_for("System Manager")
 
-    frappe.enqueue(execute_sync_masters())
+    frappe.enqueue(execute_sync_masters)
     return
