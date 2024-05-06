@@ -1,6 +1,7 @@
 import frappe
 
 from frappe_utils.auth import get_decoded_base64_object
+from frappe_utils.commands.site import execute_sync_masters
 from frappe_utils.override import CustomDatabaseQuery
 
 
@@ -44,3 +45,11 @@ def custom_resource_list(
     return CustomDatabaseQuery(
         doctype=doctype, overwrite_options=options, fields=fields  # noqa: E501
     ).execute(*args, **kwargs)
+
+
+@frappe.whitelist(methods=["POST"])
+def sync_masters_api():
+    frappe.only_for("System Manager")
+
+    frappe.enqueue(execute_sync_masters())
+    return
