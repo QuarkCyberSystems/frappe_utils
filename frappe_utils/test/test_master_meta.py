@@ -268,7 +268,7 @@ class TestMasterMeta(unittest.TestCase):
         create_fixtures(custom_notes_doctype_name)
         check_json_data()
         delete_custom_notes_doc()
-        execute_sync_masters(context={})
+        execute_sync_masters()
         check_custom_notes_doc()
 
     def test_with_link(self):
@@ -278,7 +278,7 @@ class TestMasterMeta(unittest.TestCase):
         create_fixtures(custom_notes_doctype_name)
         check_json_data("link_")
         delete_custom_notes_doc("link_")
-        execute_sync_masters(context={})
+        execute_sync_masters()
         check_custom_notes_doc("link_")
 
     def test_with_table(self):
@@ -287,7 +287,7 @@ class TestMasterMeta(unittest.TestCase):
         create_fixtures(custom_notes_doctype_name)
         check_json_data("table_")
         delete_custom_notes_doc("table_")
-        execute_sync_masters(context={})
+        execute_sync_masters()
         check_custom_notes_doc("table_")
 
     def tearDown(self):
