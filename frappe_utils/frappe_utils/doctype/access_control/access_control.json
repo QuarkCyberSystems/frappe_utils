@@ -1,0 +1,150 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "autoname": "field:user_access_control_name",
+  "creation": "2024-05-08 20:25:00.466911",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "user_access_control_name",
+    "for_doctype",
+    "module",
+    "roles_section",
+    "roles_html",
+    "roles",
+    "permission_rule_section",
+    "is_default",
+    "has_permission_rule",
+    "advanced_control_section",
+    "apply_to_all_doctypes",
+    "applicable_for",
+    "column_break_d1ta",
+    "hide_descendants",
+    "amended_from"
+  ],
+  "fields": [
+    {
+      "fieldname": "roles_section",
+      "fieldtype": "Section Break",
+      "label": "Roles"
+    },
+    {
+      "fieldname": "user_access_control_name",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Name",
+      "reqd": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "for_doctype",
+      "fieldtype": "Link",
+      "label": "For DocType",
+      "options": "DocType",
+      "reqd": 1
+    },
+    {
+      "fetch_from": "for_doctype.module",
+      "fieldname": "module",
+      "fieldtype": "Link",
+      "label": "Module",
+      "options": "Module Def",
+      "read_only": 1
+    },
+    {
+      "fieldname": "roles",
+      "fieldtype": "Table",
+      "hidden": 1,
+      "label": "Role",
+      "options": "User Access Control Role"
+    },
+    {
+      "fieldname": "permission_rule_section",
+      "fieldtype": "Section Break",
+      "label": "Permission Rule "
+    },
+    {
+      "fieldname": "has_permission_rule",
+      "fieldtype": "Table",
+      "label": "Has Permission Rule",
+      "options": "Access Control Permission Rule"
+    },
+    {
+      "default": "0",
+      "fieldname": "is_default",
+      "fieldtype": "Check",
+      "label": "Is Default"
+    },
+    {
+      "fieldname": "advanced_control_section",
+      "fieldtype": "Section Break",
+      "label": "Advanced Control"
+    },
+    {
+      "depends_on": "eval:!doc.apply_to_all_doctypes",
+      "fieldname": "applicable_for",
+      "fieldtype": "Link",
+      "label": "Applicable For",
+      "options": "DocType"
+    },
+    {
+      "fieldname": "column_break_d1ta",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "description": "Hide descendant records of <b>For Value</b>.",
+      "fieldname": "hide_descendants",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "label": "Hide Descendants"
+    },
+    {
+      "default": "0",
+      "fieldname": "apply_to_all_doctypes",
+      "fieldtype": "Check",
+      "label": "Apply To All Document Types"
+    },
+    {
+      "fieldname": "amended_from",
+      "fieldtype": "Link",
+      "label": "Amended From",
+      "no_copy": 1,
+      "options": "Access Control",
+      "print_hide": 1,
+      "read_only": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "roles_html",
+      "fieldtype": "HTML",
+      "label": "Role HTML",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2024-05-15 10:23:05.919860",
+  "modified_by": "Administrator",
+  "module": "Frappe Utils",
+  "name": "Access Control",
+  "naming_rule": "By fieldname",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}
