@@ -13,8 +13,11 @@
     "roles_html",
     "roles",
     "permission_rule_section",
-    "is_default",
     "has_permission_rule",
+    "user_permission_section",
+    "for_value",
+    "column_break_aqif",
+    "is_default",
     "advanced_control_section",
     "apply_to_all_doctypes",
     "applicable_for",
@@ -120,11 +123,28 @@
       "fieldtype": "HTML",
       "label": "Role HTML",
       "read_only": 1
+    },
+    {
+      "fieldname": "user_permission_section",
+      "fieldtype": "Section Break",
+      "label": "User Permission"
+    },
+    {
+      "fieldname": "for_value",
+      "fieldtype": "Dynamic Link",
+      "ignore_user_permissions": 1,
+      "label": "For Value",
+      "options": "for_doctype",
+      "reqd": 1
+    },
+    {
+      "fieldname": "column_break_aqif",
+      "fieldtype": "Column Break"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-05-15 10:23:05.919860",
+  "modified": "2024-05-16 00:39:29.140916",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Access Control",
