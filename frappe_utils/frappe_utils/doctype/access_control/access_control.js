@@ -13,17 +13,9 @@ frappe.ui.form.on('Access Control', {
   },
 
   refresh(frm) {
-    if (frm.roles_editor) {
-      frm.roles_editor.wrapper.empty();
-    }
+    addCustomButtons(frm);
 
-    const role_area = $('<div class="role-editor">').appendTo(
-      frm.fields_dict.roles_html.wrapper,
-    );
-
-    frm.roles_editor = new frappe.RoleEditor(role_area, frm, false);
-
-    frm.roles_editor.show();
+    renderRoleEditor(frm);
   },
 
   for_doctype: frm => {
@@ -49,3 +41,42 @@ frappe.ui.form.on('Access Control', {
     }
   },
 });
+
+function renderRoleEditor(frm) {
+  if (frm.roles_editor) {
+    frm.roles_editor.wrapper.empty();
+  }
+
+  const role_area = $('<div class="role-editor">').appendTo(
+    frm.fields_dict.roles_html.wrapper,
+  );
+
+  frm.roles_editor = new frappe.RoleEditor(role_area, frm, false);
+
+  frm.roles_editor.show();
+}
+
+function addCustomButtons(frm) {
+  frm.add_custom_button('Assign to User', () => {
+    frappe
+      .new_doc('User Access Control', {
+        module: frm.doc.module,
+      })
+      .then(() => {
+        cur_frm.trigger('for_doctype').then(() => {
+          cur_frm.clear_table('access_controls');
+          cur_frm.add_child('access_controls', {
+            access_control: frm.doc.name,
+          });
+          cur_frm.refresh_fields();
+        });
+      });
+  });
+
+  frm.add_custom_button('View Assigned Access Controls', () => {
+    frappe.set_route('list', 'User Access Control', {
+      module: frm.doc.module,
+      'User Access Control Link.access_control': frm.doc.name,
+    });
+  });
+}
