@@ -10,12 +10,13 @@ frappe.ui.form.on('Access Control', {
         doctype: frm.doc.for_doctype,
       };
     });
+    setPermissionRuleFilters(frm);
   },
 
   refresh(frm) {
     addCustomButtons(frm);
-
     renderRoleEditor(frm);
+    setPermissionRuleFilters(frm);
   },
 
   for_doctype: frm => {
@@ -27,6 +28,11 @@ frappe.ui.form.on('Access Control', {
         },
       };
     });
+
+    frm.clear_table('has_permission_rule');
+    frm.add_child('has_permission_rule');
+    setPermissionRuleFilters(frm);
+    frm.refresh_fields();
   },
 
   apply_to_all_doctypes: frm => {
@@ -79,4 +85,14 @@ function addCustomButtons(frm) {
       'User Access Control Link.access_control': frm.doc.name,
     });
   });
+}
+
+function setPermissionRuleFilters(frm) {
+  frm.fields_dict.has_permission_rule.grid.get_field(
+    'permission_rule',
+  ).get_query = () => {
+    return {
+      filters: [['Permission Rule', 'for_doctype', '=', frm.doc.for_doctype]],
+    };
+  };
 }
