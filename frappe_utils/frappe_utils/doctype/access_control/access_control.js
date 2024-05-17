@@ -40,8 +40,15 @@ frappe.ui.form.on('Access Control', {
     frm.trigger('set_applicable_for_constraint');
   },
 
+  enable_user_permission: frm => {
+    frm.trigger('set_applicable_for_constraint');
+  },
+
   set_applicable_for_constraint: frm => {
-    frm.toggle_reqd('applicable_for', !frm.doc.apply_to_all_doctypes);
+    frm.toggle_reqd(
+      'applicable_for',
+      !frm.doc.apply_to_all_doctypes && frm.doc.enable_user_permission,
+    );
 
     if (frm.doc.apply_to_all_doctypes && frm.doc.applicable_for) {
       frm.set_value('applicable_for', null, null, true);
