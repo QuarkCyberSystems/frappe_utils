@@ -17,6 +17,7 @@ frappe.ui.form.on('Access Control', {
     addCustomButtons(frm);
     renderRoleEditor(frm);
     setPermissionRuleFilters(frm);
+    frm.trigger('set_applicable_for_constraint');
   },
 
   for_doctype: frm => {

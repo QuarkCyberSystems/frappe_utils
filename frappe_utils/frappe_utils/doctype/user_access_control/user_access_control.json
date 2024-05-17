@@ -23,7 +23,8 @@
       "fieldname": "module",
       "fieldtype": "Link",
       "label": "Module",
-      "options": "Module Def"
+      "options": "Module Def",
+      "set_only_once": 1
     },
     {
       "fieldname": "amended_from",
@@ -39,7 +40,7 @@
   "index_web_pages_for_search": 1,
   "is_submittable": 1,
   "links": [],
-  "modified": "2024-05-16 00:44:47.797632",
+  "modified": "2024-05-16 12:25:57.355353",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "User Access Control",
