@@ -4,6 +4,7 @@
 import frappe
 from frappe.model.document import Document
 from frappe.model.naming import getseries
+from frappe.utils import cstr
 
 
 class UserAccessControl(Document):
@@ -31,57 +32,88 @@ class UserAccessControl(Document):
     def on_submit(self):
         if self.access_controls:
             for user in self.access_controls:
-                access_control_doc = frappe.get_doc(
+                access_control_doc = frappe.get_cached_doc(
                     "Access Control", user.access_control
                 )
 
-                # Roles
-                roles = [role.role for role in access_control_doc.roles]
-                user_doc = frappe.get_doc("User", self.user)
-                existing_roles = {
-                    user_role.role for user_role in user_doc.roles
-                }  # noqa: E501
+                self.update_user_roles(access_control_doc)
 
-                for role in roles:
-                    if role not in existing_roles:
-                        user_doc.append("roles", {"role": role})
+                self.create_user_permission_rule(access_control_doc)
 
-                user_doc.save(ignore_permissions=True)
+                self.create_user_permission(access_control_doc)
 
-                # Permission Rule
-                perm_rule = [
-                    perm.permission_rule
-                    for perm in access_control_doc.has_permission_rule
-                ]
-                for perm in perm_rule:
-                    perm_rule_doc = frappe.get_doc("Permission Rule", perm)
-                    user_perm_rule_doc = frappe.new_doc(
-                        "User Permission Rule"
-                    )  # noqa: E501
+    def update_user_roles(self, access_control_doc):
+        roles = [role.role for role in access_control_doc.roles]
+        user_doc = frappe.get_cached_doc("User", self.user)
+        existing_roles = {user_role.role for user_role in user_doc.roles}  # noqa: E501
 
-                    user_perm_rule_doc.user = self.user
-                    user_perm_rule_doc.for_doctype = (
-                        perm_rule_doc.for_doctype
-                    )  # noqa: E501
-                    user_perm_rule_doc.append(
-                        "permission_rules", {"permission_rule": perm}
-                    )
+        for role in roles:
+            if role not in existing_roles:
+                user_doc.append("roles", {"role": role})
 
-                    user_perm_rule_doc.insert()
+        user_doc.save(ignore_permissions=True)
 
-                # User Permission
-                user_perm_doc = frappe.new_doc("User Permission")
-                user_perm_doc.user = self.user
-                user_perm_doc.allow = access_control_doc.for_doctype
-                user_perm_doc.for_value = access_control_doc.for_value
-                user_perm_doc.is_default = access_control_doc.is_default
-                user_perm_doc.apply_to_all_doctypes = (
-                    access_control_doc.apply_to_all_doctypes
-                )
+    def create_user_permission_rule(self, access_control_doc):
+        perm_rule = [
+            perm.permission_rule
+            for perm in access_control_doc.has_permission_rule  # noqa: 501
+        ]
 
-                if access_control_doc.applicable_for:
-                    user_perm_doc.applicable_for = (
-                        access_control_doc.applicable_for
-                    )  # noqa: E501
+        if perm_rule:
+            user_perm_rule_doc = frappe.new_doc("User Permission Rule")  # noqa: E501
 
-                user_perm_doc.insert()
+            user_perm_rule_doc.user = self.user
+            user_perm_rule_doc.for_doctype = (
+                access_control_doc.for_doctype
+            )  # noqa: E501
+
+            for perm in perm_rule:
+                user_perm_rule_doc.append(
+                    "permission_rules", {"permission_rule": perm}
+                )  # noqa: 501
+
+            user_perm_rule_doc.insert()
+
+    def create_user_permission(self, access_control_doc):
+        if not access_control_doc.enable_user_permission:
+            return
+
+        duplicate_exists = frappe.get_all(
+            "User Permission",
+            filters={
+                "allow": access_control_doc.for_doctype,
+                "user": self.user,
+                "applicable_for": cstr(access_control_doc.applicable_for),
+                "apply_to_all_doctypes": access_control_doc.apply_to_all_doctypes,  # noqa: 501
+            },
+            limit=1,
+            pluck="name",
+        )
+
+        if duplicate_exists:
+            duplicate_exists = duplicate_exists[0]
+            user_permission_link = f'<a href="/app/Form/User Permission/{duplicate_exists}">{duplicate_exists}</a>'  # noqa: 501
+            access_control_link = f'<a href="/app/Form/Access Control/{access_control_doc.name}">{access_control_doc.name}</a>'  # noqa: 501
+
+            frappe.throw(
+                (
+                    "User Permission {} already exists. Please uncheck <b>Enable User Permission</b> or select a different value for the User Permission in {}"  # noqa: 501
+                ).format(user_permission_link, access_control_link),
+                frappe.DuplicateEntryError,
+            )
+
+        user_perm_doc = frappe.new_doc("User Permission")
+        user_perm_doc.user = self.user
+        user_perm_doc.allow = access_control_doc.for_doctype
+        user_perm_doc.for_value = access_control_doc.for_value
+        user_perm_doc.is_default = access_control_doc.is_default
+        user_perm_doc.apply_to_all_doctypes = (
+            access_control_doc.apply_to_all_doctypes
+        )  # noqa: 501
+
+        if access_control_doc.applicable_for:
+            user_perm_doc.applicable_for = (
+                access_control_doc.applicable_for
+            )  # noqa: E501
+
+        user_perm_doc.insert()

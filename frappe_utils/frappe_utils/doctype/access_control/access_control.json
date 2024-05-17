@@ -6,15 +6,18 @@
   "doctype": "DocType",
   "engine": "InnoDB",
   "field_order": [
+    "details_tab",
     "user_access_control_name",
     "for_doctype",
+    "enable_user_permission",
+    "column_break_mukx",
     "module",
-    "roles_section",
+    "roles_tab",
     "roles_html",
     "roles",
-    "permission_rule_section",
+    "permission_rules_tab",
     "has_permission_rule",
-    "user_permission_section",
+    "user_permission_tab",
     "for_value",
     "column_break_aqif",
     "is_default",
@@ -26,11 +29,6 @@
     "amended_from"
   ],
   "fields": [
-    {
-      "fieldname": "roles_section",
-      "fieldtype": "Section Break",
-      "label": "Roles"
-    },
     {
       "fieldname": "user_access_control_name",
       "fieldtype": "Data",
@@ -60,11 +58,6 @@
       "hidden": 1,
       "label": "Role",
       "options": "User Access Control Role"
-    },
-    {
-      "fieldname": "permission_rule_section",
-      "fieldtype": "Section Break",
-      "label": "Permission Rule "
     },
     {
       "fieldname": "has_permission_rule",
@@ -125,26 +118,52 @@
       "read_only": 1
     },
     {
-      "fieldname": "user_permission_section",
-      "fieldtype": "Section Break",
-      "label": "User Permission"
-    },
-    {
       "fieldname": "for_value",
       "fieldtype": "Dynamic Link",
       "ignore_user_permissions": 1,
       "label": "For Value",
-      "options": "for_doctype",
-      "reqd": 1
+      "mandatory_depends_on": "eval: doc.enable_user_permission === 1",
+      "options": "for_doctype"
     },
     {
       "fieldname": "column_break_aqif",
       "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "details_tab",
+      "fieldtype": "Tab Break",
+      "label": "Details"
+    },
+    {
+      "fieldname": "column_break_mukx",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "roles_tab",
+      "fieldtype": "Tab Break",
+      "label": "Roles"
+    },
+    {
+      "fieldname": "permission_rules_tab",
+      "fieldtype": "Tab Break",
+      "label": "Permission Rules"
+    },
+    {
+      "depends_on": "eval: doc.enable_user_permission === 1",
+      "fieldname": "user_permission_tab",
+      "fieldtype": "Tab Break",
+      "label": "User Permission"
+    },
+    {
+      "default": "1",
+      "fieldname": "enable_user_permission",
+      "fieldtype": "Check",
+      "label": "Enable User Permission"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-05-16 00:39:29.140916",
+  "modified": "2024-05-17 15:58:21.462252",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Access Control",
