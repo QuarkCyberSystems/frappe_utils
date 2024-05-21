@@ -1,0 +1,67 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "autoname": "module",
+  "creation": "2024-05-13 15:39:36.161656",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": ["user", "module", "access_controls", "amended_from"],
+  "fields": [
+    {
+      "fieldname": "user",
+      "fieldtype": "Link",
+      "label": "User",
+      "options": "User"
+    },
+    {
+      "fieldname": "access_controls",
+      "fieldtype": "Table",
+      "label": "Access Control",
+      "options": "User Access Control Link"
+    },
+    {
+      "fieldname": "module",
+      "fieldtype": "Link",
+      "label": "Module",
+      "options": "Module Def",
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "amended_from",
+      "fieldtype": "Link",
+      "label": "Amended From",
+      "no_copy": 1,
+      "options": "User Access Control",
+      "print_hide": 1,
+      "read_only": 1,
+      "search_index": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "is_submittable": 1,
+  "links": [],
+  "modified": "2024-05-16 12:25:57.355353",
+  "modified_by": "Administrator",
+  "module": "Frappe Utils",
+  "name": "User Access Control",
+  "naming_rule": "Autoincrement",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "submit": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}
