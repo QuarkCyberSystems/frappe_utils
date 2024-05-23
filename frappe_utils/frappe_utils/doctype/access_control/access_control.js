@@ -41,6 +41,10 @@ frappe.ui.form.on('Access Control', {
   },
 
   enable_user_permission: frm => {
+    if (!frm.doc.enable_user_permission) {
+      frm.set_value('for_doctype', '');
+    }
+
     frm.trigger('set_applicable_for_constraint');
   },
 

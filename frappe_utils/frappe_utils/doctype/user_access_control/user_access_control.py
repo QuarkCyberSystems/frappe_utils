@@ -42,6 +42,8 @@ class UserAccessControl(Document):
 
                 self.create_user_permission(access_control_doc)
 
+                self.create_user_unified_application_access(access_control_doc)
+
     def update_user_roles(self, access_control_doc):
         roles = [role.role for role in access_control_doc.roles]
         user_doc = frappe.get_cached_doc("User", self.user)
@@ -117,3 +119,47 @@ class UserAccessControl(Document):
             )  # noqa: E501
 
         user_perm_doc.insert()
+
+    def create_user_unified_application_access(self, access_control_doc):
+        if not access_control_doc.unified_application_name:
+            return
+
+        unified_application_access = frappe.get_cached_doc(
+            "Unified Application Access",
+            access_control_doc.unified_application_name,  # noqa: 501
+        )
+
+        user_unified_application_access = frappe.db.exists(
+            "User Unified Application Access", self.user
+        )
+
+        if not user_unified_application_access:
+            user_unified_application_access = frappe.new_doc(
+                "User Unified Application Access"
+            )
+            user_unified_application_access.user = self.user
+
+        else:
+            user_unified_application_access = frappe.get_cached_doc(
+                "User Unified Application Access", self.user
+            )
+
+        if not any(
+            uaa.unified_application_access
+            == access_control_doc.unified_application_name
+            for uaa in user_unified_application_access.unified_applications_access  # noqa: 501
+        ):
+            user_unified_application_access.append(
+                "unified_applications_access",
+                {
+                    "unified_application_access": access_control_doc.unified_application_name,  # noqa: 501
+                    "description": unified_application_access.description,
+                    "url": unified_application_access.url,
+                    "icon": unified_application_access.icon,
+                },
+            )
+
+        if user_unified_application_access.is_new():
+            user_unified_application_access.insert()
+        else:
+            user_unified_application_access.save()
