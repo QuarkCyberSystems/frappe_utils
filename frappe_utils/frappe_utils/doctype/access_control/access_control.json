@@ -8,10 +8,11 @@
   "field_order": [
     "details_tab",
     "user_access_control_name",
-    "for_doctype",
+    "unified_application_name",
     "enable_user_permission",
     "column_break_mukx",
     "module",
+    "for_doctype",
     "roles_tab",
     "roles_html",
     "roles",
@@ -38,11 +39,12 @@
       "unique": 1
     },
     {
+      "depends_on": "eval: doc.enable_user_permission",
       "fieldname": "for_doctype",
       "fieldtype": "Link",
       "label": "For DocType",
-      "options": "DocType",
-      "reqd": 1
+      "mandatory_depends_on": "eval: doc.enable_user_permission",
+      "options": "DocType"
     },
     {
       "fetch_from": "for_doctype.module",
@@ -50,7 +52,8 @@
       "fieldtype": "Link",
       "label": "Module",
       "options": "Module Def",
-      "read_only": 1
+      "read_only_depends_on": "doc.for_doctype",
+      "reqd": 1
     },
     {
       "fieldname": "roles",
@@ -144,6 +147,7 @@
       "label": "Roles"
     },
     {
+      "depends_on": "eval: doc.enable_user_permission",
       "fieldname": "permission_rules_tab",
       "fieldtype": "Tab Break",
       "label": "Permission Rules"
@@ -159,11 +163,17 @@
       "fieldname": "enable_user_permission",
       "fieldtype": "Check",
       "label": "Enable User Permission"
+    },
+    {
+      "fieldname": "unified_application_name",
+      "fieldtype": "Link",
+      "label": "Unified Application Name",
+      "options": "Unified Application Access"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-05-17 15:58:21.462252",
+  "modified": "2024-05-23 13:05:09.149775",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Access Control",
