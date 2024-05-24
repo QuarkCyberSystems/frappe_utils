@@ -87,6 +87,7 @@ class UserAccessControl(Document):
                 "user": self.user,
                 "applicable_for": cstr(access_control_doc.applicable_for),
                 "apply_to_all_doctypes": access_control_doc.apply_to_all_doctypes,  # noqa: 501
+                "for_value": access_control_doc.for_value,
             },
             limit=1,
             pluck="name",
