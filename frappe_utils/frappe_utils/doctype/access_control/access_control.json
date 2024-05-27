@@ -8,11 +8,11 @@
   "field_order": [
     "details_tab",
     "user_access_control_name",
-    "unified_application_name",
+    "for_doctype",
     "enable_user_permission",
     "column_break_mukx",
+    "unified_application_name",
     "module",
-    "for_doctype",
     "roles_tab",
     "roles_html",
     "roles",
@@ -52,8 +52,7 @@
       "fieldtype": "Link",
       "label": "Module",
       "options": "Module Def",
-      "read_only_depends_on": "doc.for_doctype",
-      "reqd": 1
+      "read_only": 1
     },
     {
       "fieldname": "roles",
@@ -173,7 +172,7 @@
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-05-23 13:05:09.149775",
+  "modified": "2024-05-27 15:50:53.603390",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Access Control",
