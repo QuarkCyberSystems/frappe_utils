@@ -1,11 +1,11 @@
 {
   "actions": [],
   "allow_rename": 1,
-  "autoname": "module",
+  "autoname": "field:name1",
   "creation": "2024-05-13 15:39:36.161656",
   "doctype": "DocType",
   "engine": "InnoDB",
-  "field_order": ["user", "module", "access_controls", "amended_from"],
+  "field_order": ["user", "name1", "module", "access_controls", "amended_from"],
   "fields": [
     {
       "fieldname": "user",
@@ -23,8 +23,7 @@
       "fieldname": "module",
       "fieldtype": "Link",
       "label": "Module",
-      "options": "Module Def",
-      "set_only_once": 1
+      "options": "Module Def"
     },
     {
       "fieldname": "amended_from",
@@ -35,16 +34,22 @@
       "print_hide": 1,
       "read_only": 1,
       "search_index": 1
+    },
+    {
+      "fieldname": "name1",
+      "fieldtype": "Data",
+      "label": "Name",
+      "unique": 1
     }
   ],
   "index_web_pages_for_search": 1,
   "is_submittable": 1,
   "links": [],
-  "modified": "2024-05-16 12:25:57.355353",
+  "modified": "2024-05-27 12:31:18.755933",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "User Access Control",
-  "naming_rule": "Autoincrement",
+  "naming_rule": "By fieldname",
   "owner": "Administrator",
   "permissions": [
     {

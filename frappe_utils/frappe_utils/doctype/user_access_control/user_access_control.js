@@ -12,19 +12,27 @@ frappe.ui.form.on('User Access Control', {
 
   module: function (frm) {
     frm.clear_table('access_controls');
-    frm.add_child('access_controls');
     setPermissionRuleFilters(frm);
     frm.refresh_fields();
   },
 });
 
 function setPermissionRuleFilters(frm) {
-  frm.fields_dict.access_controls.grid.get_field('access_control').get_query =
-    () => {
-      return {
-        filters: [['Access Control', 'module', '=', frm.doc.module]],
+  if (frm.doc.module) {
+    frm.fields_dict.access_controls.grid.get_field('access_control').get_query =
+      () => {
+        return {
+          filters: [['Access Control', 'module', '=', frm.doc.module]],
+        };
       };
-    };
+  } else {
+    frm.fields_dict.access_controls.grid.get_field('access_control').get_query =
+      () => {
+        return {
+          filters: [['Access Control', 'unified_application_name', '!=', '']],
+        };
+      };
+  }
 }
 
 function checkForDuplicates(frm) {
