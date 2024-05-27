@@ -52,8 +52,7 @@
       "fieldtype": "Link",
       "label": "Module",
       "options": "Module Def",
-      "read_only_depends_on": "doc.for_doctype",
-      "reqd": 1
+      "read_only": 1
     },
     {
       "fieldname": "roles",
@@ -173,7 +172,7 @@
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-05-23 13:05:09.149775",
+  "modified": "2024-05-27 11:05:37.594495",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Access Control",

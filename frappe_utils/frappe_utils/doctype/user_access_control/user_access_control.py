@@ -3,15 +3,10 @@
 
 import frappe
 from frappe.model.document import Document
-from frappe.model.naming import getseries
 from frappe.utils import cstr
 
 
 class UserAccessControl(Document):
-    def autoname(self):
-        prefix = self.get("module").strip()
-        self.name = f"{prefix}-{getseries(prefix, 4)}"
-
     def before_insert(self):
         if not self.module:
             return

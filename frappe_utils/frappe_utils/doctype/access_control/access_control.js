@@ -45,6 +45,10 @@ frappe.ui.form.on('Access Control', {
       frm.set_value('for_doctype', '');
     }
 
+    if (frm.doc.enable_user_permission === 0) {
+      clearUserPermission(frm);
+    }
+
     frm.trigger('set_applicable_for_constraint');
   },
 
@@ -107,4 +111,12 @@ function setPermissionRuleFilters(frm) {
       filters: [['Permission Rule', 'for_doctype', '=', frm.doc.for_doctype]],
     };
   };
+}
+
+function clearUserPermission(frm) {
+  frm.doc.for_value = '';
+  frm.doc.applicable_for = '';
+  frm.doc.apply_to_all_doctypes = 0;
+  frm.doc.is_default = 0;
+  frm.refresh_fields();
 }
