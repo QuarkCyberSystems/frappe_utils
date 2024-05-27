@@ -8,18 +8,16 @@ from frappe.utils import cstr
 
 class UserAccessControl(Document):
     def before_insert(self):
-        if not self.module:
-            return
-
         if frappe.db.exists(
             "User Access Control",
             {
+                "user": self.get("user"),
                 "module": self.get("module"),
                 "docstatus": 0,
             },
         ):
             frappe.throw(
-                f"Draft of '{self.get('module')}' already exist"
+                f"Draf of '{self.get('user')}' user already exist"
                 ", Please submit the existing one or use the same "
                 "one to edit."
             )
