@@ -29,7 +29,7 @@ function setPermissionRuleFilters(frm) {
     frm.fields_dict.access_controls.grid.get_field('access_control').get_query =
       () => {
         return {
-          filters: [['Access Control', 'unified_application_name', '!=', '']],
+          filters: [['Access Control', 'enable_user_permission', '=', 0]],
         };
       };
   }
