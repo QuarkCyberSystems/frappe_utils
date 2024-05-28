@@ -90,9 +90,20 @@ def migrate_app(
 
 
 @click.command("sync-masters")
+@click.option("--master-doctype", help="Set doctype for single master sync")
+@click.option(
+    "--force",
+    is_flag=True,
+    help="Force sync even if version are same",
+)
 @pass_context
-def sync_masters(context):
-    execute_sync_masters(context)
+def sync_masters(context, master_doctype=None, force=False):
+    for site in context.sites:
+        if site:
+            frappe.connect(site=site)
+            click.secho("Syncing Masters...", fg="green")
+
+            execute_sync_masters(master_doctype=master_doctype, force=force)
 
 
 def get_all_linked_doctypes(master_files):
@@ -129,14 +140,22 @@ def get_all_linked_doctypes(master_files):
     return all_linked_doctypes
 
 
-def execute_sync_masters():
+def execute_sync_masters(master_doctype=None, force=False):
     for app in frappe.get_installed_apps():
         masters_path = frappe.get_app_path(app, "masters")
 
         if not os.path.exists(masters_path):
             continue
 
-        masters_files = os.listdir(masters_path)
+        if master_doctype:
+            master_doctype = frappe.scrub(master_doctype)
+
+            if not os.path.exists(os.path.join(masters_path, master_doctype)):
+                continue
+
+            masters_files = [master_doctype]
+        else:
+            masters_files = os.listdir(masters_path)
 
         get_linked_doctypes = get_all_linked_doctypes(masters_files)
         sequence = []
@@ -164,12 +183,12 @@ def execute_sync_masters():
             )  # noqa: 501
 
             try:
-                process_doctype_folder(doctype_folder_name)
+                process_doctype_folder(doctype_folder_name, force)
             except Exception as e:
                 frappe.log_error(e)
 
 
-def process_doctype_folder(doctype_folder_name):
+def process_doctype_folder(doctype_folder_name, force=False):
     data_json_path = os.path.join(doctype_folder_name, "data.json")
     meta_json_path = os.path.join(doctype_folder_name, "meta.json")
 
@@ -186,8 +205,7 @@ def process_doctype_folder(doctype_folder_name):
         return
 
     doctype_name = data_json[0].get("doctype")
-    if check_version_bumped(doctype_name, meta_json):
-
+    if force or check_version_bumped(doctype_name, meta_json):
         try:
             frappe.get_cached_doc("DocType", doctype_name)
         except frappe.DoesNotExistError:

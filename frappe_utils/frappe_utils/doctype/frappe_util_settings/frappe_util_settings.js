@@ -24,3 +24,31 @@ frappe.ui.form.on('Frappe Util Settings', {
     });
   },
 });
+
+frappe.ui.form.on('Master Meta Field', {
+  force_sync_master: (frm, cdt, cdn) => {
+    const row = locals[cdt][cdn];
+    frappe.dom.freeze();
+    frappe.call({
+      method: 'frappe_utils.api.sync_masters_api',
+      args: {
+        force: true,
+        master_doctype: row.meta_doctype,
+      },
+      freeze: true,
+      callback: res => {
+        frappe.dom.unfreeze();
+        frappe.msgprint(
+          /* eslint-disable */
+          'Sync master for ' +
+            row.meta_doctype +
+            ' have been enqueued as a background process, it will be synchronized in background please check error log for failures',
+          /* eslint-enable */
+        );
+      },
+      error: res => {
+        frappe.dom.unfreeze();
+      },
+    });
+  },
+});

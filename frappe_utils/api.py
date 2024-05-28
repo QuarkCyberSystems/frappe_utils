@@ -48,8 +48,19 @@ def custom_resource_list(
 
 
 @frappe.whitelist(methods=["POST"])
-def sync_masters_api():
+def sync_masters_api(master_doctype=None, force=False):
     frappe.only_for("System Manager")
 
-    frappe.enqueue(execute_sync_masters)
+    if force:
+        # only allow Administrator to force master sync
+        if frappe.session.user != "Administrator":
+            frappe.throw("This action is only allowed for Administrator")
+
+        if not master_doctype:
+            frappe.throw("Force sync needs Master Doctype name")
+
+    frappe.enqueue(
+        execute_sync_masters, master_doctype=master_doctype, force=force
+    )  # noqa: 501
+
     return
