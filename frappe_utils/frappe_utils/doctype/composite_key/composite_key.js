@@ -74,18 +74,18 @@ frappe.ui.form.on('Composite Key', {
     frappe.composite_key.set_fieldname_select(frm);
   },
 
-  validate: function (frm) {
+  validate(frm) {
     validateCompositeFields(frm);
   },
 
-  for_doctype: function (frm) {
+  for_doctype(frm) {
     frm.set_value('composite_key_field', '');
     frm.doc.composite_fields = [];
     frm.refresh_fields();
     frappe.composite_key.set_fieldname_select(frm);
   },
 
-  type: function (frm) {
+  type(frm) {
     if (frm.doc.type === 'In Primary ID') {
       frm.set_intro(
         'User must select the <Strong>Naming Rule</Strong> as <Strong>By script</Strong> on the DocType for child tables to work correctly.',
@@ -103,11 +103,7 @@ function validateCompositeFields(frm) {
 
   if (compositeFieldsLength < 2) {
     frappe.throw(
-      /* eslint-disable */
-      __(
-        /* eslint-enable */
-        'There should be <strong>more than one</strong> composite fields',
-      ),
+      __('There should be <strong>more than one</strong> composite fields'),
     );
   }
 }

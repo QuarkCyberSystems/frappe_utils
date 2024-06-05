@@ -3,15 +3,15 @@
 
 /* global frappe */
 frappe.ui.form.on('User Permission Rule', {
-  setup: function (frm) {
+  setup(frm) {
     setPermissionRuleFilters(frm);
   },
 
-  validate: function (frm) {
+  validate(frm) {
     checkForDuplicates(frm);
   },
 
-  for_doctype: function (frm) {
+  for_doctype(frm) {
     frm.clear_table('permission_rules');
     frm.add_child('permission_rules');
     setPermissionRuleFilters(frm);
@@ -40,9 +40,7 @@ function checkForDuplicates(frm) {
     const value = `${item.permission_rule}`;
     if (value && seen.has(value)) {
       frappe.throw(
-        /* eslint-disable */
         __(
-          /* eslint-enable */
           '<strong>Duplicate</strong> Permission Rules are <strong>not</strong> allowed',
         ),
       );
