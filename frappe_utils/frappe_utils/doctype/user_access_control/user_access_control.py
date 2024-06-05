@@ -73,46 +73,49 @@ class UserAccessControl(Document):
         if not access_control_doc.enable_user_permission:
             return
 
-        duplicate_exists = frappe.get_all(
-            "User Permission",
-            filters={
-                "allow": access_control_doc.for_doctype,
-                "user": self.user,
-                "applicable_for": cstr(access_control_doc.applicable_for),
-                "apply_to_all_doctypes": access_control_doc.apply_to_all_doctypes,  # noqa: 501
-                "for_value": access_control_doc.for_value,
-            },
-            limit=1,
-            pluck="name",
-        )
+        for user_perm in access_control_doc.user_permission:
 
-        if duplicate_exists:
-            duplicate_exists = duplicate_exists[0]
-            user_permission_link = f'<a href="/app/Form/User Permission/{duplicate_exists}">{duplicate_exists}</a>'  # noqa: 501
-            access_control_link = f'<a href="/app/Form/Access Control/{access_control_doc.name}">{access_control_doc.name}</a>'  # noqa: 501
-
-            frappe.throw(
-                (
-                    "User Permission {} already exists. Please uncheck <b>Enable User Permission</b> or select a different value for the User Permission in {}"  # noqa: 501
-                ).format(user_permission_link, access_control_link),
-                frappe.DuplicateEntryError,
+            duplicate_exists = frappe.get_all(
+                "User Permission",
+                filters={
+                    "allow": user_perm.allow,
+                    "user": self.user,
+                    "applicable_for": cstr(user_perm.applicable_for),
+                    "apply_to_all_doctypes": user_perm.apply_to_all_doctypes,  # noqa: 501
+                    "for_value": user_perm.for_value,
+                },
+                limit=1,
+                pluck="name",
             )
 
-        user_perm_doc = frappe.new_doc("User Permission")
-        user_perm_doc.user = self.user
-        user_perm_doc.allow = access_control_doc.for_doctype
-        user_perm_doc.for_value = access_control_doc.for_value
-        user_perm_doc.is_default = access_control_doc.is_default
-        user_perm_doc.apply_to_all_doctypes = (
-            access_control_doc.apply_to_all_doctypes
-        )  # noqa: 501
+            if duplicate_exists:
+                duplicate_exists = duplicate_exists[0]
+                user_permission_link = f'<a href="/app/Form/User Permission/{duplicate_exists}">{duplicate_exists}</a>'  # noqa: 501
+                access_control_link = f'<a href="/app/Form/Access Control/{access_control_doc.name}">{access_control_doc.name}</a>'  # noqa: 501
 
-        if access_control_doc.applicable_for:
-            user_perm_doc.applicable_for = (
-                access_control_doc.applicable_for
-            )  # noqa: E501
+                frappe.throw(
+                    (
+                        "User Permission {} already exists. Please uncheck <b>Enable User Permission</b> or select a different value for the User Permission in {}"  # noqa: 501
+                    ).format(user_permission_link, access_control_link),
+                    frappe.DuplicateEntryError,
+                )
 
-        user_perm_doc.insert()
+            user_perm_doc = frappe.new_doc("User Permission")
+            user_perm_doc.user = self.user
+            user_perm_doc.allow = user_perm.allow
+            user_perm_doc.for_value = user_perm.for_value
+            user_perm_doc.is_default = user_perm.is_default
+            user_perm_doc.apply_to_all_doctypes = (
+                user_perm.apply_to_all_doctypes
+            )  # noqa: 501
+
+            if user_perm.applicable_for:
+                user_perm_doc.applicable_for = user_perm.applicable_for  # noqa: E501
+
+            if user_perm.hide_descendants:
+                user_perm_doc.hide_descendants = user_perm.hide_descendants
+
+            user_perm_doc.insert()
 
     def create_user_unified_application_access(self, access_control_doc):
         if not access_control_doc.unified_application_name:
