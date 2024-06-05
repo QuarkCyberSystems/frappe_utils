@@ -1,7 +1,5 @@
-/* global frappe, __ */
-
 frappe.listview_settings['RQ Job'] = {
-  refresh: function (listview) {
+  refresh(listview) {
     listview.page.add_inner_button('Flush Queue', function () {
       frappe.call({
         method: 'frappe_utils.common.background_jobs.get_all_queue',
@@ -27,7 +25,7 @@ frappe.listview_settings['RQ Job'] = {
                     'frappe_utils.common.background_jobs.remove_enqueued_jobs',
                   args: { queues: values.queue },
                   freeze: true,
-                  callback: r => {
+                  callback: res => {
                     listview.refresh();
                     frappe.msgprint(
                       `Queue '${values.queue}' successfully flushed`,
