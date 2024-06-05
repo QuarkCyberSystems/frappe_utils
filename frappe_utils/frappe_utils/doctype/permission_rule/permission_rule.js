@@ -28,7 +28,7 @@ frappe.link_fields = {
 };
 
 frappe.ui.form.on('Permission Rule', {
-  setup: function (frm) {
+  setup(frm) {
     frappe.link_fields.set_link_fields_filter(frm);
   },
 
@@ -36,17 +36,17 @@ frappe.ui.form.on('Permission Rule', {
     addCustomButtons(frm);
   },
 
-  validate: function (frm) {
+  validate(frm) {
     checkForDuplicates(frm);
   },
 
-  for_doctype: function (frm) {
+  for_doctype(frm) {
     frm.doc.permission_rule_links = [];
     frappe.link_fields.set_link_fields_filter(frm);
     frm.refresh_fields();
   },
 
-  granular_permission_check: function (frm) {
+  granular_permission_check(frm) {
     setDefaultPermissions(frm);
   },
 });
@@ -105,9 +105,7 @@ function checkForDuplicates(frm) {
     const value = `${item.link_doctype}-${item.link_name}`;
     if (value && seen.has(value)) {
       frappe.throw(
-        /* eslint-disable */
         __(
-          /* eslint-enable */
           '<strong>Duplicate</strong> Permission Rule Links are <strong>not</strong> allowed',
         ),
       );

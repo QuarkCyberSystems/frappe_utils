@@ -2,15 +2,15 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('User Access Control', {
-  setup: function (frm) {
+  setup(frm) {
     setPermissionRuleFilters(frm);
   },
 
-  validate: function (frm) {
+  validate(frm) {
     checkForDuplicates(frm);
   },
 
-  module: function (frm) {
+  module(frm) {
     frm.clear_table('access_controls');
     setPermissionRuleFilters(frm);
     frm.refresh_fields();
@@ -47,9 +47,7 @@ function checkForDuplicates(frm) {
     const value = `${item.access_control}`;
     if (value && seen.has(value)) {
       frappe.throw(
-        /* eslint-disable */
         __(
-          /* eslint-enable */
           '<strong>Duplicate</strong> Permission Rules are <strong>not</strong> allowed',
         ),
       );

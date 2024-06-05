@@ -69,11 +69,11 @@ function renderRoleEditor(frm) {
     frm.roles_editor.wrapper.empty();
   }
 
-  const role_area = $('<div class="role-editor">').appendTo(
+  const roleArea = $('<div class="role-editor">').appendTo(
     frm.fields_dict.roles_html.wrapper,
   );
 
-  frm.roles_editor = new frappe.RoleEditor(role_area, frm, false);
+  frm.roles_editor = new frappe.RoleEditor(roleArea, frm, false);
 
   frm.roles_editor.show();
 }
