@@ -3,24 +3,6 @@
 
 frappe.ui.form.on('Access Control', {
   setup: frm => {
-    frm.set_query('applicable_for', () => {
-      return {
-        query:
-          'frappe.core.doctype.user_permission.user_permission.get_applicable_for_doctype_list',
-        doctype: frm.doc.for_doctype,
-      };
-    });
-    setPermissionRuleFilters(frm);
-  },
-
-  refresh(frm) {
-    addCustomButtons(frm);
-    renderRoleEditor(frm);
-    setPermissionRuleFilters(frm);
-    frm.trigger('set_applicable_for_constraint');
-  },
-
-  for_doctype: frm => {
     frm.set_query('for_doctype', () => {
       return {
         filters: {
@@ -29,40 +11,101 @@ frappe.ui.form.on('Access Control', {
         },
       };
     });
+    setPermissionRuleFilters(frm);
+  },
 
+  refresh(frm) {
+    hideDescendants(frm);
+    addCustomButtons(frm);
+    renderRoleEditor(frm);
+    setPermissionRuleFilters(frm);
+    setAllowDoctypeFilters(frm);
+    frm.trigger('set_applicable_for_constraint');
+  },
+
+  for_doctype: frm => {
     frm.clear_table('has_permission_rule');
     frm.add_child('has_permission_rule');
     setPermissionRuleFilters(frm);
+    frm.clear_table('user_permission');
+    setAllowDoctypeFilters(frm);
     frm.refresh_fields();
-  },
-
-  apply_to_all_doctypes: frm => {
-    frm.trigger('set_applicable_for_constraint');
   },
 
   enable_user_permission: frm => {
     if (!frm.doc.enable_user_permission) {
       frm.set_value('for_doctype', '');
     }
-
-    if (frm.doc.enable_user_permission === 0) {
-      clearUserPermission(frm);
-    }
-
-    frm.trigger('set_applicable_for_constraint');
-  },
-
-  set_applicable_for_constraint: frm => {
-    frm.toggle_reqd(
-      'applicable_for',
-      !frm.doc.apply_to_all_doctypes && frm.doc.enable_user_permission,
-    );
-
-    if (frm.doc.apply_to_all_doctypes && frm.doc.applicable_for) {
-      frm.set_value('applicable_for', null, null, true);
-    }
   },
 });
+
+frappe.ui.form.on('Access Control User Permission', {
+  apply_to_all_doctypes(frm, cdt, cdn) {
+    const child = locals[cdt][cdn];
+
+    child.applicable_for = child.apply_to_all_doctypes
+      ? ''
+      : frm.doc.for_doctype;
+    frm.refresh_field('user_permission');
+  },
+
+  allow(frm, cdt, cdn) {
+    const child = locals[cdt][cdn];
+
+    if (child.allow) {
+      if (child.for_value) {
+        frappe.model.set_value(child.doctype, child.name, 'for_value', null);
+      }
+      frm.trigger('toggle_hide_descendants', cdt, cdn);
+    }
+  },
+
+  toggle_hide_descendants(frm, cdt, cdn) {
+    const child = locals[cdt][cdn];
+    const show = frappe.boot.nested_set_doctypes.includes(child.allow);
+
+    frm.set_df_property(
+      'user_permission',
+      'hidden',
+      !show,
+      frm.doc.name,
+      'hide_descendants',
+      child.name,
+    );
+  },
+});
+
+function setAllowDoctypeFilters(frm) {
+  if (frm.doc.for_doctype) {
+    frappe.model.with_doctype(frm.doc.for_doctype, function () {
+      const meta = frappe.get_meta(frm.doc.for_doctype);
+      const linkFields = meta.fields
+        .filter(field => field.fieldtype === 'Link')
+        .map(field => field.options);
+
+      linkFields.push(frm.doc.for_doctype);
+
+      frm.fields_dict.user_permission.grid.get_field('allow').get_query =
+        () => {
+          return {
+            filters: {
+              name: ['in', linkFields],
+            },
+          };
+        };
+    });
+  } else {
+    frm.fields_dict.user_permission.grid.get_field('allow').get_query = () => {
+      return {
+        filters: {
+          name: ['in', []],
+        },
+      };
+    };
+  }
+
+  frm.refresh_field('user_permission');
+}
 
 function renderRoleEditor(frm) {
   if (frm.roles_editor) {
@@ -113,10 +156,16 @@ function setPermissionRuleFilters(frm) {
   };
 }
 
-function clearUserPermission(frm) {
-  frm.doc.for_value = '';
-  frm.doc.applicable_for = '';
-  frm.doc.apply_to_all_doctypes = 0;
-  frm.doc.is_default = 0;
-  frm.refresh_fields();
+function hideDescendants(frm) {
+  frm.doc.user_permission?.forEach(x => {
+    const show = frappe.boot.nested_set_doctypes.includes(x.allow);
+    frm.set_df_property(
+      'user_permission',
+      'hidden',
+      !show,
+      frm.doc.name,
+      'hide_descendants',
+      x.name,
+    );
+  });
 }
