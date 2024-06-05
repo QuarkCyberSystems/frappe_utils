@@ -3,7 +3,7 @@
 /* global frappe, __ */
 
 frappe.ui.form.on('Frappe Util Settings', {
-  refresh: function (frm) {
+  refresh(frm) {
     frm.add_custom_button(__('Sync Masters'), function () {
       frappe.dom.freeze();
       frappe.call({
@@ -39,11 +39,9 @@ frappe.ui.form.on('Master Meta Field', {
       callback: res => {
         frappe.dom.unfreeze();
         frappe.msgprint(
-          /* eslint-disable */
           'Sync master for ' +
             row.meta_doctype +
             ' have been enqueued as a background process, it will be synchronized in background please check error log for failures',
-          /* eslint-enable */
         );
       },
       error: res => {
