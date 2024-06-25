@@ -185,8 +185,11 @@ def execute_sync_masters(master_doctype=None, force=False):
             try:
                 process_doctype_folder(doctype_folder_name, force)
                 frappe.db.commit()
-            except Exception as e:
-                frappe.log_error(e)
+            except Exception:
+                frappe.log_error(
+                    title="Sync Master Error",
+                    message=frappe.get_traceback(True),  # noqa: 501
+                )
 
 
 def process_doctype_folder(doctype_folder_name, force=False):
