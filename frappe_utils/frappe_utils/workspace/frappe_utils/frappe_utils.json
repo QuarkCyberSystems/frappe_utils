@@ -73,10 +73,20 @@
       "hidden": 0,
       "is_query_report": 0,
       "label": "Doctype",
-      "link_count": 4,
+      "link_count": 5,
       "link_type": "DocType",
       "onboard": 0,
       "type": "Card Break"
+    },
+    {
+      "hidden": 0,
+      "is_query_report": 0,
+      "label": "Access Control",
+      "link_count": 0,
+      "link_to": "Access Control",
+      "link_type": "DocType",
+      "onboard": 0,
+      "type": "Link"
     },
     {
       "hidden": 0,
@@ -119,7 +129,7 @@
       "type": "Link"
     }
   ],
-  "modified": "2024-02-21 10:00:42.091314",
+  "modified": "2024-06-26 12:28:20.219889",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Frappe Utils",
