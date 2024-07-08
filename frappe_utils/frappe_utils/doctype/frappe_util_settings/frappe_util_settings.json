@@ -23,8 +23,7 @@
       "fieldname": "master_meta_table",
       "fieldtype": "Table",
       "label": "Master Meta Table",
-      "options": "Master Meta Field",
-      "read_only": 1
+      "options": "Master Meta Field"
     },
     {
       "fieldname": "oauth_bearer_token_expiration",
@@ -36,7 +35,7 @@
   "index_web_pages_for_search": 1,
   "issingle": 1,
   "links": [],
-  "modified": "2024-02-21 16:28:16.492120",
+  "modified": "2024-07-08 12:07:38.414631",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Frappe Util Settings",

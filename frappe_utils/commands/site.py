@@ -97,7 +97,7 @@ def migrate_app(
     help="Force sync even if version are same",
 )
 @pass_context
-def sync_masters(context, master_doctype=None, force=False):
+def sync_masters(context, master_doctype=[], force=False):
     for site in context.sites:
         if site:
             frappe.connect(site=site)
@@ -140,22 +140,18 @@ def get_all_linked_doctypes(master_files):
     return all_linked_doctypes
 
 
-def execute_sync_masters(master_doctype=None, force=False):
+def execute_sync_masters(master_doctype=[], force=False):
     for app in frappe.get_installed_apps():
         masters_path = frappe.get_app_path(app, "masters")
 
         if not os.path.exists(masters_path):
             continue
 
-        if master_doctype:
-            master_doctype = frappe.scrub(master_doctype)
-
-            if not os.path.exists(os.path.join(masters_path, master_doctype)):
-                continue
-
-            masters_files = [master_doctype]
-        else:
-            masters_files = os.listdir(masters_path)
+        masters_files = []
+        for doc in master_doctype:
+            mas_doc = frappe.scrub(doc)
+            if os.path.exists(os.path.join(masters_path, mas_doc)):
+                masters_files.append(mas_doc)
 
         get_linked_doctypes = get_all_linked_doctypes(masters_files)
         sequence = []
@@ -247,36 +243,15 @@ def process_doctype_folder(doctype_folder_name, force=False):
 
 
 def sync_to_frappe_util_settings(doctype_name, meta_json):
-    # Check if record already exists in master_meta_table
     fr_ut_setting_doc = frappe.get_doc("Frappe Util Settings")
 
     master_meta_table = fr_ut_setting_doc.get("master_meta_table")
-    existing_meta = next(
-        (x for x in master_meta_table if x.meta_doctype == doctype_name), None
-    )
-    if existing_meta:
-        # Update values if record exists
-        for record in master_meta_table:
-            if record.meta_doctype == existing_meta.meta_doctype:
-                record.last_modified = meta_json.get("latest_modified")
-                record.version = meta_json.get("version")
-                fr_ut_setting_doc.set("master_meta_table", master_meta_table)
-        fr_ut_setting_doc.save()
-
-    else:
-
-        # Append the new record to the table
-        fr_ut_setting_doc.append(
-            "master_meta_table",
-            {
-                "meta_doctype": doctype_name,
-                "last_modified": meta_json.get("latest_modified"),
-                "version": meta_json.get("version"),
-            },
-        )
-
-        # Save the parent document
-        fr_ut_setting_doc.save()
+    for record in master_meta_table:
+        if record.meta_doctype == doctype_name:
+            record.last_modified = meta_json.get("latest_modified")
+            record.version = meta_json.get("version")
+            fr_ut_setting_doc.set("master_meta_table", master_meta_table)
+    fr_ut_setting_doc.save()
 
 
 def check_version_bumped(doctype_name, meta_json):
@@ -285,7 +260,12 @@ def check_version_bumped(doctype_name, meta_json):
 
     master_meta_table = frappe_util_setting_doc.get("master_meta_table")
     existing_meta = next(
-        (x for x in master_meta_table if x.meta_doctype == doctype_name), None
+        (
+            x
+            for x in master_meta_table
+            if x.meta_doctype == doctype_name and x.version > 0
+        ),
+        None,
     )
     if existing_meta:
         return not (existing_meta.version == meta_json.get("version"))
