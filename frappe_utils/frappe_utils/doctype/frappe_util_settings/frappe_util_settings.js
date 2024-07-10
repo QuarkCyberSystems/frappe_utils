@@ -10,14 +10,7 @@ frappe.ui.form.on('Frappe Util Settings', {
     frm.add_custom_button(__('Fetch Master Meta Doctype'), function () {
       frappe.dom.freeze();
       frappe.call({
-        method: 'frappe.client.get_list',
-        args: {
-          doctype: 'Master Meta',
-          fields: ['name'],
-          filters: {
-            status: 'Synced',
-          },
-        },
+        method: 'frappe_utils.common.util.get_master_meta_doctype',
         callback(res) {
           let callSave = false;
           if (res.message) {
@@ -26,10 +19,10 @@ frappe.ui.form.on('Frappe Util Settings', {
               metaDoctype.push(metaDoc.meta_doctype);
             }
             for (const meta of res.message) {
-              if (!metaDoctype.includes(meta.name)) {
+              if (!metaDoctype.includes(meta)) {
                 callSave = true;
                 frm.add_child('master_meta_table', {
-                  meta_doctype: meta.name,
+                  meta_doctype: meta,
                 });
               }
             }
@@ -70,6 +63,8 @@ frappe.ui.form.on('Frappe Util Settings', {
             frappe.dom.unfreeze();
           },
         });
+      } else {
+        frappe.msgprint('DocType not selected');
       }
     });
   },

@@ -39,3 +39,24 @@ def sync_json_to_schema(json):
         frappe.db.commit()
 
     os.remove(temp_path)
+
+
+@frappe.whitelist()
+def get_master_meta_doctype():
+    from frappe_utils.commands.site import load_json_file
+
+    masters_meta = []
+    for app in frappe.get_installed_apps():
+        masters_path = frappe.get_app_path(app, "masters")
+
+        if os.path.exists(masters_path):
+            masters_files = os.listdir(masters_path)
+            for file in masters_files:
+                doctype_folder_name = frappe.get_app_path(app, "masters", file)
+                data_json_path = os.path.join(doctype_folder_name, "data.json")
+                data_json = load_json_file(data_json_path)
+                if data_json:
+                    doctype_name = data_json[0].get("doctype")
+                    masters_meta.append(doctype_name)
+
+    return masters_meta
