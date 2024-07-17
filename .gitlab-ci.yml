@@ -31,10 +31,11 @@ check_branch_validations:
     - |
       apk add -U git curl jq
 
+  script:
     # Invalid way of naming a branch
     - |
-      if ! [[ $CI_COMMIT_REF_NAME == feat* || $CI_COMMIT_REF_NAME == fix* || $CI_COMMIT_REF_NAME == backport* ]]; then
-        echo "Found: $CI_COMMIT_REF_NAME Branch needs to be in a valid prefix (feat/fix/backport). please use any of following, eg 'feat-add-validation-for-provider'"
+      if ! [[ $CI_COMMIT_REF_NAME == feat* || $CI_COMMIT_REF_NAME == fix* ]]; then
+        echo "Found: $CI_COMMIT_REF_NAME Branch needs to be in a valid prefix (feat/fix). please use any of following, eg 'feat-add-validation-for-provider'"
         exit 1
       fi
 
@@ -42,37 +43,6 @@ check_branch_validations:
     - |
       if [ $(echo $CI_COMMIT_REF_NAME | tr '-' '\n' | wc -l) -lt 4 ]; then
         echo "Branch name is not well described, please use precise name to describe your branch feature. eg 'feat-add-validation-for-provider'";
-        exit 1
-      fi
-
-    # If branch is feat
-    - |
-      if [[ $CI_COMMIT_REF_NAME == feat* ]]; then
-        export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#feat-}"
-      fi
-
-    # If branch is fix
-    - |
-      if [[ $CI_COMMIT_REF_NAME == fix* ]]; then
-        export BACKPORTED_BRANCH="backport-${CI_COMMIT_REF_NAME#fix-}"
-      fi
-
-  script:
-    # If branch is backported
-    - |
-      if [[ $CI_COMMIT_REF_NAME == backport* ]]; then
-        exit 0
-      fi
-
-    # Fetch backport branch from gitlab API
-    - |
-      echo "Looking for Backported Branch: $BACKPORTED_BRANCH"
-      export BACKPORTED_BRANCH_EXISTS=$(curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" "https://gitlab.example.com/api/v4/projects/$CI_PROJECT_ID/repository/branches/$BACKPORTED_BRANCH" | jq -r '.name');
-
-    # Validate backport
-    - |
-      if [[ "$BACKPORTED_BRANCH_EXISTS" != "$BACKPORTED_BRANCH" ]]; then
-        echo "No Backported branch found: $BACKPORTED_BRANCH ($BACKPORTED_BRANCH_EXISTS), please add one.";
         exit 1
       fi
   tags:
