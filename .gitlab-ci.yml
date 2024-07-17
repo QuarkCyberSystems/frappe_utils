@@ -34,7 +34,7 @@ check_branch_validations:
   script:
     # Invalid way of naming a branch
     - |
-      if ! [[ $CI_COMMIT_REF_NAME == feat* || $CI_COMMIT_REF_NAME == fix*]]; then
+      if ! [[ $CI_COMMIT_REF_NAME == feat* || $CI_COMMIT_REF_NAME == fix* ]]; then
         echo "Found: $CI_COMMIT_REF_NAME Branch needs to be in a valid prefix (feat/fix). please use any of following, eg 'feat-add-validation-for-provider'"
         exit 1
       fi
