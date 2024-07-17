@@ -31,6 +31,7 @@ check_branch_validations:
     - |
       apk add -U git curl jq
 
+  script:
     # Invalid way of naming a branch
     - |
       if ! [[ $CI_COMMIT_REF_NAME == feat* || $CI_COMMIT_REF_NAME == fix*]]; then
