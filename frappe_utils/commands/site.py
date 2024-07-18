@@ -90,17 +90,14 @@ def migrate_app(
 
 
 @click.command("sync-masters")
-@click.argument("doctype", nargs=-1)
-@click.option("--master-doctype", help="Set doctype for single master sync")
+@click.argument("master_doctype", nargs=-1)
 @click.option(
     "--force",
     is_flag=True,
     help="Force sync even if version are same",
 )
 @pass_context
-def sync_masters(context, doctype, master_doctype=[], force=False):
-    if doctype:
-        master_doctype = doctype
+def sync_masters(context, master_doctype=[], force=False):
 
     for site in context.sites:
         if site:

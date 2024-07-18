@@ -8,9 +8,9 @@ frappe.ui.form.on('Frappe Util Settings', {
     frm.refresh_field('master_meta_table');
 
     frm.add_custom_button(__('Fetch Master Meta Doctype'), function () {
-      frappe.dom.freeze();
       frappe.call({
         method: 'frappe_utils.common.util.get_master_meta_doctype',
+        freeze: true,
         callback(res) {
           let callSave = false;
           if (res.message) {
@@ -27,7 +27,6 @@ frappe.ui.form.on('Frappe Util Settings', {
               }
             }
             frm.refresh_field('master_meta_table');
-            frappe.dom.unfreeze();
             if (callSave) frm.save();
           }
         },
@@ -44,7 +43,6 @@ frappe.ui.form.on('Frappe Util Settings', {
       }
 
       if (metaDoctypeList.length > 0) {
-        frappe.dom.freeze();
         frappe.call({
           method: 'frappe_utils.api.sync_masters_api',
           args: {
@@ -52,15 +50,11 @@ frappe.ui.form.on('Frappe Util Settings', {
           },
           freeze: true,
           callback: res => {
-            frappe.dom.unfreeze();
             frappe.msgprint(
               'Sync master for <strong>' +
                 metaDoctypeList +
                 '</strong> have been enqueued as a background process, it will be synchronized in background please check error log for failures',
             );
-          },
-          error: res => {
-            frappe.dom.unfreeze();
           },
         });
       } else {
