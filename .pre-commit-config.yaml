@@ -48,9 +48,6 @@ repos:
     rev: v9.7.0
     hooks:
       - id: eslint
-        name: eslint
-        entry: npx eslint
-        language: node
         files: \.[jt]sx?$ # *.js, *.jsx, *.ts and *.tsx
         types: [file]
         additional_dependencies:
