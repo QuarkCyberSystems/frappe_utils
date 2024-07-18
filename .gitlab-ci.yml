@@ -55,7 +55,7 @@ test_quality:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   before_script:
     # Install os dependencies
-    - apk add -U git nodejs gcc musl-dev linux-headers python3-dev
+    - apk add -U git nodejs npm gcc musl-dev linux-headers python3-dev
     - npm install eslint
 
     # Setup python environment
