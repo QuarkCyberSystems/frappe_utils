@@ -90,14 +90,15 @@ def migrate_app(
 
 
 @click.command("sync-masters")
-@click.option("--master-doctype", help="Set doctype for single master sync")
+@click.argument("master_doctype", nargs=-1)
 @click.option(
     "--force",
     is_flag=True,
     help="Force sync even if version are same",
 )
 @pass_context
-def sync_masters(context, master_doctype=None, force=False):
+def sync_masters(context, master_doctype=[], force=False):
+
     for site in context.sites:
         if site:
             frappe.connect(site=site)
@@ -140,7 +141,7 @@ def get_all_linked_doctypes(master_files):
     return all_linked_doctypes
 
 
-def execute_sync_masters(master_doctype=None, force=False):
+def execute_sync_masters(master_doctype=[], force=False):
     for app in frappe.get_installed_apps():
         masters_path = frappe.get_app_path(app, "masters")
 
@@ -148,12 +149,11 @@ def execute_sync_masters(master_doctype=None, force=False):
             continue
 
         if master_doctype:
-            master_doctype = frappe.scrub(master_doctype)
-
-            if not os.path.exists(os.path.join(masters_path, master_doctype)):
-                continue
-
-            masters_files = [master_doctype]
+            masters_files = []
+            for doc in master_doctype:
+                mas_doc = frappe.scrub(doc)
+                if os.path.exists(os.path.join(masters_path, mas_doc)):
+                    masters_files.append(mas_doc)
         else:
             masters_files = os.listdir(masters_path)
 
@@ -247,10 +247,10 @@ def process_doctype_folder(doctype_folder_name, force=False):
 
 
 def sync_to_frappe_util_settings(doctype_name, meta_json):
-    # Check if record already exists in master_meta_table
     fr_ut_setting_doc = frappe.get_doc("Frappe Util Settings")
 
     master_meta_table = fr_ut_setting_doc.get("master_meta_table")
+
     existing_meta = next(
         (x for x in master_meta_table if x.meta_doctype == doctype_name), None
     )

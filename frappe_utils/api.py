@@ -1,3 +1,5 @@
+import json
+
 import frappe
 
 from frappe_utils.auth import get_decoded_base64_object
@@ -50,7 +52,8 @@ def custom_resource_list(
 
 
 @frappe.whitelist(methods=["POST"])
-def sync_masters_api(master_doctype=None, force=False):
+def sync_masters_api(master_doctype=[], force=False):
+    master_doctype = json.loads(master_doctype)
     frappe.only_for("System Manager")
 
     if force:
