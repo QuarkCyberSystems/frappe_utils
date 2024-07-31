@@ -68,21 +68,19 @@
    "fieldname": "valid_from",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Valid From",
-   "options": "Module Def"
+   "label": "Valid From"
   },
   {
    "fieldname": "valid_to",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Valid To",
-   "options": "Module Def"
+   "label": "Valid To"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-07-31 15:42:52.539752",
+ "modified": "2024-07-31 16:25:07.243090",
  "modified_by": "Administrator",
  "module": "Frappe Utils",
  "name": "User Access Control",
