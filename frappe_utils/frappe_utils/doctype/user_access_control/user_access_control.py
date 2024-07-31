@@ -33,17 +33,21 @@ class UserAccessControl(Document):
                     self.update_user_roles(access_control_doc)
                     self.create_user_permission_rule(access_control_doc)
                     self.create_user_permission(access_control_doc)
-                    self.create_user_unified_application_access(access_control_doc)
+                    self.create_user_unified_application_access(
+                        access_control_doc
+                    )  # noqa: E501
 
                 elif self.role_action == "Removal":
                     self.remove_user_roles(access_control_doc)
                     self.remove_user_permission_rule(access_control_doc)
                     self.remove_user_permission(access_control_doc)
-                    self.remove_user_unified_application_access(access_control_doc)
+                    self.remove_user_unified_application_access(
+                        access_control_doc
+                    )  # noqa: E501
 
     def update_user_roles(self, access_control_doc):
         user_doc = frappe.get_cached_doc("User", self.user)
-        existing_roles = {user_role.role for user_role in user_doc.roles}  # noqa: E501 
+        existing_roles = {user_role.role for user_role in user_doc.roles}  # noqa: E501
 
         for role in access_control_doc.roles:
             if role.role not in existing_roles:
@@ -56,11 +60,14 @@ class UserAccessControl(Document):
             user_perm_rule_doc = frappe.new_doc("User Permission Rule")  # noqa: E501
 
             user_perm_rule_doc.user = self.user
-            user_perm_rule_doc.for_doctype = access_control_doc.for_doctype  # noqa: E501
+            user_perm_rule_doc.for_doctype = (
+                access_control_doc.for_doctype
+            )  # noqa: E501
 
             for perm in access_control_doc.has_permission_rule:
                 user_perm_rule_doc.append(
-                    "permission_rules", {"permission_rule": perm.permission_rule}  # noqa: E501
+                    "permission_rules",
+                    {"permission_rule": perm.permission_rule},  # noqa: E501
                 )
 
             user_perm_rule_doc.insert()
@@ -100,7 +107,9 @@ class UserAccessControl(Document):
             user_perm_doc.allow = user_perm.allow
             user_perm_doc.for_value = user_perm.for_value
             user_perm_doc.is_default = user_perm.is_default
-            user_perm_doc.apply_to_all_doctypes = user_perm.apply_to_all_doctypes  # noqa: E501
+            user_perm_doc.apply_to_all_doctypes = (
+                user_perm.apply_to_all_doctypes
+            )  # noqa: E501
 
             if user_perm.applicable_for:
                 user_perm_doc.applicable_for = user_perm.applicable_for
@@ -170,7 +179,10 @@ class UserAccessControl(Document):
         if access_control_doc.has_permission_rule:
             user_perm_rule_docs = frappe.get_all(
                 "User Permission Rule",
-                filters={"user": self.user, "for_doctype": access_control_doc.for_doctype},  # noqa: E501
+                filters={
+                    "user": self.user,
+                    "for_doctype": access_control_doc.for_doctype,
+                },  # noqa: E501
                 pluck="name",
             )
             for docname in user_perm_rule_docs:
@@ -203,8 +215,9 @@ class UserAccessControl(Document):
 
         user_unified_application_access.unified_applications_access = [
             uaa
-            for uaa in user_unified_application_access.unified_applications_access
-            if uaa.unified_application_access != access_control_doc.unified_application_name  # noqa: E501
+            for uaa in user_unified_application_access.unified_applications_access  # noqa: E501
+            if uaa.unified_application_access
+            != access_control_doc.unified_application_name  # noqa: E501
         ]
 
         user_unified_application_access.save(ignore_permissions=True)
