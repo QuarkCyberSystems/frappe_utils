@@ -1,3 +1,4 @@
+import json
 import os
 import secrets
 
@@ -60,3 +61,51 @@ def get_master_meta_doctype():
                     masters_meta.append(doctype_name)
 
     return masters_meta
+
+
+def get_secret_options(field_meta):
+    try:
+        return frappe._dict(json.loads(field_meta.options))
+    except Exception:
+        return frappe.throw(
+            "Failed to decode JSON for provided password options, "
+            "please provide valid options"
+        )
+
+
+def get_formatted_secret(secret_format, decoded_secret):
+    # Split the format into parts
+    parts = secret_format.split()
+
+    # Calculate the number of visible digits
+    visible_digits = sum(part.count("#") for part in parts)
+
+    # Get the last 'visible_digits' of the decoded secret
+    visible_part = (
+        decoded_secret[-visible_digits:]
+        if len(decoded_secret) >= visible_digits
+        else decoded_secret.rjust(visible_digits, "*")
+    )
+
+    # Initialize the result and the index for visible part
+    result = []
+    visible_index = 0
+
+    # Process each part of the format
+    for part in parts:
+        new_part = ""
+        for char in part:
+            if char == "*":
+                new_part += "*"
+            elif char == "#":
+                if visible_index < len(visible_part):
+                    new_part += visible_part[visible_index]
+                    visible_index += 1
+                else:
+                    new_part += "*"
+            else:
+                new_part += char
+        result.append(new_part)
+
+    # Join the parts and return
+    return " ".join(result)
