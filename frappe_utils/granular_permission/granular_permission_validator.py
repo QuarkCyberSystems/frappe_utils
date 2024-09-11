@@ -233,7 +233,7 @@ def get_permission_query_conditions(user, doctype):
                 f"""`tab{doctype}`.`{link_fields.get(links.link_doctype)}` = '{links.link_name}'"""  # noqa: 501
             )
 
-        or_conditions.append(f"({ ' AND '.join(and_condition) })")
+        or_conditions.append(f"({' AND '.join(and_condition)})")
 
     conditions = " OR ".join(or_conditions)
 
