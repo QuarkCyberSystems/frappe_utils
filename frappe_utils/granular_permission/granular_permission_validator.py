@@ -17,6 +17,9 @@ GRANULAR_PERMISSION_TYPES = {
 
 
 def validate_perms(doc, user=None, ptype="read"):
+    if is_granular_permission_disabled():
+        return True
+
     if not ptype:
         return
 
@@ -215,6 +218,9 @@ def has_permission(doc, user=None, ptype=None):
 
 
 def get_permission_query_conditions(user, doctype):
+    if is_granular_permission_disabled():
+        return ""
+
     user = user or frappe.session.user
 
     permission_rules = get_permission_rules(doctype, user=user)
@@ -241,3 +247,9 @@ def get_permission_query_conditions(user, doctype):
         conditions = "0"
 
     return f"""({conditions})""" if conditions else ""
+
+
+def is_granular_permission_disabled():
+    return frappe.get_cached_value(
+        "Frappe Util Settings", None, "disable_granular_permission"
+    )
