@@ -4,8 +4,22 @@ from frappe_utils.frappe_perm_parser.frappe_orm_helper.frappe_sql_helper import 
 
 import frappe
 
+GRANULAR_PERMISSION_TYPES = {
+    "select": "granular_permission_select",
+    "read": "granular_permission_read",
+    "write": "granular_permission_write",
+    "create": "granular_permission_create",
+    "delete": "granular_permission_delete",
+    "submit": "granular_permission_submit",
+    "cancel": "granular_permission_cancel",
+    "amend": "granular_permission_amend",
+}
+
 
 def validate_perms(doc, user=None, ptype="read"):
+    if not ptype:
+        return
+
     permission_rules = get_permission_rules(doc.doctype, user=user)
 
     # return if no Permission Rule created
@@ -20,41 +34,30 @@ def validate_perms(doc, user=None, ptype="read"):
     if link_fields.get(doc.doctype) and ptype != "amend":
         link_fields.pop(doc.doctype)
 
-    hashmap = get_perm_rule_hash_map(permission_rules)
+    for rule in permission_rules:
+        if rule.get(GRANULAR_PERMISSION_TYPES.get(ptype)) == 1:
 
-    if ptype == "read":
-        for rule in permission_rules:
-            permission_rule = frappe.get_cached_doc(
-                "Permission Rule", rule.name
-            ).as_dict()
+            is_all_rules_valid = validate_combination_permissions(
+                rule.permission_rule_links, doc, link_fields
+            )
 
-            perms = check_combination_perms(doc, permission_rule, link_fields)
+            # return True if valid combinations are found,
+            # else check in next iteration
+            if is_all_rules_valid:
+                return True
 
-            if not perms:
-                continue
-
-            return True
-
-        return False
-
-    for doctype, field in link_fields.items():
-        # need to improve for amend
-        if ptype == "amend":
-            validate_perms(doc, "create")
-            return True
-        elif (doctype, doc.get(field)) not in hashmap.get(ptype, set()):
-            return False
+    # If no valid rule combinations are found
+    return False
 
 
-def check_combination_perms(doc, permission_doc, link_fields):
-    """Check all conditions from Permission Rule Links"""
+def validate_combination_permissions(permission_rule_links, doc, link_fields):
+    # Ensure all linked fields in the doc
+    # match the corresponding links in the permission_rule_links
 
-    payload = doc.as_dict()
-
-    return not any(
-        payload[link_fields[links.link_doctype]] != links.link_name
-        or not link_fields.get(links.link_doctype)
-        for links in permission_doc.permission_rule_links
+    return all(
+        doc.get(link_fields.get(link.link_doctype)) == link.link_name
+        for link in permission_rule_links
+        if doc.get(link_fields.get(link.link_doctype))
     )
 
 
@@ -164,10 +167,43 @@ def get_permission_rules(doctype, user=None):
             "granular_permission_submit",
             "granular_permission_cancel",
             "granular_permission_amend",
+            "`tabPermission Rule Link`.link_doctype",
+            "`tabPermission Rule Link`.link_name",
         ],
     )
 
-    return permission_rules
+    return group_permission_rule_links(permission_rules)
+
+
+def group_permission_rule_links(perm_rules):
+    # Dictionary to hold grouped data
+    grouped_perm_rules = {}
+
+    for rule in perm_rules:
+        name = rule.name
+        if name not in grouped_perm_rules:
+            # Create a new entry if this name hasn't been seen before
+            grouped_perm_rules[name] = frappe._dict(
+                {
+                    key: value
+                    for key, value in rule.items()
+                    if key not in ["link_doctype", "link_name"]
+                }
+            )
+            grouped_perm_rules[name]["permission_rule_links"] = []
+
+        # Add the link information to permission_rule_links
+        grouped_perm_rules[name]["permission_rule_links"].append(
+            frappe._dict(
+                {
+                    "link_doctype": rule.link_doctype,
+                    "link_name": rule.link_name,
+                }  # noqa: 501
+            )
+        )
+
+    # Convert the grouped data dictionary to a list
+    return list(grouped_perm_rules.values())
 
 
 def has_permission(doc, user=None, ptype=None):
@@ -191,14 +227,13 @@ def get_permission_query_conditions(user, doctype):
     link_fields = get_linked_fields_and_doctypes_hash(frappe.get_meta(doctype))
 
     for rule in permission_rules:
-        doc = frappe.get_cached_doc("Permission Rule", rule.name)
         and_condition = []
-        for links in doc.permission_rule_links:
+        for links in rule.permission_rule_links:
             and_condition.append(
                 f"""`tab{doctype}`.`{link_fields.get(links.link_doctype)}` = '{links.link_name}'"""  # noqa: 501
             )
 
-        or_conditions.append(" AND ".join(and_condition))
+        or_conditions.append(f"({' AND '.join(and_condition)})")
 
     conditions = " OR ".join(or_conditions)
 
