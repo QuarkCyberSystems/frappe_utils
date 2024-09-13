@@ -1,3 +1,4 @@
+import base64
 import unittest
 
 import frappe
@@ -108,6 +109,7 @@ def create_custom_provider(endpoint):
             "value": provider["token"],
             "create_user_flag": True,
             "roles": [{"role": "System Manager"}],
+            "redirect_url": "https://www.google.com/",
         }
     )
     provider_doc.insert()
@@ -147,7 +149,20 @@ def generate_bearer_token():
         "Referer": provider["referer"],
         "Token": provider["token"],
     }
-    requests.get(url, headers=headers)
+    response = requests.get(url, headers=headers)
+
+    provider_doc = frappe.get_doc("Custom Provider", provider["provider_name"])
+    if provider_doc.redirect_url is not None and response.status_code == 200:
+        redirected_url = response.url
+
+        # Find the index of "?token=" in the URL
+        token_index = redirected_url.find("?token=")
+
+        # Extract the token part after "?token="
+        token_encoded = redirected_url[token_index + len("?token=") :]  # noqa
+
+        # Decode the token
+        base64.b64decode(token_encoded).decode("utf-8")
 
 
 def check_bearer_token(user):
