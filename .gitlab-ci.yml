@@ -118,7 +118,7 @@ test_e2e:
     # Installing Frappe Utils
     - |
       echo "Installing Frappe Utils app"
-      git config --global --add safe.directory $CI_PROJECT_DIR
+      git config --global --add safe.directory /$CI_PROJECT_DIR
       bench get-app file:///$CI_PROJECT_DIR
 
     # Installing Dev Utils
