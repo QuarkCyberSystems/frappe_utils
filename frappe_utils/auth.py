@@ -328,11 +328,11 @@ def generate_user_token(user, oauth_client, provider):
     else:
         frappe.local.response = token_dict
 
-    frappe.db.commit()
-
     if provider.create_session:
         frappe.local.login_manager.user = user
         frappe.local.login_manager.post_login()
+
+    frappe.db.commit()
 
 
 def create_perm_rule(permission_rules, response, user_doc):
