@@ -21,6 +21,7 @@
     "value",
     "oauth_client",
     "bypass_tls_validate",
+    "create_session",
     "section_break_9iqri",
     "non_email_user_flag",
     "section_break_8cxer",
@@ -228,11 +229,17 @@
       "fieldname": "redirect_url",
       "fieldtype": "Data",
       "label": "Redirect URL"
+    },
+    {
+      "default": "0",
+      "fieldname": "create_session",
+      "fieldtype": "Check",
+      "label": "Create Session"
     }
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2024-03-05 20:27:36.066211",
+  "modified": "2024-09-23 20:14:54.866015",
   "modified_by": "Administrator",
   "module": "Frappe Utils",
   "name": "Custom Provider",

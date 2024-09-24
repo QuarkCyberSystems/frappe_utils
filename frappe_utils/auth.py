@@ -328,6 +328,10 @@ def generate_user_token(user, oauth_client, provider):
     else:
         frappe.local.response = token_dict
 
+    if provider.create_session:
+        frappe.local.login_manager.user = user
+        frappe.local.login_manager.post_login()
+
     frappe.db.commit()
 
 
