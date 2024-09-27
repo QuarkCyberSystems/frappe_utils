@@ -88,7 +88,7 @@ def create_custom_provider_with_rules(no_perm_rule, no_doc):
     remove_perm_rule_doc(permission_rules)
 
 
-def create_custom_provider(endpoint):
+def create_custom_provider(endpoint, create_session=False):
     oauth_client_doc = frappe.db.get(
         "OAuth Client", filters={"app_name": provider["oauth_client"]}
     )  # noqa: 501
@@ -108,6 +108,7 @@ def create_custom_provider(endpoint):
             "value": provider["token"],
             "create_user_flag": True,
             "roles": [{"role": "System Manager"}],
+            "create_session": create_session,
         }
     )
     provider_doc.insert()
@@ -147,7 +148,7 @@ def generate_bearer_token():
         "Referer": provider["referer"],
         "Token": provider["token"],
     }
-    requests.get(url, headers=headers)
+    return requests.get(url, headers=headers)
 
 
 def check_bearer_token(user):
@@ -156,6 +157,33 @@ def check_bearer_token(user):
     )  # noqa: 501
     if not access_tokens:
         frappe.throw("OAuth Bearer Token not generated")
+
+
+def verify_session_user(response):
+    data = response.json()
+    user = (
+        (
+            data.get("email")
+            and isinstance(data["email"], dict)
+            and "name" in data["email"]
+            and data["email"]["name"]
+        )
+        or (isinstance(data.get("email"), str) and data["email"])
+        or ""
+    )
+
+    cookies = {"sid": response.cookies.get("sid")}
+    url_session = (
+        frappe.utils.get_url() + "/api/method/frappe.auth.get_logged_user"
+    )  # noqa: E501
+    session_user = requests.get(url_session, cookies=cookies)
+
+    if user != session_user.json().get("message"):
+        frappe.throw("Invalid session user")
+
+    from frappe.sessions import clear_sessions
+
+    clear_sessions(user=session_user.json().get("message"), force=True)
 
 
 def remove_domain():
@@ -249,3 +277,16 @@ class TestCustomProvider(unittest.TestCase):
             + provider["domain"]
         )
         remove_domain()
+
+    def test_email_user_create_session(self):
+        fetch_endpoint_data(provider["email_api_endpoint_url"])
+        create_oauth_client()
+        create_custom_provider(provider["email_api_endpoint_url"], True)
+        response = generate_bearer_token()
+        check_bearer_token(get_data(api_response, provider["email_map"]))
+        verify_session_user(response)
+
+        remove_bearer_tokens(get_data(api_response, provider["email_map"]))
+        remove_custom_provider()
+        remove_oauth_client()
+        remove_user(get_data(api_response, provider["email_map"]))
