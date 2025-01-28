@@ -22,12 +22,12 @@ bench --site YOUR_SITE migrate
 
 ## Table of Contents
 
-- [Paginated Child Tables](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/doctypes/paginated-child-table)
-- [Frappe Permission Parser](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/code/frappe-perm-parser)
-- [Single App Migration](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/code/single-app-migration)
-- [Sync Masters](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/doctypes/master-meta-and-migration/#sync-masters)
-- [Custom Auth Provider (SSO)](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/authorization/custom-auth)
-- [Composite Key](https://castlecraft.gitlab.io/frappe-manual/feature-and-extensions/doctypes/composite-key)
+- [Paginated Child Tables](https://castlecraft.gitlab.io/frappe-manual/framework-extensions/doctypes/paginated-child-table)
+- [Frappe Permission Parser](https://castlecraft.gitlab.io/frappe-manual/framework-extensions/code/frappe-perm-parser)
+- [Single App Migration](https://castlecraft.gitlab.io/frappe-manual/framework-extensions/code/single-app-migration)
+- [Sync Masters](https://castlecraft.gitlab.io/frappe-manual/framework-extensions/doctypes/master-meta-and-migration/#sync-masters)
+- [Custom Auth Provider (SSO)](https://castlecraft.gitlab.io/frappe-manual/framework-extensions/authorization/custom-auth)
+- [Composite Key](https://castlecraft.gitlab.io/frappe-manual/framework-extensions/doctypes/composite-key)
 
 ## License
 
