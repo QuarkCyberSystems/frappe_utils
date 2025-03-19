@@ -130,7 +130,7 @@ class S3Operations:
         """
         mime_type = next(iter(mimetypes.guess_type(file_path)), None)
         key = self.key_generator(file_name, parent_doctype, parent_name)
-        content_type = mime_type
+        content_type = mime_type or "application/octet-stream"
         try:
             if is_private:
                 self.S3_CLIENT.upload_file(
