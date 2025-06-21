@@ -20,6 +20,14 @@ bench setup requirements frappe_utils
 bench --site YOUR_SITE migrate
 ```
 
+## Optional: Install OpenTelemetry APM dependencies
+
+If you want to enable APM/observability features, install the optional dependencies:
+
+```sh
+pip install .[apm]
+```
+
 ## Table of Contents
 
 - [Paginated Child Tables](https://castlecraft.gitlab.io/frappe-manual/framework-extensions/doctypes/paginated-child-table)
